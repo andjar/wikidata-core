@@ -1,0 +1,1 @@
+{{#invoke:Medaljer|liste}}<noinclude>Se [[Hjelp:Wikidataoppskrift]].</noinclude>

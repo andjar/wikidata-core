@@ -1,0 +1,1 @@
+{{#invoke:Medaljer|statistikk}}<noinclude>Se [[Hjelp:Wikidataoppskrift]].</noinclude>

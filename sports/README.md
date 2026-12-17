@@ -97,8 +97,10 @@ All cells are the same except these deliberate changes:
 Kept on purpose for parity: the Netherlands flag comes from Q55's deprecated `P297` "NL", like before
 (read with `hentAlleUtsagn(…, { medForeldet = true })`, only to pick the flag template).
 
-## Not ported (yet)
+## Medal tables
 
-`SportsResults/Medaljeliste`, `Medaljeoversikt` and `Modul:Datoside`. `Modul:Ordførerliste` is ported as
-`Modul:Tabell/ordførere` + `Modul:Tabell/format/embete` (see `tests/test_tabell_ordforere.py`). Medal tables
-would need a totals option; Datoside gathers events for a date and needs its own row source.
+`Modul:Medaljer` reads an edition’s P527 events. Use `oversikt` for the podium per event,
+`statistikk` for medal counts or `liste` on a delegation with one P1344 edition.
+The `SportsResults/Medalje…` adapters expose `main`. Explicit supported P166 medals are the
+default. Enable `bruk_plassering=ja` only for a verified finals-only dataset.
+The regression sample covers three events, including a mixed relay. See [tests](../tests/test_medals.py).
