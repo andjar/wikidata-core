@@ -88,6 +88,8 @@ def _build_demo_specs(prefix: str) -> list[dict[str, str]]:
             "content_model": "Scribunto",
             "group": "core_minimal",
         },
+        dict(src="WikidataKjerne/rodliste.lua", export_rel="07b_Modul_WikidataKjerne_rodliste.lua",
+             wiki_title="Modul:WikidataKjerne/rodliste", content_model="Scribunto", group="core_minimal"),
         {
             "src": "WikidataKjerne/formater.lua",
             "export_rel": "08_Modul_WikidataKjerne_formater.lua",

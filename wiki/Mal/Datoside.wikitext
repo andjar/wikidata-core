@@ -1,1 +1,99 @@
-{{#invoke:Datoside|side}}<noinclude>{{dok}}</noinclude>
+{{#invoke:Datoside|side}}<noinclude>
+Se [[Hjelp:Wikidataoppskrift]].
+<templatedata>
+{
+  "description": "Hendelser på en dato, med plass til manuelle tillegg.",
+  "format": "block",
+  "params": {
+    "dato": {
+      "label": "Dato i formatet ÅÅÅÅ-MM-DD",
+      "type": "line"
+    },
+    "data": {
+      "label": "Dataside eller kommaseparerte sidetitler",
+      "type": "line"
+    },
+    "uke": {
+      "label": "Vis ukenummer (ja)",
+      "type": "line"
+    },
+    "ramme": {
+      "label": "Vis innledning og referanseliste (nei for å skjule)",
+      "type": "line"
+    },
+    "navigasjon": {
+      "label": "Vis navigasjon (nei for å skjule)",
+      "type": "line"
+    },
+    "kart": {
+      "label": "Vis kart (nei for å skjule)",
+      "type": "line"
+    },
+    "fødekart": {
+      "label": "Vis føde- og dødssteder på kart (ja)",
+      "type": "line"
+    },
+    "rediger": {
+      "label": "Vis redigeringslenker (ja)",
+      "type": "line"
+    },
+    "utelat": {
+      "label": "Utelat hele elementer (Q-ID-er)",
+      "type": "line"
+    },
+    "utelat_hendelse": {
+      "label": "Utelat nøkkel eller utsagns-ID",
+      "type": "line"
+    },
+    "erstatning": {
+      "label": "Bruk eksplisitt for å beholde hendelser ved manuelle lenker",
+      "type": "line"
+    },
+    "kun_kildebelagt": {
+      "label": "Krev godkjent kilde (ja)",
+      "type": "line"
+    },
+    "feilsøk": {
+      "label": "Vis klassifisering (ja)",
+      "type": "line"
+    },
+    "hendelser": {
+      "label": "Manuelt innhold i seksjonen «Hendelser»",
+      "type": "content"
+    },
+    "fødsler": {
+      "label": "Manuelt innhold i seksjonen «Fødsler»",
+      "type": "content"
+    },
+    "dødsfall": {
+      "label": "Manuelt innhold i seksjonen «Dødsfall»",
+      "type": "content"
+    },
+    "tiltredelser": {
+      "label": "Manuelt innhold i seksjonen «Tiltredelser»",
+      "type": "content"
+    },
+    "priser": {
+      "label": "Manuelt innhold i seksjonen «Priser»",
+      "type": "content"
+    },
+    "opprettet": {
+      "label": "Manuelt innhold i seksjonen «Opprettet»",
+      "type": "content"
+    },
+    "verk": {
+      "label": "Manuelt innhold i seksjonen «Verk»",
+      "type": "content"
+    },
+    "milepæler": {
+      "label": "Manuelt innhold i seksjonen «Milepæler»",
+      "type": "content"
+    },
+    "annet": {
+      "label": "Manuelt innhold i seksjonen «Annet»",
+      "type": "content"
+    }
+  }
+}
+</templatedata>
+</noinclude>

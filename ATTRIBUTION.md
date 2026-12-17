@@ -33,3 +33,10 @@ The reduced [Paris swimming](tests/data/swimming.json) fixtures use Wikidata str
 [Q117156561](https://www.wikidata.org/wiki/Q117156561) and
 [Q117156585](https://www.wikidata.org/wiki/Q117156585) and linked participants.
 They cover selected results only.
+
+[Collection samples](tests/data/collections.json) include reduced Wikidata claims for
+[Oslo Opera House](https://www.wikidata.org/wiki/Q43280), [A Doll’s House](https://www.wikidata.org/wiki/Q669694),
+[two](https://www.wikidata.org/wiki/Q50249887) [editions](https://www.wikidata.org/wiki/Q59994201)
+and related items under CC0. Each item records its revision in `lastrevid`.
+The [read-only parameter inventory](reports/parameter-audit.json) records names and counts from
+Norwegian Wikipedia. See the history of each listed article for contributors.

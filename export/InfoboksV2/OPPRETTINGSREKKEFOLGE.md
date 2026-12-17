@@ -19,21 +19,22 @@ Vil du først teste *Edvard Munch*-eksempelet (`biografi`), opprett filene `01`�
 | 10 | `05_Modul_WikidataKjerne_navn.lua` | `Modul:WikidataKjerne/navn` | `Scribunto` |
 | 11 | `06_Modul_WikidataKjerne_kilde.lua` | `Modul:WikidataKjerne/kilde` | `Scribunto` |
 | 12 | `07_Modul_WikidataKjerne_utvalg.lua` | `Modul:WikidataKjerne/utvalg` | `Scribunto` |
-| 13 | `08_Modul_WikidataKjerne_formater.lua` | `Modul:WikidataKjerne/formater` | `Scribunto` |
-| 14 | `09_Modul_WikidataKjerne_kategori.lua` | `Modul:WikidataKjerne/kategori` | `Scribunto` |
-| 15 | `09a_Modul_WikidataKjerne_definisjon.lua` | `Modul:WikidataKjerne/definisjon` | `Scribunto` |
-| 16 | `10_Modul_InfoboksV2_styles.css` | `Modul:InfoboksV2/styles.css` | `sanitized-css` |
-| 17 | `11_Modul_InfoboksV2_liste.lua` | `Modul:InfoboksV2/liste` | `Scribunto` |
-| 18 | `12_Modul_InfoboksV2_felles_filtre.lua` | `Modul:InfoboksV2/felles/filtre` | `Scribunto` |
-| 19 | `13_Modul_InfoboksV2_felles_person.lua` | `Modul:InfoboksV2/felles/person` | `Scribunto` |
-| 20 | `14_Modul_InfoboksV2_felles_sted.lua` | `Modul:InfoboksV2/felles/sted` | `Scribunto` |
-| 21 | `15_Modul_InfoboksV2_biografi.lua` | `Modul:InfoboksV2/biografi` | `Scribunto` |
-| 22 | `16_Modul_InfoboksV2_motor.lua` | `Modul:InfoboksV2/motor` | `Scribunto` |
-| 23 | `17_Modul_InfoboksV2_forfatter.lua` | `Modul:InfoboksV2/forfatter` | `Scribunto` |
-| 24 | `18_Modul_InfoboksV2_person_med_verv.lua` | `Modul:InfoboksV2/person_med_verv` | `Scribunto` |
-| 25 | `19_Modul_InfoboksV2_norsk_kommune.lua` | `Modul:InfoboksV2/norsk_kommune` | `Scribunto` |
-| 26 | `20_Modul_Befolkning.lua` | `Modul:Befolkning` | `Scribunto` |
-| 27 | `21_Modul_Rodliste_Wikidata.lua` | `Modul:Rødliste/Wikidata` | `Scribunto` |
+| 13 | `07b_Modul_WikidataKjerne_rodliste.lua` | `Modul:WikidataKjerne/rodliste` | `Scribunto` |
+| 14 | `08_Modul_WikidataKjerne_formater.lua` | `Modul:WikidataKjerne/formater` | `Scribunto` |
+| 15 | `09_Modul_WikidataKjerne_kategori.lua` | `Modul:WikidataKjerne/kategori` | `Scribunto` |
+| 16 | `09a_Modul_WikidataKjerne_definisjon.lua` | `Modul:WikidataKjerne/definisjon` | `Scribunto` |
+| 17 | `10_Modul_InfoboksV2_styles.css` | `Modul:InfoboksV2/styles.css` | `sanitized-css` |
+| 18 | `11_Modul_InfoboksV2_liste.lua` | `Modul:InfoboksV2/liste` | `Scribunto` |
+| 19 | `12_Modul_InfoboksV2_felles_filtre.lua` | `Modul:InfoboksV2/felles/filtre` | `Scribunto` |
+| 20 | `13_Modul_InfoboksV2_felles_person.lua` | `Modul:InfoboksV2/felles/person` | `Scribunto` |
+| 21 | `14_Modul_InfoboksV2_felles_sted.lua` | `Modul:InfoboksV2/felles/sted` | `Scribunto` |
+| 22 | `15_Modul_InfoboksV2_biografi.lua` | `Modul:InfoboksV2/biografi` | `Scribunto` |
+| 23 | `16_Modul_InfoboksV2_motor.lua` | `Modul:InfoboksV2/motor` | `Scribunto` |
+| 24 | `17_Modul_InfoboksV2_forfatter.lua` | `Modul:InfoboksV2/forfatter` | `Scribunto` |
+| 25 | `18_Modul_InfoboksV2_person_med_verv.lua` | `Modul:InfoboksV2/person_med_verv` | `Scribunto` |
+| 26 | `19_Modul_InfoboksV2_norsk_kommune.lua` | `Modul:InfoboksV2/norsk_kommune` | `Scribunto` |
+| 27 | `20_Modul_Befolkning.lua` | `Modul:Befolkning` | `Scribunto` |
+| 28 | `21_Modul_Rodliste_Wikidata.lua` | `Modul:Rødliste/Wikidata` | `Scribunto` |
 
 ## Valgfrie testmaler (kun hvis du vil bruke `{{...}}` i tillegg til `#invoke`)
 * `Mal_InfoboksV2_biografi.wikitext` → `Mal:InfoboksV2 biografi`

@@ -1,1 +1,27 @@
-{{#invoke:Medaljer|oversikt}}<noinclude>Se [[Hjelp:Wikidataoppskrift]].</noinclude>
+{{#invoke:Medaljer|oversikt}}<noinclude>
+Se [[Hjelp:Wikidataoppskrift]].
+<templatedata>
+{
+  "description": "Medaljevinnere per øvelse",
+  "format": "block",
+  "params": {
+    "qid": {
+      "label": "Mesterskap",
+      "type": "line"
+    },
+    "klasse": {
+      "label": "Konkurranseklasser (Q-ID-er)",
+      "type": "line"
+    },
+    "bruk_plassering": {
+      "label": "Godta plass 1–3 som medalje (ja)",
+      "type": "line"
+    },
+    "kun_kildebelagt": {
+      "label": "Krev godkjent kilde (ja)",
+      "type": "line"
+    }
+  }
+}
+</templatedata>
+</noinclude>

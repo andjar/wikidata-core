@@ -38,8 +38,10 @@ local function aarTekst(tv)
 	return tostring(aar)
 end
 
-local function besteVerdi(qid, pid)
-	local st = kjerne.hentBesteUtsagn(qid, pid)[1]
+local utvalg = require('Modul:WikidataKjerne/utvalg')
+local kilde = require('Modul:WikidataKjerne/kilde')
+local function besteVerdi(qid, pid, krev)
+	local st = utvalg.foerste(qid, pid, krev)
 	return st and kjerne.snakVerdi(st.mainsnak) or nil
 end
 
@@ -73,17 +75,18 @@ M.kommunenavn = function(sn)
 end
 
 --- «♂ <small>f. 12. mai 1944, Oslo. d. 3. mars 2020, Bergen</small>» for personen i snaken.
-M.livsdata = function(sn)
+M.livsdata = function(sn, opt)
+	local krev = opt and opt.krevKilde
 	local qid = kjerne.snakId(sn)
 	if not qid then return nil end
 	local deler = {}
-	local kjoenn = KJOENN[kjerne.snakId((kjerne.hentBesteUtsagn(qid, 'P21')[1] or {}).mainsnak)]
+	local kjoenn = KJOENN[kjerne.snakId((utvalg.foerste(qid, 'P21', krev) or {}).mainsnak)]
 	if kjoenn then table.insert(deler, kjoenn) end
 	local liv = {}
 	local function del(prefiks, datoPid, stedPid)
-		local tv = besteVerdi(qid, datoPid)
+		local tv = besteVerdi(qid, datoPid, krev)
 		local d = type(tv) == 'table' and dato.formaterTid(tv, { lenke = false }) or nil
-		local stedQ = kjerne.snakId((kjerne.hentBesteUtsagn(qid, stedPid)[1] or {}).mainsnak)
+		local stedQ = kjerne.snakId((utvalg.foerste(qid, stedPid, krev) or {}).mainsnak)
 		local sted = stedQ and kjerne.hentLenke(stedQ) or nil
 		if d and sted then
 			table.insert(liv, prefiks .. ' ' .. d .. ', ' .. sted)
@@ -138,11 +141,11 @@ local function leggTilPartier(maal, liste)
 end
 
 --- Partiet i perioden: kvalifikator P4100/P102, ellers personens parti hvis det er entydig.
-local function partierFor(rad)
+local function partierFor(rad, krev)
 	local q = kjerne.kvalifikatorIder(rad.utsagn, { 'P4100', 'P102' })[1]
 	if q then return { q } end
 	local partier = kjerne.hentBesteUtsagn(rad.element, 'P102')
-	if #partier == 1 then
+	if #partier == 1 and (not krev or kilde.harGyldigKilde(partier[1])) then
 		local id = kjerne.snakId(partier[1].mainsnak)
 		if id then return { id } end
 	end
@@ -167,7 +170,7 @@ M.behandlere.perioder = function(rader, ctx)
 			rad = r, qid = r.element,
 			start = kjerne.kvalifikatorVerdi(r.utsagn, 'P580'),
 			slutt = kjerne.kvalifikatorVerdi(r.utsagn, 'P582'),
-			partier = partierFor(r), antall = 1,
+			partier = partierFor(r, ctx.krevKilde), antall = 1,
 		}
 		if aarAv(perioden.start) then table.insert(daterte, perioden) else table.insert(udaterte, perioden) end
 	end
@@ -198,7 +201,9 @@ M.behandlere.perioder = function(rader, ctx)
 
 	local opploest = nil
 	for _, st in ipairs(kjerne.hentBesteUtsagn(kid, 'P576')) do
-		opploest = opploest or aarAv(kjerne.snakVerdi(st.mainsnak))
+		if not ctx.krevKilde or kilde.harGyldigKilde(st) then
+			opploest = opploest or aarAv(kjerne.snakVerdi(st.mainsnak))
+		end
 	end
 	local mangler = false
 	local grunner, grunnSett = {}, {}
@@ -208,7 +213,7 @@ M.behandlere.perioder = function(rader, ctx)
 		return antatt(aar, grunn)
 	end
 	local ut = {}
-	local opprettet = aarTekst(besteVerdi(kid, 'P571'))
+	local opprettet = aarTekst(besteVerdi(kid, 'P571', ctx.krevKilde))
 	if opprettet then
 		table.insert(ut, { merknad = kommuneNavn(kid) .. ' ble opprettet ' .. opprettet })
 	end
@@ -233,7 +238,7 @@ M.behandlere.perioder = function(rader, ctx)
 		local sittende = false
 		if not e then
 			local neste = samlet[i + 1]
-			local doedsaar = erDoed(t.qid) and aarAv(besteVerdi(t.qid, 'P570')) or nil
+			local doedsaar = erDoed(t.qid) and aarAv(besteVerdi(t.qid, 'P570', ctx.krevKilde)) or nil
 			if neste then
 				local nesteStart = aarAv(neste.start)
 				-- Perioden kan ikke ha vart lenger enn personen levde
@@ -242,7 +247,7 @@ M.behandlere.perioder = function(rader, ctx)
 				else
 					e = antattUtFra(aarTekst(neste.start), 'neste periode')
 				end
-			elseif erDoed(t.qid) then
+			elseif erDoed(t.qid) or ctx.krevKilde then
 				e = '?'
 				mangler = true
 			elseif opploest then
@@ -264,7 +269,7 @@ M.behandlere.perioder = function(rader, ctx)
 	end
 
 	if opploest then
-		local erstatning = kjerne.snakId((kjerne.hentBesteUtsagn(kid, 'P1366')[1] or {}).mainsnak)
+		local erstatning = kjerne.snakId((utvalg.foerste(kid, 'P1366', ctx.krevKilde) or {}).mainsnak)
 		if erstatning then
 			table.insert(ut, { merknad = kommuneNavn(kid) .. ' ble erstattet av ' .. kommuneNavn(erstatning) .. ' i ' .. opploest })
 		else

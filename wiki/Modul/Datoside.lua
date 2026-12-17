@@ -13,7 +13,7 @@
 -- Parametere:
 --   dato      = datoen, som 1983-02-19 eller «19. februar 1983» (standard: sidenavnet)
 --   data      = dataside (standard: Mal:Datoside/data/<ISO-dato>)
---   hendelser, fødsler, dødsfall, opprettet, verk, annet
+--   hendelser, fødsler, dødsfall, tiltredelser, priser, opprettet, verk, milepæler, annet
 --             = manuelt innhold som vises først i seksjonen
 --   utelat    = Q-ID-er som ikke skal vises
 --   ramme     = nei for bare seksjonene (uten innledning, se også, referanser …)

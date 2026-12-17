@@ -107,3 +107,21 @@ def test_attempt_ordinal_and_sourcing():
     env = ScribuntoEnv(store=store)
     assert "9,99" in run(env, "teknisk")
     assert "9,99" not in run(env, "teknisk", parent={"kun_kildebelagt": "ja"})
+
+
+@pytest.mark.parametrize("base,qid,items,expected", [
+    ("bygninger", "Q5245991", "Q43280", ["Operahuset i Oslo", "Snøhetta", "2008"]),
+    ("bibliografi", "Q36661", "Q669694 Q50249887", ["Et dukkehjem", "1879"]),
+    ("utgivelser", "Q669694", "Q50249887 Q59994201", ["1898", "Nora", "1906", "Une maison de poupée"]),
+])
+def test_real_collections(base, qid, items, expected):
+    store = WikibaseStore(current_qid=qid, entities=json.loads((DATA / "collections.json").read_text()))
+    rows = "{{Wikidataindeks/rad|gruppe=" + qid + "|liste=" + items + "}}"
+    env = ScribuntoEnv(store=store, pages={"A": rows})
+    out = run(env, base, parent={"data": "A"})
+    assert all(name in out for name in expected)
+    if base == "bibliografi":
+        assert "Une maison" not in out
+    if base == "utgivelser":
+        assert out.index("Nora") < out.index("Une maison")
+    assert not env.warnings

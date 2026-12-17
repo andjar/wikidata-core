@@ -1,0 +1,1781 @@
+{
+  "Q43280": {
+    "id": "Q43280",
+    "lastrevid": 2535661817,
+    "labels": {
+      "en": {
+        "language": "en",
+        "value": "Oslo Opera House"
+      },
+      "nb": {
+        "language": "nb",
+        "value": "Operahuset i Oslo"
+      }
+    },
+    "claims": {
+      "P17": [
+        {
+          "mainsnak": {
+            "snaktype": "value",
+            "property": "P17",
+            "hash": "6b641ae447361ea7b9069dd798128243a1cdca37",
+            "datavalue": {
+              "value": {
+                "entity-type": "item",
+                "numeric-id": 20,
+                "id": "Q20"
+              },
+              "type": "wikibase-entityid"
+            },
+            "datatype": "wikibase-item"
+          },
+          "type": "statement",
+          "id": "q43280$DC12831D-8889-44CC-8859-484B9A8B5369",
+          "rank": "normal",
+          "references": [
+            {
+              "hash": "713c9c7aa3d7c5487592e1d5ba8c69f12ff3e634",
+              "snaks": {
+                "P5383": [
+                  {
+                    "snaktype": "value",
+                    "property": "P5383",
+                    "hash": "9e45aa60db545a5c708a2d49a471d3286cc3bfcd",
+                    "datavalue": {
+                      "value": "7245",
+                      "type": "string"
+                    },
+                    "datatype": "external-id"
+                  }
+                ],
+                "P248": [
+                  {
+                    "snaktype": "value",
+                    "property": "P248",
+                    "hash": "c619cc6e0e5fe3733a8c4a47939343e5970e0e9d",
+                    "datavalue": {
+                      "value": {
+                        "entity-type": "item",
+                        "numeric-id": 265049,
+                        "id": "Q265049"
+                      },
+                      "type": "wikibase-entityid"
+                    },
+                    "datatype": "wikibase-item"
+                  }
+                ],
+                "P813": [
+                  {
+                    "snaktype": "value",
+                    "property": "P813",
+                    "hash": "6d14dc9d94cb9d5db17d8dcf3b67af81b57ccff1",
+                    "datavalue": {
+                      "value": {
+                        "time": "+2018-07-31T00:00:00Z",
+                        "timezone": 0,
+                        "before": 0,
+                        "after": 0,
+                        "precision": 11,
+                        "calendarmodel": "http://www.wikidata.org/entity/Q1985727"
+                      },
+                      "type": "time"
+                    },
+                    "datatype": "time"
+                  }
+                ]
+              },
+              "snaks-order": [
+                "P5383",
+                "P248",
+                "P813"
+              ]
+            }
+          ]
+        }
+      ],
+      "P31": [
+        {
+          "mainsnak": {
+            "snaktype": "value",
+            "property": "P31",
+            "hash": "f6aa896607229701f2687ca55b0fa63644111ace",
+            "datavalue": {
+              "value": {
+                "entity-type": "item",
+                "numeric-id": 153562,
+                "id": "Q153562"
+              },
+              "type": "wikibase-entityid"
+            },
+            "datatype": "wikibase-item"
+          },
+          "type": "statement",
+          "id": "Q43280$8a6b3514-4c98-64c9-5d3f-009f944c732b",
+          "rank": "normal",
+          "references": [
+            {
+              "hash": "713c9c7aa3d7c5487592e1d5ba8c69f12ff3e634",
+              "snaks": {
+                "P5383": [
+                  {
+                    "snaktype": "value",
+                    "property": "P5383",
+                    "hash": "9e45aa60db545a5c708a2d49a471d3286cc3bfcd",
+                    "datavalue": {
+                      "value": "7245",
+                      "type": "string"
+                    },
+                    "datatype": "external-id"
+                  }
+                ],
+                "P248": [
+                  {
+                    "snaktype": "value",
+                    "property": "P248",
+                    "hash": "c619cc6e0e5fe3733a8c4a47939343e5970e0e9d",
+                    "datavalue": {
+                      "value": {
+                        "entity-type": "item",
+                        "numeric-id": 265049,
+                        "id": "Q265049"
+                      },
+                      "type": "wikibase-entityid"
+                    },
+                    "datatype": "wikibase-item"
+                  }
+                ],
+                "P813": [
+                  {
+                    "snaktype": "value",
+                    "property": "P813",
+                    "hash": "6d14dc9d94cb9d5db17d8dcf3b67af81b57ccff1",
+                    "datavalue": {
+                      "value": {
+                        "time": "+2018-07-31T00:00:00Z",
+                        "timezone": 0,
+                        "before": 0,
+                        "after": 0,
+                        "precision": 11,
+                        "calendarmodel": "http://www.wikidata.org/entity/Q1985727"
+                      },
+                      "type": "time"
+                    },
+                    "datatype": "time"
+                  }
+                ]
+              },
+              "snaks-order": [
+                "P5383",
+                "P248",
+                "P813"
+              ]
+            }
+          ]
+        },
+        {
+          "mainsnak": {
+            "snaktype": "value",
+            "property": "P31",
+            "hash": "f9e551b20d0ea0eed4a04783be86ee2ad6a136b1",
+            "datavalue": {
+              "value": {
+                "entity-type": "item",
+                "numeric-id": 1060829,
+                "id": "Q1060829"
+              },
+              "type": "wikibase-entityid"
+            },
+            "datatype": "wikibase-item"
+          },
+          "type": "statement",
+          "id": "Q43280$80c77b6f-4843-c545-be92-2a82dd9837e8",
+          "rank": "normal"
+        }
+      ],
+      "P131": [
+        {
+          "mainsnak": {
+            "snaktype": "value",
+            "property": "P131",
+            "hash": "1dbf5f1da4b3ea3fee1875890659028d83ae8359",
+            "datavalue": {
+              "value": {
+                "entity-type": "item",
+                "numeric-id": 5245991,
+                "id": "Q5245991"
+              },
+              "type": "wikibase-entityid"
+            },
+            "datatype": "wikibase-item"
+          },
+          "type": "statement",
+          "id": "Q43280$6B824384-3E36-4BA7-98DB-D349274385CC",
+          "rank": "normal",
+          "references": [
+            {
+              "hash": "713c9c7aa3d7c5487592e1d5ba8c69f12ff3e634",
+              "snaks": {
+                "P5383": [
+                  {
+                    "snaktype": "value",
+                    "property": "P5383",
+                    "hash": "9e45aa60db545a5c708a2d49a471d3286cc3bfcd",
+                    "datavalue": {
+                      "value": "7245",
+                      "type": "string"
+                    },
+                    "datatype": "external-id"
+                  }
+                ],
+                "P248": [
+                  {
+                    "snaktype": "value",
+                    "property": "P248",
+                    "hash": "c619cc6e0e5fe3733a8c4a47939343e5970e0e9d",
+                    "datavalue": {
+                      "value": {
+                        "entity-type": "item",
+                        "numeric-id": 265049,
+                        "id": "Q265049"
+                      },
+                      "type": "wikibase-entityid"
+                    },
+                    "datatype": "wikibase-item"
+                  }
+                ],
+                "P813": [
+                  {
+                    "snaktype": "value",
+                    "property": "P813",
+                    "hash": "6d14dc9d94cb9d5db17d8dcf3b67af81b57ccff1",
+                    "datavalue": {
+                      "value": {
+                        "time": "+2018-07-31T00:00:00Z",
+                        "timezone": 0,
+                        "before": 0,
+                        "after": 0,
+                        "precision": 11,
+                        "calendarmodel": "http://www.wikidata.org/entity/Q1985727"
+                      },
+                      "type": "time"
+                    },
+                    "datatype": "time"
+                  }
+                ]
+              },
+              "snaks-order": [
+                "P5383",
+                "P248",
+                "P813"
+              ]
+            }
+          ]
+        }
+      ],
+      "P84": [
+        {
+          "mainsnak": {
+            "snaktype": "value",
+            "property": "P84",
+            "hash": "cd151df37022938b0ae2b14f903bc6bb6f8147af",
+            "datavalue": {
+              "value": {
+                "entity-type": "item",
+                "numeric-id": 511335,
+                "id": "Q511335"
+              },
+              "type": "wikibase-entityid"
+            },
+            "datatype": "wikibase-item"
+          },
+          "type": "statement",
+          "id": "Q43280$26973A39-55BC-406C-A30D-EBA350F4D77B",
+          "rank": "normal",
+          "references": [
+            {
+              "hash": "cf7ca9cbff776a5971b8b3aa0165c44511dc8adc",
+              "snaks": {
+                "P854": [
+                  {
+                    "snaktype": "value",
+                    "property": "P854",
+                    "hash": "5be49809fc47a7689327a4930ddaa2e0208ec377",
+                    "datavalue": {
+                      "value": "https://snohetta.com/project/42-norwegian-national-opera-and-ballet#",
+                      "type": "string"
+                    },
+                    "datatype": "url"
+                  }
+                ],
+                "P813": [
+                  {
+                    "snaktype": "value",
+                    "property": "P813",
+                    "hash": "777797883908e289524fd7301cd9a4cf7fc26bff",
+                    "datavalue": {
+                      "value": {
+                        "time": "+2019-10-02T00:00:00Z",
+                        "timezone": 0,
+                        "before": 0,
+                        "after": 0,
+                        "precision": 11,
+                        "calendarmodel": "http://www.wikidata.org/entity/Q1985727"
+                      },
+                      "type": "time"
+                    },
+                    "datatype": "time"
+                  }
+                ]
+              },
+              "snaks-order": [
+                "P854",
+                "P813"
+              ]
+            }
+          ]
+        }
+      ],
+      "P571": [
+        {
+          "mainsnak": {
+            "snaktype": "value",
+            "property": "P571",
+            "hash": "0148446b01349f86471adfd0ba419c0fb53da186",
+            "datavalue": {
+              "value": {
+                "time": "+2008-00-00T00:00:00Z",
+                "timezone": 0,
+                "before": 0,
+                "after": 0,
+                "precision": 9,
+                "calendarmodel": "http://www.wikidata.org/entity/Q1985727"
+              },
+              "type": "time"
+            },
+            "datatype": "time"
+          },
+          "type": "statement",
+          "id": "Q43280$d6912e9a-4ca3-7516-c075-dca5f0017d23",
+          "rank": "normal",
+          "references": [
+            {
+              "hash": "9a80a661f53b110d8034cbeb9177f975ce743828",
+              "snaks": {
+                "P4174": [
+                  {
+                    "snaktype": "value",
+                    "property": "P4174",
+                    "hash": "5fea901f0db226f744158d6a365d5f07c971789c",
+                    "datavalue": {
+                      "value": "Опера у Ослу",
+                      "type": "string"
+                    },
+                    "datatype": "external-id"
+                  }
+                ]
+              },
+              "snaks-order": [
+                "P4174"
+              ]
+            }
+          ]
+        }
+      ],
+      "P1435": [
+        {
+          "mainsnak": {
+            "snaktype": "value",
+            "property": "P1435",
+            "hash": "1e2ec02e73b6590208a9f5d6251f6bbb3edc30da",
+            "datavalue": {
+              "value": {
+                "entity-type": "item",
+                "numeric-id": 11970056,
+                "id": "Q11970056"
+              },
+              "type": "wikibase-entityid"
+            },
+            "datatype": "wikibase-item"
+          },
+          "type": "statement",
+          "id": "Q43280$08AC1A90-A1A2-4FCC-B2CA-206A4DBA8C92",
+          "rank": "normal",
+          "references": [
+            {
+              "hash": "a0f909d832748631aee2df699828cbef77ca48f1",
+              "snaks": {
+                "P3452": [
+                  {
+                    "snaktype": "value",
+                    "property": "P3452",
+                    "hash": "a525ffae35278c6512035c2069a3addecf79de3f",
+                    "datavalue": {
+                      "value": {
+                        "entity-type": "item",
+                        "numeric-id": 19832916,
+                        "id": "Q19832916"
+                      },
+                      "type": "wikibase-entityid"
+                    },
+                    "datatype": "wikibase-item"
+                  }
+                ],
+                "P4656": [
+                  {
+                    "snaktype": "value",
+                    "property": "P4656",
+                    "hash": "5720e01dd2a9d51357092e90455fb62eb7e585ab",
+                    "datavalue": {
+                      "value": "https://www.wikidata.org/wiki/Q43280#P758",
+                      "type": "string"
+                    },
+                    "datatype": "url"
+                  },
+                  {
+                    "snaktype": "value",
+                    "property": "P4656",
+                    "hash": "f103bbc04121d8c94a077d72190678c1d4fa41f4",
+                    "datavalue": {
+                      "value": "https://www.wikidata.org/wiki/Property:P758#P2302",
+                      "type": "string"
+                    },
+                    "datatype": "url"
+                  }
+                ]
+              },
+              "snaks-order": [
+                "P3452",
+                "P4656"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "sitelinks": {
+      "nowiki": {
+        "site": "nowiki",
+        "title": "Operahuset i Oslo",
+        "badges": [],
+        "url": "https://no.wikipedia.org/wiki/Operahuset_i_Oslo"
+      }
+    }
+  },
+  "Q669694": {
+    "id": "Q669694",
+    "lastrevid": 2578650448,
+    "labels": {
+      "en": {
+        "language": "en",
+        "value": "A Doll's House"
+      },
+      "nb": {
+        "language": "nb",
+        "value": "Et dukkehjem"
+      }
+    },
+    "claims": {
+      "P50": [
+        {
+          "mainsnak": {
+            "snaktype": "value",
+            "property": "P50",
+            "hash": "9f1afbfdf88a9d678ff03e93a80410ebbe21bb61",
+            "datavalue": {
+              "value": {
+                "entity-type": "item",
+                "numeric-id": 36661,
+                "id": "Q36661"
+              },
+              "type": "wikibase-entityid"
+            },
+            "datatype": "wikibase-item"
+          },
+          "type": "statement",
+          "id": "q669694$8a1f5e3a-4ca9-a27e-87fa-9e9bf8a6962b",
+          "rank": "normal",
+          "references": [
+            {
+              "hash": "08db8f168a928ac33c899b2589831425e5c2dca2",
+              "snaks": {
+                "P248": [
+                  {
+                    "snaktype": "value",
+                    "property": "P248",
+                    "hash": "0a623c66ef9b30bea1008b49304c8dda6c332442",
+                    "datavalue": {
+                      "value": {
+                        "entity-type": "item",
+                        "numeric-id": 119854519,
+                        "id": "Q119854519"
+                      },
+                      "type": "wikibase-entityid"
+                    },
+                    "datatype": "wikibase-item"
+                  }
+                ],
+                "P854": [
+                  {
+                    "snaktype": "value",
+                    "property": "P854",
+                    "hash": "29aeb3d31df5b87abe344eefe90e82ccaa7fdd46",
+                    "datavalue": {
+                      "value": "https://www.ibsen.uio.no/DRVIT_Du%7CDuht.xhtml",
+                      "type": "string"
+                    },
+                    "datatype": "url"
+                  }
+                ],
+                "P813": [
+                  {
+                    "snaktype": "value",
+                    "property": "P813",
+                    "hash": "2055d16c0d1316ae70bf86380431a871c4e469ca",
+                    "datavalue": {
+                      "value": {
+                        "time": "+2024-10-31T00:00:00Z",
+                        "timezone": 0,
+                        "before": 0,
+                        "after": 0,
+                        "precision": 11,
+                        "calendarmodel": "http://www.wikidata.org/entity/Q1985727"
+                      },
+                      "type": "time"
+                    },
+                    "datatype": "time"
+                  }
+                ]
+              },
+              "snaks-order": [
+                "P248",
+                "P854",
+                "P813"
+              ]
+            },
+            {
+              "hash": "0da29e6f1273fe15d6ce6cd2ebdb1d77910e4f2b",
+              "snaks": {
+                "P248": [
+                  {
+                    "snaktype": "value",
+                    "property": "P248",
+                    "hash": "426f549d662564e75760f162ed013ff4ba79ccce",
+                    "datavalue": {
+                      "value": {
+                        "entity-type": "item",
+                        "numeric-id": 119854460,
+                        "id": "Q119854460"
+                      },
+                      "type": "wikibase-entityid"
+                    },
+                    "datatype": "wikibase-item"
+                  }
+                ],
+                "P854": [
+                  {
+                    "snaktype": "value",
+                    "property": "P854",
+                    "hash": "7f59eefcfb86183291da6b98c6ff29468972dfee",
+                    "datavalue": {
+                      "value": "https://ibsenstage.hf.uio.no/pages/work/8528",
+                      "type": "string"
+                    },
+                    "datatype": "url"
+                  }
+                ],
+                "P813": [
+                  {
+                    "snaktype": "value",
+                    "property": "P813",
+                    "hash": "2055d16c0d1316ae70bf86380431a871c4e469ca",
+                    "datavalue": {
+                      "value": {
+                        "time": "+2024-10-31T00:00:00Z",
+                        "timezone": 0,
+                        "before": 0,
+                        "after": 0,
+                        "precision": 11,
+                        "calendarmodel": "http://www.wikidata.org/entity/Q1985727"
+                      },
+                      "type": "time"
+                    },
+                    "datatype": "time"
+                  }
+                ]
+              },
+              "snaks-order": [
+                "P248",
+                "P854",
+                "P813"
+              ]
+            }
+          ]
+        }
+      ],
+      "P31": [
+        {
+          "mainsnak": {
+            "snaktype": "value",
+            "property": "P31",
+            "hash": "ebf78cd1f4cc83ef778e4a3bdc8d5892a7e80365",
+            "datavalue": {
+              "value": {
+                "entity-type": "item",
+                "numeric-id": 116476516,
+                "id": "Q116476516"
+              },
+              "type": "wikibase-entityid"
+            },
+            "datatype": "wikibase-item"
+          },
+          "type": "statement",
+          "id": "Q669694$735A477A-9774-40E3-B7AB-889391FB2C05",
+          "rank": "normal",
+          "references": [
+            {
+              "hash": "08db8f168a928ac33c899b2589831425e5c2dca2",
+              "snaks": {
+                "P248": [
+                  {
+                    "snaktype": "value",
+                    "property": "P248",
+                    "hash": "0a623c66ef9b30bea1008b49304c8dda6c332442",
+                    "datavalue": {
+                      "value": {
+                        "entity-type": "item",
+                        "numeric-id": 119854519,
+                        "id": "Q119854519"
+                      },
+                      "type": "wikibase-entityid"
+                    },
+                    "datatype": "wikibase-item"
+                  }
+                ],
+                "P854": [
+                  {
+                    "snaktype": "value",
+                    "property": "P854",
+                    "hash": "29aeb3d31df5b87abe344eefe90e82ccaa7fdd46",
+                    "datavalue": {
+                      "value": "https://www.ibsen.uio.no/DRVIT_Du%7CDuht.xhtml",
+                      "type": "string"
+                    },
+                    "datatype": "url"
+                  }
+                ],
+                "P813": [
+                  {
+                    "snaktype": "value",
+                    "property": "P813",
+                    "hash": "2055d16c0d1316ae70bf86380431a871c4e469ca",
+                    "datavalue": {
+                      "value": {
+                        "time": "+2024-10-31T00:00:00Z",
+                        "timezone": 0,
+                        "before": 0,
+                        "after": 0,
+                        "precision": 11,
+                        "calendarmodel": "http://www.wikidata.org/entity/Q1985727"
+                      },
+                      "type": "time"
+                    },
+                    "datatype": "time"
+                  }
+                ]
+              },
+              "snaks-order": [
+                "P248",
+                "P854",
+                "P813"
+              ]
+            }
+          ]
+        }
+      ],
+      "P577": [
+        {
+          "mainsnak": {
+            "snaktype": "value",
+            "property": "P577",
+            "hash": "8e75ec129389079c398d2e5cdcf8262db62ee3a4",
+            "datavalue": {
+              "value": {
+                "time": "+1879-12-04T00:00:00Z",
+                "timezone": 0,
+                "before": 0,
+                "after": 0,
+                "precision": 11,
+                "calendarmodel": "http://www.wikidata.org/entity/Q1985727"
+              },
+              "type": "time"
+            },
+            "datatype": "time"
+          },
+          "type": "statement",
+          "id": "Q669694$4A6B5C05-0361-43A9-A92A-9C70FC1B7C86",
+          "rank": "normal",
+          "references": [
+            {
+              "hash": "ad5049f22da21f5c3f81fe6640940593e283aa61",
+              "snaks": {
+                "P248": [
+                  {
+                    "snaktype": "value",
+                    "property": "P248",
+                    "hash": "0a623c66ef9b30bea1008b49304c8dda6c332442",
+                    "datavalue": {
+                      "value": {
+                        "entity-type": "item",
+                        "numeric-id": 119854519,
+                        "id": "Q119854519"
+                      },
+                      "type": "wikibase-entityid"
+                    },
+                    "datatype": "wikibase-item"
+                  }
+                ],
+                "P854": [
+                  {
+                    "snaktype": "value",
+                    "property": "P854",
+                    "hash": "6d544d6aff8dbe079f0cb0d28b36b4c69b072d5d",
+                    "datavalue": {
+                      "value": "https://www.ibsen.uio.no/DRINNL_Du%7Cintro_publication.xhtml",
+                      "type": "string"
+                    },
+                    "datatype": "url"
+                  }
+                ],
+                "P813": [
+                  {
+                    "snaktype": "value",
+                    "property": "P813",
+                    "hash": "2055d16c0d1316ae70bf86380431a871c4e469ca",
+                    "datavalue": {
+                      "value": {
+                        "time": "+2024-10-31T00:00:00Z",
+                        "timezone": 0,
+                        "before": 0,
+                        "after": 0,
+                        "precision": 11,
+                        "calendarmodel": "http://www.wikidata.org/entity/Q1985727"
+                      },
+                      "type": "time"
+                    },
+                    "datatype": "time"
+                  }
+                ]
+              },
+              "snaks-order": [
+                "P248",
+                "P854",
+                "P813"
+              ]
+            }
+          ]
+        }
+      ],
+      "P571": [
+        {
+          "mainsnak": {
+            "snaktype": "value",
+            "property": "P571",
+            "hash": "7831e4444f9e77323787a40ca3b2e5a4b69cb164",
+            "datavalue": {
+              "value": {
+                "time": "+1879-00-00T00:00:00Z",
+                "timezone": 0,
+                "before": 0,
+                "after": 0,
+                "precision": 9,
+                "calendarmodel": "http://www.wikidata.org/entity/Q1985727"
+              },
+              "type": "time"
+            },
+            "datatype": "time"
+          },
+          "type": "statement",
+          "id": "Q669694$0C75C348-8B98-4DCA-9FAB-4B31F572FDD3",
+          "rank": "normal",
+          "references": [
+            {
+              "hash": "08db8f168a928ac33c899b2589831425e5c2dca2",
+              "snaks": {
+                "P248": [
+                  {
+                    "snaktype": "value",
+                    "property": "P248",
+                    "hash": "0a623c66ef9b30bea1008b49304c8dda6c332442",
+                    "datavalue": {
+                      "value": {
+                        "entity-type": "item",
+                        "numeric-id": 119854519,
+                        "id": "Q119854519"
+                      },
+                      "type": "wikibase-entityid"
+                    },
+                    "datatype": "wikibase-item"
+                  }
+                ],
+                "P854": [
+                  {
+                    "snaktype": "value",
+                    "property": "P854",
+                    "hash": "29aeb3d31df5b87abe344eefe90e82ccaa7fdd46",
+                    "datavalue": {
+                      "value": "https://www.ibsen.uio.no/DRVIT_Du%7CDuht.xhtml",
+                      "type": "string"
+                    },
+                    "datatype": "url"
+                  }
+                ],
+                "P813": [
+                  {
+                    "snaktype": "value",
+                    "property": "P813",
+                    "hash": "2055d16c0d1316ae70bf86380431a871c4e469ca",
+                    "datavalue": {
+                      "value": {
+                        "time": "+2024-10-31T00:00:00Z",
+                        "timezone": 0,
+                        "before": 0,
+                        "after": 0,
+                        "precision": 11,
+                        "calendarmodel": "http://www.wikidata.org/entity/Q1985727"
+                      },
+                      "type": "time"
+                    },
+                    "datatype": "time"
+                  }
+                ]
+              },
+              "snaks-order": [
+                "P248",
+                "P854",
+                "P813"
+              ]
+            },
+            {
+              "hash": "41801d7c5ccaaadbdc651c9f7f72f5853119430b",
+              "snaks": {
+                "P854": [
+                  {
+                    "snaktype": "value",
+                    "property": "P854",
+                    "hash": "74319ac0c99166e39a7b2f5dd7504f9f5e298083",
+                    "datavalue": {
+                      "value": "https://www.unesco.org/en/memory-world/henrik-ibsen-dolls-house",
+                      "type": "string"
+                    },
+                    "datatype": "url"
+                  }
+                ]
+              },
+              "snaks-order": [
+                "P854"
+              ]
+            }
+          ]
+        }
+      ],
+      "P407": [
+        {
+          "mainsnak": {
+            "snaktype": "value",
+            "property": "P407",
+            "hash": "70edcaa4b7b8af33338317f961392f1f4016c408",
+            "datavalue": {
+              "value": {
+                "entity-type": "item",
+                "numeric-id": 9043,
+                "id": "Q9043"
+              },
+              "type": "wikibase-entityid"
+            },
+            "datatype": "wikibase-item"
+          },
+          "type": "statement",
+          "id": "Q669694$EF2E3D38-9D0E-4D77-952B-913E2F5BB7FF",
+          "rank": "normal",
+          "references": [
+            {
+              "hash": "08db8f168a928ac33c899b2589831425e5c2dca2",
+              "snaks": {
+                "P248": [
+                  {
+                    "snaktype": "value",
+                    "property": "P248",
+                    "hash": "0a623c66ef9b30bea1008b49304c8dda6c332442",
+                    "datavalue": {
+                      "value": {
+                        "entity-type": "item",
+                        "numeric-id": 119854519,
+                        "id": "Q119854519"
+                      },
+                      "type": "wikibase-entityid"
+                    },
+                    "datatype": "wikibase-item"
+                  }
+                ],
+                "P854": [
+                  {
+                    "snaktype": "value",
+                    "property": "P854",
+                    "hash": "29aeb3d31df5b87abe344eefe90e82ccaa7fdd46",
+                    "datavalue": {
+                      "value": "https://www.ibsen.uio.no/DRVIT_Du%7CDuht.xhtml",
+                      "type": "string"
+                    },
+                    "datatype": "url"
+                  }
+                ],
+                "P813": [
+                  {
+                    "snaktype": "value",
+                    "property": "P813",
+                    "hash": "2055d16c0d1316ae70bf86380431a871c4e469ca",
+                    "datavalue": {
+                      "value": {
+                        "time": "+2024-10-31T00:00:00Z",
+                        "timezone": 0,
+                        "before": 0,
+                        "after": 0,
+                        "precision": 11,
+                        "calendarmodel": "http://www.wikidata.org/entity/Q1985727"
+                      },
+                      "type": "time"
+                    },
+                    "datatype": "time"
+                  }
+                ]
+              },
+              "snaks-order": [
+                "P248",
+                "P854",
+                "P813"
+              ]
+            }
+          ]
+        }
+      ],
+      "P1435": [
+        {
+          "mainsnak": {
+            "snaktype": "value",
+            "property": "P1435",
+            "hash": "124587fbea0c008607bcc74f19446aac1f9fd8af",
+            "datavalue": {
+              "value": {
+                "entity-type": "item",
+                "numeric-id": 16024238,
+                "id": "Q16024238"
+              },
+              "type": "wikibase-entityid"
+            },
+            "datatype": "wikibase-item"
+          },
+          "type": "statement",
+          "qualifiers": {
+            "P361": [
+              {
+                "snaktype": "value",
+                "property": "P361",
+                "hash": "06508c5c3bc1780a6c5a9525f55b01626f09903d",
+                "datavalue": {
+                  "value": {
+                    "entity-type": "item",
+                    "numeric-id": 4343793,
+                    "id": "Q4343793"
+                  },
+                  "type": "wikibase-entityid"
+                },
+                "datatype": "wikibase-item"
+              }
+            ],
+            "P580": [
+              {
+                "snaktype": "value",
+                "property": "P580",
+                "hash": "8752b82cdffad4bcee274913d130a05ca27d08b0",
+                "datavalue": {
+                  "value": {
+                    "time": "+2001-00-00T00:00:00Z",
+                    "timezone": 0,
+                    "before": 0,
+                    "after": 0,
+                    "precision": 9,
+                    "calendarmodel": "http://www.wikidata.org/entity/Q1985727"
+                  },
+                  "type": "time"
+                },
+                "datatype": "time"
+              }
+            ],
+            "P4353": [
+              {
+                "snaktype": "value",
+                "property": "P4353",
+                "hash": "768fbf9110677c9ab341713ea5e07f1dadd43982",
+                "datavalue": {
+                  "value": {
+                    "entity-type": "item",
+                    "numeric-id": 20,
+                    "id": "Q20"
+                  },
+                  "type": "wikibase-entityid"
+                },
+                "datatype": "wikibase-item"
+              }
+            ]
+          },
+          "qualifiers-order": [
+            "P361",
+            "P580",
+            "P4353"
+          ],
+          "id": "Q669694$7D561657-A156-4513-A973-08DF108D59E5",
+          "rank": "normal",
+          "references": [
+            {
+              "hash": "41801d7c5ccaaadbdc651c9f7f72f5853119430b",
+              "snaks": {
+                "P854": [
+                  {
+                    "snaktype": "value",
+                    "property": "P854",
+                    "hash": "74319ac0c99166e39a7b2f5dd7504f9f5e298083",
+                    "datavalue": {
+                      "value": "https://www.unesco.org/en/memory-world/henrik-ibsen-dolls-house",
+                      "type": "string"
+                    },
+                    "datatype": "url"
+                  }
+                ]
+              },
+              "snaks-order": [
+                "P854"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "sitelinks": {
+      "nowiki": {
+        "site": "nowiki",
+        "title": "Et dukkehjem",
+        "badges": [],
+        "url": "https://no.wikipedia.org/wiki/Et_dukkehjem"
+      }
+    }
+  },
+  "Q50249887": {
+    "id": "Q50249887",
+    "lastrevid": 2491062764,
+    "labels": {
+      "en": {
+        "language": "en",
+        "value": "Une maison de poupée"
+      }
+    },
+    "claims": {
+      "P31": [
+        {
+          "mainsnak": {
+            "snaktype": "value",
+            "property": "P31",
+            "hash": "7d261aaf92dd9be13f2bd79d7024b98d449f1f89",
+            "datavalue": {
+              "value": {
+                "entity-type": "item",
+                "numeric-id": 3331189,
+                "id": "Q3331189"
+              },
+              "type": "wikibase-entityid"
+            },
+            "datatype": "wikibase-item"
+          },
+          "type": "statement",
+          "id": "Q50249887$c72c292e-4005-10d3-f1f6-f230da97c69a",
+          "rank": "normal"
+        }
+      ],
+      "P407": [
+        {
+          "mainsnak": {
+            "snaktype": "value",
+            "property": "P407",
+            "hash": "d197d0a5efa4b4c23a302a829dd3ef43684fe002",
+            "datavalue": {
+              "value": {
+                "entity-type": "item",
+                "numeric-id": 150,
+                "id": "Q150"
+              },
+              "type": "wikibase-entityid"
+            },
+            "datatype": "wikibase-item"
+          },
+          "type": "statement",
+          "id": "Q50249887$ecebd474-4d65-3f72-942a-2a6aad105dbb",
+          "rank": "normal",
+          "references": [
+            {
+              "hash": "48489ff65bb684062fc50a07800bf42b77ca9264",
+              "snaks": {
+                "P248": [
+                  {
+                    "snaktype": "value",
+                    "property": "P248",
+                    "hash": "7d704030f873aaf1f19dd2ee03ec7238697366ec",
+                    "datavalue": {
+                      "value": {
+                        "entity-type": "item",
+                        "numeric-id": 100443909,
+                        "id": "Q100443909"
+                      },
+                      "type": "wikibase-entityid"
+                    },
+                    "datatype": "wikibase-item"
+                  }
+                ],
+                "P813": [
+                  {
+                    "snaktype": "value",
+                    "property": "P813",
+                    "hash": "3397741073bcbbf924ccc36b99044d78a3e24d44",
+                    "datavalue": {
+                      "value": {
+                        "time": "+2021-02-19T00:00:00Z",
+                        "timezone": 0,
+                        "before": 0,
+                        "after": 0,
+                        "precision": 11,
+                        "calendarmodel": "http://www.wikidata.org/entity/Q1985727"
+                      },
+                      "type": "time"
+                    },
+                    "datatype": "time"
+                  }
+                ]
+              },
+              "snaks-order": [
+                "P248",
+                "P813"
+              ]
+            }
+          ]
+        }
+      ],
+      "P629": [
+        {
+          "mainsnak": {
+            "snaktype": "value",
+            "property": "P629",
+            "hash": "957069dd006eebe1bbf4985904ff0f48aa10bd48",
+            "datavalue": {
+              "value": {
+                "entity-type": "item",
+                "numeric-id": 669694,
+                "id": "Q669694"
+              },
+              "type": "wikibase-entityid"
+            },
+            "datatype": "wikibase-item"
+          },
+          "type": "statement",
+          "id": "Q50249887$22e66e47-474a-2f02-0012-047d26786636",
+          "rank": "normal"
+        }
+      ],
+      "P577": [
+        {
+          "mainsnak": {
+            "snaktype": "value",
+            "property": "P577",
+            "hash": "2e29a0e37efc5130964e695d15acabf84cce9425",
+            "datavalue": {
+              "value": {
+                "time": "+1906-00-00T00:00:00Z",
+                "timezone": 0,
+                "before": 0,
+                "after": 0,
+                "precision": 9,
+                "calendarmodel": "http://www.wikidata.org/entity/Q1985727"
+              },
+              "type": "time"
+            },
+            "datatype": "time"
+          },
+          "type": "statement",
+          "id": "Q50249887$1933798b-437e-1229-3d16-96e649bfeb92",
+          "rank": "normal"
+        }
+      ],
+      "P50": [
+        {
+          "mainsnak": {
+            "snaktype": "value",
+            "property": "P50",
+            "hash": "9f1afbfdf88a9d678ff03e93a80410ebbe21bb61",
+            "datavalue": {
+              "value": {
+                "entity-type": "item",
+                "numeric-id": 36661,
+                "id": "Q36661"
+              },
+              "type": "wikibase-entityid"
+            },
+            "datatype": "wikibase-item"
+          },
+          "type": "statement",
+          "id": "Q50249887$d8654645-4a37-272f-f355-72e59f2549b1",
+          "rank": "normal"
+        }
+      ],
+      "P655": [
+        {
+          "mainsnak": {
+            "snaktype": "value",
+            "property": "P655",
+            "hash": "c2e4ed1f8d41878a978639c0ee38ec214faccd02",
+            "datavalue": {
+              "value": {
+                "entity-type": "item",
+                "numeric-id": 2831539,
+                "id": "Q2831539"
+              },
+              "type": "wikibase-entityid"
+            },
+            "datatype": "wikibase-item"
+          },
+          "type": "statement",
+          "id": "Q50249887$5d309c2e-4ee9-c751-dd94-0f06cdf50b79",
+          "rank": "normal"
+        }
+      ]
+    },
+    "sitelinks": {}
+  },
+  "Q59994201": {
+    "id": "Q59994201",
+    "lastrevid": 2127612842,
+    "labels": {
+      "en": {
+        "language": "en",
+        "value": "Nora"
+      }
+    },
+    "claims": {
+      "P31": [
+        {
+          "mainsnak": {
+            "snaktype": "value",
+            "property": "P31",
+            "hash": "7d261aaf92dd9be13f2bd79d7024b98d449f1f89",
+            "datavalue": {
+              "value": {
+                "entity-type": "item",
+                "numeric-id": 3331189,
+                "id": "Q3331189"
+              },
+              "type": "wikibase-entityid"
+            },
+            "datatype": "wikibase-item"
+          },
+          "type": "statement",
+          "id": "Q59994201$4e48d706-449d-7bd8-fab7-73d0732d6e9a",
+          "rank": "normal"
+        },
+        {
+          "mainsnak": {
+            "snaktype": "value",
+            "property": "P31",
+            "hash": "d45761da06dd68a7c1c807175f5e6de00ccbc111",
+            "datavalue": {
+              "value": {
+                "entity-type": "item",
+                "numeric-id": 21112633,
+                "id": "Q21112633"
+              },
+              "type": "wikibase-entityid"
+            },
+            "datatype": "wikibase-item"
+          },
+          "type": "statement",
+          "id": "Q59994201$566b8672-441b-0149-54d8-9a919f8bd76a",
+          "rank": "normal"
+        }
+      ],
+      "P655": [
+        {
+          "mainsnak": {
+            "snaktype": "value",
+            "property": "P655",
+            "hash": "6a622563161b9715cae3f11bf5ff3d24c72e14b8",
+            "datavalue": {
+              "value": {
+                "entity-type": "item",
+                "numeric-id": 9370417,
+                "id": "Q9370417"
+              },
+              "type": "wikibase-entityid"
+            },
+            "datatype": "wikibase-item"
+          },
+          "type": "statement",
+          "id": "Q59994201$5fba7983-423b-07e9-6edb-e987736946c0",
+          "rank": "normal"
+        }
+      ],
+      "P629": [
+        {
+          "mainsnak": {
+            "snaktype": "value",
+            "property": "P629",
+            "hash": "957069dd006eebe1bbf4985904ff0f48aa10bd48",
+            "datavalue": {
+              "value": {
+                "entity-type": "item",
+                "numeric-id": 669694,
+                "id": "Q669694"
+              },
+              "type": "wikibase-entityid"
+            },
+            "datatype": "wikibase-item"
+          },
+          "type": "statement",
+          "id": "Q59994201$fc2639ab-452c-bf7c-bbf1-85c7191496f4",
+          "rank": "normal"
+        }
+      ],
+      "P50": [
+        {
+          "mainsnak": {
+            "snaktype": "value",
+            "property": "P50",
+            "hash": "9f1afbfdf88a9d678ff03e93a80410ebbe21bb61",
+            "datavalue": {
+              "value": {
+                "entity-type": "item",
+                "numeric-id": 36661,
+                "id": "Q36661"
+              },
+              "type": "wikibase-entityid"
+            },
+            "datatype": "wikibase-item"
+          },
+          "type": "statement",
+          "id": "Q59994201$170ec00d-48ac-50d9-60de-1dac450b2b04",
+          "rank": "normal"
+        }
+      ],
+      "P577": [
+        {
+          "mainsnak": {
+            "snaktype": "value",
+            "property": "P577",
+            "hash": "9ccaeb303459679acd0cb4a18f9d156a283fda44",
+            "datavalue": {
+              "value": {
+                "time": "+1898-00-00T00:00:00Z",
+                "timezone": 0,
+                "before": 0,
+                "after": 0,
+                "precision": 9,
+                "calendarmodel": "http://www.wikidata.org/entity/Q1985727"
+              },
+              "type": "time"
+            },
+            "datatype": "time"
+          },
+          "type": "statement",
+          "id": "Q59994201$183971a2-4dd1-d0b9-e1b7-d4f11eadcbf1",
+          "rank": "normal"
+        }
+      ],
+      "P407": [
+        {
+          "mainsnak": {
+            "snaktype": "value",
+            "property": "P407",
+            "hash": "b9b821e8a9140ec208fb522e0aa113d5742f6fba",
+            "datavalue": {
+              "value": {
+                "entity-type": "item",
+                "numeric-id": 809,
+                "id": "Q809"
+              },
+              "type": "wikibase-entityid"
+            },
+            "datatype": "wikibase-item"
+          },
+          "type": "statement",
+          "id": "Q59994201$b0f3294c-4412-87d3-f199-c262f6e10c05",
+          "rank": "normal"
+        }
+      ]
+    },
+    "sitelinks": {}
+  },
+  "Q36661": {
+    "id": "Q36661",
+    "lastrevid": 2583959124,
+    "labels": {
+      "en": {
+        "language": "en",
+        "value": "Henrik Ibsen"
+      },
+      "nb": {
+        "language": "nb",
+        "value": "Henrik Ibsen"
+      }
+    },
+    "claims": {},
+    "sitelinks": {
+      "nowiki": {
+        "site": "nowiki",
+        "title": "Henrik Ibsen",
+        "badges": [],
+        "url": "https://no.wikipedia.org/wiki/Henrik_Ibsen"
+      }
+    }
+  },
+  "Q5245991": {
+    "id": "Q5245991",
+    "lastrevid": 2578907586,
+    "labels": {
+      "en": {
+        "language": "en",
+        "value": "Oslo Municipality"
+      },
+      "nb": {
+        "language": "nb",
+        "value": "Oslo"
+      }
+    },
+    "claims": {},
+    "sitelinks": {
+      "nowiki": {
+        "site": "nowiki",
+        "title": "Oslo kommune",
+        "badges": [
+          "Q70894304"
+        ],
+        "url": "https://no.wikipedia.org/wiki/Oslo_kommune"
+      }
+    }
+  },
+  "Q511335": {
+    "id": "Q511335",
+    "lastrevid": 2559167137,
+    "labels": {
+      "en": {
+        "language": "en",
+        "value": "Snøhetta"
+      },
+      "nb": {
+        "language": "nb",
+        "value": "Snøhetta"
+      }
+    },
+    "claims": {},
+    "sitelinks": {
+      "nowiki": {
+        "site": "nowiki",
+        "title": "Snøhetta (arkitektfirma)",
+        "badges": [],
+        "url": "https://no.wikipedia.org/wiki/Sn%C3%B8hetta_(arkitektfirma)"
+      }
+    }
+  },
+  "Q9043": {
+    "id": "Q9043",
+    "lastrevid": 2582177243,
+    "labels": {
+      "en": {
+        "language": "en",
+        "value": "Norwegian"
+      },
+      "nb": {
+        "language": "nb",
+        "value": "norsk"
+      }
+    },
+    "claims": {},
+    "sitelinks": {
+      "nowiki": {
+        "site": "nowiki",
+        "title": "Norsk",
+        "badges": [],
+        "url": "https://no.wikipedia.org/wiki/Norsk"
+      }
+    }
+  },
+  "Q20": {
+    "id": "Q20",
+    "lastrevid": 2583325693,
+    "labels": {
+      "en": {
+        "language": "en",
+        "value": "Norway"
+      },
+      "nb": {
+        "language": "nb",
+        "value": "Norge"
+      }
+    },
+    "claims": {},
+    "sitelinks": {
+      "nowiki": {
+        "site": "nowiki",
+        "title": "Norge",
+        "badges": [
+          "Q17437798"
+        ],
+        "url": "https://no.wikipedia.org/wiki/Norge"
+      }
+    }
+  },
+  "Q11970056": {
+    "id": "Q11970056",
+    "lastrevid": 2568339071,
+    "labels": {
+      "nb": {
+        "language": "nb",
+        "value": "kulturminnevern i Norge"
+      },
+      "en": {
+        "language": "en",
+        "value": "cultural heritage preservation in Norway"
+      }
+    },
+    "claims": {},
+    "sitelinks": {
+      "nowiki": {
+        "site": "nowiki",
+        "title": "Kulturminnevern i Norge",
+        "badges": [],
+        "url": "https://no.wikipedia.org/wiki/Kulturminnevern_i_Norge"
+      }
+    }
+  },
+  "Q153562": {
+    "id": "Q153562",
+    "lastrevid": 2579189278,
+    "labels": {
+      "en": {
+        "language": "en",
+        "value": "opera house"
+      },
+      "nb": {
+        "language": "nb",
+        "value": "operahus"
+      }
+    },
+    "claims": {
+      "P279": [
+        {
+          "mainsnak": {
+            "snaktype": "value",
+            "property": "P279",
+            "hash": "244b76528b10d51e32c8a198a15ebd519c30cf63",
+            "datavalue": {
+              "value": {
+                "entity-type": "item",
+                "numeric-id": 24354,
+                "id": "Q24354"
+              },
+              "type": "wikibase-entityid"
+            },
+            "datatype": "wikibase-item"
+          },
+          "type": "statement",
+          "id": "q153562$66595099-9C5D-4B0F-A2D7-2E3C84624162",
+          "rank": "normal"
+        },
+        {
+          "mainsnak": {
+            "snaktype": "value",
+            "property": "P279",
+            "hash": "d53c1336585d2928ec018a835203e10ff33e37f1",
+            "datavalue": {
+              "value": {
+                "entity-type": "item",
+                "numeric-id": 8719053,
+                "id": "Q8719053"
+              },
+              "type": "wikibase-entityid"
+            },
+            "datatype": "wikibase-item"
+          },
+          "type": "statement",
+          "id": "Q153562$0bffa2fc-4e80-6f21-2037-38f017b58470",
+          "rank": "normal"
+        },
+        {
+          "mainsnak": {
+            "snaktype": "value",
+            "property": "P279",
+            "hash": "58eb48e303a81e161f47ca94b8e6814dd8e5fdb5",
+            "datavalue": {
+              "value": {
+                "entity-type": "item",
+                "numeric-id": 41176,
+                "id": "Q41176"
+              },
+              "type": "wikibase-entityid"
+            },
+            "datatype": "wikibase-item"
+          },
+          "type": "statement",
+          "id": "Q153562$b3a4979d-4fe2-8d5d-e3a4-1f3410cfd32c",
+          "rank": "normal"
+        },
+        {
+          "mainsnak": {
+            "snaktype": "value",
+            "property": "P279",
+            "hash": "b1c69c21bb6273a3d4fb2ae5ef1e4268f04b3a45",
+            "datavalue": {
+              "value": {
+                "entity-type": "item",
+                "numeric-id": 57660343,
+                "id": "Q57660343"
+              },
+              "type": "wikibase-entityid"
+            },
+            "datatype": "wikibase-item"
+          },
+          "type": "statement",
+          "id": "Q153562$d4ea1edb-4f4e-8122-6bdb-bdf8ee88b6d5",
+          "rank": "normal"
+        }
+      ]
+    },
+    "sitelinks": {
+      "nowiki": {
+        "site": "nowiki",
+        "title": "Operahus",
+        "badges": [],
+        "url": "https://no.wikipedia.org/wiki/Operahus"
+      }
+    }
+  },
+  "Q1060829": {
+    "id": "Q1060829",
+    "lastrevid": 2561119818,
+    "labels": {
+      "en": {
+        "language": "en",
+        "value": "concert hall"
+      },
+      "nb": {
+        "language": "nb",
+        "value": "konserthus"
+      }
+    },
+    "claims": {
+      "P279": [
+        {
+          "mainsnak": {
+            "snaktype": "value",
+            "property": "P279",
+            "hash": "d53c1336585d2928ec018a835203e10ff33e37f1",
+            "datavalue": {
+              "value": {
+                "entity-type": "item",
+                "numeric-id": 8719053,
+                "id": "Q8719053"
+              },
+              "type": "wikibase-entityid"
+            },
+            "datatype": "wikibase-item"
+          },
+          "type": "statement",
+          "id": "Q1060829$452b1c7d-4424-d18d-e5c1-5d1ed622ead8",
+          "rank": "normal"
+        },
+        {
+          "mainsnak": {
+            "snaktype": "value",
+            "property": "P279",
+            "hash": "b1c69c21bb6273a3d4fb2ae5ef1e4268f04b3a45",
+            "datavalue": {
+              "value": {
+                "entity-type": "item",
+                "numeric-id": 57660343,
+                "id": "Q57660343"
+              },
+              "type": "wikibase-entityid"
+            },
+            "datatype": "wikibase-item"
+          },
+          "type": "statement",
+          "id": "Q1060829$e99c64a6-47c5-689e-bb9a-367d57fa740a",
+          "rank": "normal",
+          "references": [
+            {
+              "hash": "d615f25e39f875550985e131b9721acd9d7c7641",
+              "snaks": {
+                "P248": [
+                  {
+                    "snaktype": "value",
+                    "property": "P248",
+                    "hash": "578482aa6aad544068482da29b1f8aae731fbc5d",
+                    "datavalue": {
+                      "value": {
+                        "entity-type": "item",
+                        "numeric-id": 611299,
+                        "id": "Q611299"
+                      },
+                      "type": "wikibase-entityid"
+                    },
+                    "datatype": "wikibase-item"
+                  }
+                ],
+                "P1014": [
+                  {
+                    "snaktype": "value",
+                    "property": "P1014",
+                    "hash": "90d0c23925275b22f847747d19416587c2dbaa0f",
+                    "datavalue": {
+                      "value": "300007102",
+                      "type": "string"
+                    },
+                    "datatype": "external-id"
+                  }
+                ],
+                "P813": [
+                  {
+                    "snaktype": "value",
+                    "property": "P813",
+                    "hash": "f5a2dfcc0e6edbe581802e6bf6bf8da228fb3212",
+                    "datavalue": {
+                      "value": {
+                        "time": "+2018-10-23T00:00:00Z",
+                        "timezone": 0,
+                        "before": 0,
+                        "after": 0,
+                        "precision": 11,
+                        "calendarmodel": "http://www.wikidata.org/entity/Q1985727"
+                      },
+                      "type": "time"
+                    },
+                    "datatype": "time"
+                  }
+                ]
+              },
+              "snaks-order": [
+                "P248",
+                "P1014",
+                "P813"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "sitelinks": {}
+  }
+}

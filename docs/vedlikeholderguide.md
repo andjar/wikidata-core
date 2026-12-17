@@ -1,5 +1,7 @@
 # Vedlikeholderguide: Felles infoboksplattform og `Modul:WikidataKjerne`
 
+> Begynn med [oppskrifter uten Lua](oppskrifter.md). Se også [prøvedrift og tilbakeføring](pilot.md) og [teknisk oversikt](architecture.md).
+
 Denne guiden beskriver hvordan den nye infoboks- og Wikidata-plattformen for norsk Wikipedia virker, og hvordan den brukes til å bygge og vedlikeholde **alle typer infobokser** – enten det gjelder biografier, steder, bygninger, filmer, organisasjoner, arter eller andre fagområder.
 
 Arkitekturen er delt inn i **tre nivåer**, slik at du ikke trenger å skrive kompleks Lua-kode for å endre språk, kilderegler, kategorier, felter eller hele infoboksoppsett.
