@@ -1,0 +1,154 @@
+-- Modul:Tabell/format/sport
+-- Domeneformatere for idrettsresultater, brukt av definisjoner med formater = 'sport'.
+-- Samme signatur som Modul:WikidataKjerne/formater: f(snak, opt) -> tekst | { tekst, noekkel } | nil,
+-- der opt.utsagn er utsagnet og opt.frame rammen. Generelle ting (tall, varighet, lenker, escaping)
+-- kommer fra kjernen; her ligger bare det som er særegent for idrett.
+
+local M = {}
+
+local kjerne = require('Modul:WikidataKjerne')
+local formater = require('Modul:WikidataKjerne/formater')
+
+-- Plassering og medaljer ------------------------------------------------------------------------
+
+local MEDALJE = {
+	[1] = { mal = 'gold01', farge = '#ffffcc' },
+	[2] = { mal = 'silver02', farge = '#e6e6e6' },
+	[3] = { mal = 'bronze03', farge = '#eec591' },
+}
+
+local function plass(sn)
+	local t = kjerne.snakTall(sn)
+	return t and math.floor(t) or nil
+end
+
+--- 1–3 som medaljeikon (med skjult sorteringsnøkkel), ellers tallet.
+function M.plassering(sn, opt)
+	local n = plass(sn)
+	if not n then return nil end
+	local m = MEDALJE[n]
+	if m and opt.frame then
+		return {
+			tekst = string.format('<span style="display:none">%02d </span>', n)
+				.. opt.frame:expandTemplate{ title = m.mal },
+			noekkel = tostring(n),
+		}
+	end
+	return { tekst = tostring(n), noekkel = tostring(n) }
+end
+
+--- Radstil: bakgrunnsfarge for medaljeplasser.
+function M.medaljefarge(sn)
+	local n = plass(sn)
+	return n and MEDALJE[n] and MEDALJE[n].farge or nil
+end
+
+-- Nasjon -----------------------------------------------------------------------------------------
+
+--- Landkode for flagget: beste P297, ellers første P297 uansett rang. Nederland (Q55) har bare en
+-- foreldet P297 («NL» er ført på Kongeriket Nederlandene), og den gamle modulen brukte den.
+-- Koden vises ikke; den velger bare flaggmal, så foreldet rang er akseptabelt her.
+local function isoKode(land)
+	local liste = kjerne.hentBesteUtsagn(land, 'P297')
+	if #liste == 0 then
+		liste = kjerne.hentAlleUtsagn(land, 'P297', { medForeldet = true })
+	end
+	for _, st in ipairs(liste) do
+		local v = kjerne.snakVerdi(st.mainsnak)
+		if type(v) == 'string' and v ~= '' then return v end
+	end
+	return nil
+end
+
+local nasjonCache = {}
+
+--- Delegasjon («Norge under EM i friidrett 2026») -> {{flagg|NO|lenke=…|lenketekst=Norge}}.
+-- Uten land (P17) blir det en vanlig lenke til delegasjonen.
+function M.nasjon(sn, opt)
+	local deleg = kjerne.snakId(sn)
+	if not deleg then return nil end
+	if nasjonCache[deleg] == nil then
+		local ut
+		local land = kjerne.snakId((kjerne.hentBesteUtsagn(deleg, 'P17')[1] or {}).mainsnak)
+		if land then
+			local navn = kjerne.rensTekst(kjerne.hentEtikettRen(land) or land)
+			local kode = isoKode(land)
+			local maal = kjerne.hentSitelink(deleg) or kjerne.hentEtikettRen(deleg) or deleg
+			if kode and opt.frame then
+				ut = opt.frame:expandTemplate{ title = 'flagg', args = { kode, lenke = maal, lenketekst = navn } }
+			else
+				ut = '[[' .. maal .. '|' .. navn .. ']]'
+			end
+		else
+			ut = kjerne.hentLenke(deleg)
+		end
+		nasjonCache[deleg] = ut or false
+	end
+	return nasjonCache[deleg] or nil
+end
+
+-- Målinger ---------------------------------------------------------------------------------------
+
+local SEKUND = 'Q11574'
+
+--- Sekunder -> «10,09» eller «3:09,62» (alltid to desimaler, som resultatlister).
+function M.tid(sn, opt)
+	return formater.formaterSnak(sn, 'varighet', { desimaler = opt.desimaler or 2 })
+end
+
+--- Meter som på Wikidata («20,8»), eller med fast antall desimaler (desimaler = 2 -> «20,80»).
+-- «Ingen verdi» (ugyldig forsøk) vises som X.
+function M.lengde(sn, opt)
+	if sn and sn.snaktype == 'novalue' then return 'X' end
+	return formater.formaterSnak(sn, 'tall', { desimaler = opt.desimaler })
+end
+
+--- Tid eller lengde etter enheten. «Ingen verdi» er X for lengder (P2043); for tider overlates den
+-- til reserven (DNF/DNS-merke).
+function M.maaling(sn, opt)
+	if sn and sn.snaktype == 'novalue' then
+		return sn.property == 'P2043' and 'X' or nil
+	end
+	if kjerne.snakEnhet(sn) == SEKUND then return M.tid(sn, opt) end
+	return M.lengde(sn, opt)
+end
+M['måling'] = M.maaling
+
+-- Merker (rekorder, DNF …) -------------------------------------------------------------------------
+-- Kvalifikatorverdi (Q-ID) -> kode og farger. Ukjente verdier gir ikke merke. Verktøytipset er
+-- Wikidata-etiketten.
+
+local MERKER = {
+	Q688615    = { kode = 'VR',  bg = 'DARKBLUE',  kant = 'BLACK', tekst = 'WHITE' },   -- verdensrekord
+	Q13740903  = { kode = 'CR',  bg = 'ORANGERED', kant = 'BLACK', tekst = 'WHITE' },   -- mesterskapsrekord
+	Q20588560  = { kode = 'ER',  bg = 'DARKGREEN', kant = 'BLACK', tekst = 'WHITE' },   -- europarekord
+	Q24034388  = { kode = 'NR',  bg = 'TEAL',      kant = 'BLACK', tekst = 'WHITE' },   -- nasjonal rekord
+	Q108756640 = { kode = 'SB',  bg = 'SLATEGRAY', kant = 'BLACK', tekst = 'WHITE' },   -- sesongbeste
+	Q3304671   = { kode = 'WL',  bg = 'SLATEGRAY', kant = 'BLACK', tekst = 'WHITE' },   -- årsbeste i verden
+	Q110288132 = { kode = 'EL',  bg = 'SLATEGRAY', kant = 'BLACK', tekst = 'WHITE' },   -- årsbeste i Europa
+	Q21142177  = { kode = 'PB',  bg = 'LAVENDER',  kant = 'BLACK', tekst = 'BLACK' },   -- personlig rekord
+	Q1210380   = { kode = 'DNF', bg = 'RED',   kant = 'BLACK', tekst = 'WHITE', unntak = true },
+	Q1210382   = { kode = 'DNS', bg = 'RED',   kant = 'LIME',  tekst = 'LIME',  unntak = true },
+	Q1229261   = { kode = 'DSQ', bg = 'BLACK', kant = 'GREY',  tekst = 'WHITE', unntak = true },
+}
+M.MERKER = MERKER
+
+--- Merke for én kvalifikatorverdi; nil for verdier som ikke er i tabellen.
+-- Bruk velg = 'alle' for alle merker (merknader), 'første treff' for det første kjente (hendelse P793).
+function M.merke(sn)
+	local qid = kjerne.snakId(sn)
+	local m = qid and MERKER[qid]
+	if not m then return nil end
+	local tips = (kjerne.hentEtikettRen(qid) or qid):gsub(' %b()$', ''):gsub('%s+$', '')
+	local hjorner = m.unntak
+		and 'border-top-right-radius:0.6em; border-bottom-left-radius:0.6em'
+		or 'border-top-left-radius:0.6em; border-bottom-right-radius:0.6em'
+	return {
+		tekst = string.format(
+			'<abbr title="%s" style="font-size:80%%; %s; font-weight:bold; border:%s solid %s; background-color:%s; color:%s; padding:0 0.3em; text-decoration:none;">%s</abbr>',
+			kjerne.rensAttributt(tips), hjorner, m.unntak and '2px' or '1px', m.kant, m.bg, m.tekst, m.kode),
+		noekkel = m.kode,
+	}
+end
+
+return M

@@ -1,0 +1,27 @@
+<!-- Mal:Wikidata-kilde -->
+{{#invoke:Befolkning|kilde}}<noinclude>{{Dokumentasjon}}</noinclude>
+
+<!-- Mal:Wikidata-kilde/dok -->
+<templatedata>
+{
+	"description": "Setter inn synkronisert <ref>-fotnote fra Wikidata for en gitt egenskap (f.eks. etter punktum i brødtekst).",
+	"format": "inline",
+	"params": {
+		"1": {
+			"label": "Egenskap",
+			"description": "Wikidata-egenskap (f.eks. P1082).",
+			"type": "string",
+			"required": true
+		},
+		"qid": {
+			"label": "Wikidata-ID",
+			"description": "Valgfri Q-ID; bruker sidens eget element hvis tom.",
+			"type": "string"
+		}
+	},
+	"paramOrder": [
+		"1",
+		"qid"
+	]
+}
+</templatedata>

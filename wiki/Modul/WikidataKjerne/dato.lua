@@ -1,0 +1,363 @@
+-- Modul:WikidataKjerne/dato
+-- Presisjonsbevisst datohåndtering, norsk formatering og dato-/aldersberegning med os.date('!*t').
+local p = {}
+
+local i18n = mw.loadJsonData('Modul:WikidataKjerne/data/i18n.json')
+local snak = require('Modul:WikidataKjerne/snak')
+
+local eksistererCache = {}
+
+function p.nullstillCache()
+	eksistererCache = {}
+end
+
+local function sideEksisterer(tittel)
+	if not tittel or tittel == '' or not (mw and mw.title and mw.title.new) then
+		return false
+	end
+	if eksistererCache[tittel] == nil then
+		local ok, t = pcall(mw.title.new, tittel)
+		if ok and t then
+			local okEx, ex = pcall(function() return t.exists end)
+			eksistererCache[tittel] = (okEx and ex == true) or false
+		else
+			eksistererCache[tittel] = false
+		end
+	end
+	return eksistererCache[tittel]
+end
+
+local function dagensDato()
+	local t = os.date('!*t')
+	return { year = t.year, month = t.month, day = t.day }
+end
+
+--- Parser et Wikibase time-objekt til en strukturert tabell.
+-- @param tidVerdi table { time = '+1863-12-12T00:00:00Z', precision = 11 }
+-- @return table|nil
+function p.parsTid(tidVerdi)
+	if type(tidVerdi) ~= 'table' or not tidVerdi.time then
+		return nil
+	end
+	local fortegn, yStr, mStr, dStr = tostring(tidVerdi.time):match('^([%+%-]?)(%d+)%-(%d%d)%-(%d%d)')
+	if not yStr then
+		return nil
+	end
+	local aar = tonumber(yStr)
+	local maaned = tonumber(mStr)
+	local dag = tonumber(dStr)
+	local presisjon = tonumber(tidVerdi.precision) or 11
+	local fKr = (fortegn == '-')
+
+	local mNum = (presisjon >= 10 and maaned >= 1 and maaned <= 12) and maaned or 0
+	local dNum = (presisjon >= 11 and dag >= 1 and dag <= 31) and dag or 0
+	local signertAar = (fKr and -1 or 1) * aar
+	local sortTall = signertAar * 10000 + mNum * 100 + dNum
+
+	return {
+		aar = aar,
+		maaned = (maaned >= 1 and maaned <= 12) and maaned or nil,
+		dag = (dag >= 1 and dag <= 31) and dag or nil,
+		presisjon = presisjon,
+		fKr = fKr,
+		sortTall = sortTall,
+		aarsPresisjon = (presisjon == 9),
+	}
+end
+
+--- Formaterer et signert astronomisk YYYYMMDD-tall som fast bredde streng (sikker for f.Kr. og 32-bits %d).
+function p.tallTilSorteringsNoekkel(sortTall)
+	if type(sortTall) ~= 'number' then return '' end
+	-- Offset på +100 millioner holder verdien godt under 32-bits INT_MAX (2,14 mrd) i Lua 5.1 på Windows
+	local forskjoever = 100000000 + sortTall
+	if forskjoever < 0 then forskjoever = 0 end
+	return string.format('%09d', forskjoever)
+end
+
+--- Formaterer et Wikibase time-objekt direkte til leksikografisk sorterbar streng (sikker for f.Kr.).
+function p.tilSorteringsNoekkel(tidVerdi)
+	local d = p.parsTid(tidVerdi)
+	if not d then return '' end
+	return p.tallTilSorteringsNoekkel(d.sortTall)
+end
+
+--- Formaterer et Wikibase time-objekt på norsk bokmål.
+-- @param opt table|nil { lenke = bool|string, modus = 'ingen'|'spesifikk_hvis_finnes'|'spesifikk'|'dag_og_aar' }
+function p.formaterTid(tidVerdi, opt)
+	local d = p.parsTid(tidVerdi)
+	if not d then
+		return nil
+	end
+	local suffix = d.fKr and (' ' .. i18n.dato.fKr) or ''
+	local lenkOpt = opt and opt.lenke
+	local modus = nil
+	if lenkOpt then
+		modus = (type(lenkOpt) == 'string' and lenkOpt)
+			or opt.modus
+			or (i18n.dato and i18n.dato.lenking)
+			or 'ingen'
+	end
+
+	if d.presisjon >= 11 and d.dag and d.maaned then
+		local mNavn = i18n.dato.maaneder[d.maaned] or ''
+		local dagDel = string.format('%d. %s', d.dag, mNavn)
+		local aarDel = tostring(d.aar) .. suffix
+		local fullDato = dagDel .. ' ' .. aarDel
+		if modus == 'spesifikk' then
+			return '[[' .. fullDato .. ']]'
+		elseif modus == 'spesifikk_hvis_finnes' then
+			return sideEksisterer(fullDato) and ('[[' .. fullDato .. ']]') or fullDato
+		elseif modus == 'dag_og_aar' then
+			return '[[' .. dagDel .. ']] [[' .. aarDel .. ']]'
+		end
+		return fullDato
+	elseif d.presisjon == 10 and d.maaned then
+		local mNavn = i18n.dato.maaneder[d.maaned] or ''
+		return string.format('%s %d%s', mNavn, d.aar, suffix)
+	elseif d.presisjon == 9 then
+		local aarStr = tostring(d.aar) .. suffix
+		if modus == 'dag_og_aar' then
+			return '[[' .. aarStr .. ']]'
+		end
+		return aarStr
+	elseif d.presisjon == 8 then
+		local tiaar = math.floor(d.aar / 10) * 10
+		return string.format('%d-årene%s', tiaar, suffix)
+	elseif d.presisjon == 7 then
+		-- Wikibase lagrer århundrer som ceil(år / 100): +1900 og +1850 er begge «19. århundre» (1801–1900),
+		-- mens +1800 er 18. århundre (1701–1800). Nærmeste norske navn er derfor «1800-tallet» for 1801–1900.
+		local aarh = math.floor((d.aar - 1) / 100) * 100
+		if aarh < 0 then aarh = 0 end
+		return string.format('%d-tallet%s', aarh, suffix)
+	end
+	return tostring(d.aar) .. suffix
+end
+
+--- Returnerer ISO-streng (YYYY-MM-DD, YYYY-MM eller YYYY) for COinS og sortering.
+function p.tilIso(tidVerdi)
+	local d = p.parsTid(tidVerdi)
+	if not d or d.fKr then
+		return nil
+	end
+	if d.presisjon >= 11 and d.maaned and d.dag then
+		return string.format('%04d-%02d-%02d', d.aar, d.maaned, d.dag)
+	elseif d.presisjon == 10 and d.maaned then
+		return string.format('%04d-%02d', d.aar, d.maaned)
+	elseif d.presisjon == 9 then
+		return string.format('%04d', d.aar)
+	end
+	return nil
+end
+
+--- Returnerer årstall som tekst eller nil.
+function p.hentAar(tidVerdi)
+	local d = p.parsTid(tidVerdi)
+	if not d then return nil end
+	return tostring(d.aar) .. (d.fKr and (' ' .. i18n.dato.fKr) or '')
+end
+
+--- Beregner hele leveår mellom fødsel og død (eller dagens dato via os.date).
+-- Krever dagspresisjon (>= 11) på begge datoer for å unngå feil ved årspresisjon.
+function p.beregnAlder(foedtVerdi, doedVerdi)
+	local f = p.parsTid(foedtVerdi)
+	if not f or f.fKr or f.presisjon < 11 or not f.maaned or not f.dag then
+		return nil
+	end
+	local slutt
+	if doedVerdi then
+		local d = p.parsTid(doedVerdi)
+		if not d or d.fKr or d.presisjon < 11 or not d.maaned or not d.dag then
+			return nil
+		end
+		slutt = { year = d.aar, month = d.maaned, day = d.dag }
+	else
+		slutt = dagensDato()
+	end
+
+	local aar = slutt.year - f.aar
+	if slutt.month < f.maaned or (slutt.month == f.maaned and slutt.day < f.dag) then
+		aar = aar - 1
+	end
+	return aar >= 0 and aar or nil
+end
+
+--- Returnerer true dersom fødselsdatoen (uansett presisjon >= 7) er ikke-f.Kr. og strengt under `maksAar` år siden.
+function p.erFoedtInnenfor(foedtVerdi, maksAar)
+	local f = p.parsTid(foedtVerdi)
+	if not f or f.fKr then return false end
+	local slutt = dagensDato()
+	if f.presisjon >= 11 and f.maaned and f.dag then
+		local alder = slutt.year - f.aar
+		if slutt.month < f.maaned or (slutt.month == f.maaned and slutt.day < f.dag) then
+			alder = alder - 1
+		end
+		return alder >= 0 and alder < maksAar
+	end
+	local diffAar = slutt.year - f.aar
+	return diffAar >= 0 and diffAar < maksAar
+end
+
+--- Sjekker om en dato er minst `maksAar` gammel.
+function p.erEldreEnn(tidVerdi, maksAar)
+	local d = p.parsTid(tidVerdi)
+	if not d or d.fKr then return false end
+	local iDag = dagensDato()
+	if d.presisjon >= 11 and d.maaned and d.dag then
+		local alder = iDag.year - d.aar
+		if iDag.month < d.maaned or (iDag.month == d.maaned and iDag.day < d.dag) then
+			alder = alder - 1
+		end
+		return alder >= maksAar
+	end
+	return (iDag.year - d.aar) >= maksAar
+end
+
+--- Henter dag-og-måned-streng til bruk i Kategori:Dødsfall <dag>.
+function p.dagOgMaaned(tidVerdi)
+	local d = p.parsTid(tidVerdi)
+	if not d or d.presisjon < 11 or not d.dag or not d.maaned then
+		return nil
+	end
+	local mNavn = i18n.dato.maaneder[d.maaned]
+	if not mNavn then return nil end
+	return string.format('%d. %s', d.dag, mNavn)
+end
+
+--- Ekstraherer årstall (med evt. f.Kr.) og valgfri «<dag>. <måned>» fra en lokal dato-streng.
+function p.parsLokalDato(tekst)
+	if not tekst or tekst == '' then return nil end
+	local s = tostring(tekst)
+	-- Fjern strip-markers, <ref>-tagger, wikilenker, HTML-tagger og maler for ren lesing
+	s = s:gsub('\127\'"`UNIQ%-[^`]+`"\'\127', ' ')
+	s = s:gsub('<ref[^>]*>.-</ref>', ' '):gsub('<ref[^/>]*/>', ' ')
+	s = s:gsub('<[^>]+>', ' ')
+	s = s:gsub('%[%[[^|%]]+|([^%]]+)%]%]', '%1'):gsub('[%[%]]', '')
+	local erFKr = s:find('f%.%s*Kr%.?') ~= nil
+	-- «1800-tallet», «1850-årene», «18. århundre» er ikke et årstall
+	local sl0 = mw.ustring.lower(s)
+	local upresis = (sl0:find('%d%s*%-%s*tallet') or sl0:find('%d%s*%-%s*årene') or sl0:find('århundre')) ~= nil
+
+	local dagMnd, dagNum, mndNum = nil, nil, nil
+	local dStr, mRaw = s:match('(%d%d?)%.%s*(%a+)')
+	if dStr and mRaw then
+		local ml = mw.ustring.lower(mRaw)
+		for idx, mNavn in ipairs(i18n.dato.maaneder or {}) do
+			if ml == mw.ustring.lower(mNavn) then
+				local dt = tonumber(dStr)
+				if dt and dt >= 1 and dt <= 31 then
+					dagNum = dt
+					mndNum = idx
+					dagMnd = dt .. '. ' .. mNavn
+				end
+				break
+			end
+		end
+	end
+	if not mndNum then
+		local sl = mw.ustring.lower(s)
+		for idx, mNavn in ipairs(i18n.dato.maaneder or {}) do
+			if sl:find('%f[%a]' .. mw.ustring.lower(mNavn) .. '%f[%A]') then
+				mndNum = idx
+				break
+			end
+		end
+	end
+
+	-- Søk etter 3–4-sifret årstall (f.eks. 1863 eller 750)
+	local aarNum = nil
+	local aarStr = s:match('(%d%d%d%d)') or s:match('(%d%d%d)')
+	if aarStr then
+		aarNum = tonumber(aarStr)
+	end
+	if not aarNum and not dagMnd then
+		return nil
+	end
+	return {
+		aarNum = aarNum,
+		aarTekst = aarNum and (tostring(aarNum) .. (erFKr and (' ' .. i18n.dato.fKr) or '')) or nil,
+		dagOgMaaned = dagMnd,
+		dag = dagNum,
+		maaned = mndNum,
+		fKr = erFKr,
+		upresis = upresis,
+	}
+end
+
+--- Konverterer en lokal dato-streng til et Wikibase tid-objekt når årstall finnes.
+function p.lokalTilTidVerdi(tekst)
+	local lp = p.parsLokalDato(tekst)
+	if not lp or not lp.aarNum then
+		return nil
+	end
+	local fortegn = lp.fKr and '-' or '+'
+	local m = lp.maaned or 0
+	local d = (lp.maaned and lp.dag) or 0
+	local pres = (lp.maaned and lp.dag and 11) or (lp.maaned and 10) or (lp.upresis and 7) or 9
+	return {
+		time = string.format('%s%04d-%02d-%02dT00:00:00Z', fortegn, lp.aarNum, m, d),
+		precision = pres,
+	}
+end
+
+-- P1480 (usikkerhet ved opplysningen) – verifisert mot Wikidata 17.12.2026
+local USIKKERHET = {
+	Q5727902 = 'omtrent',   -- circa
+	Q18122778 = 'trolig',   -- presumably
+	Q56644435 = 'trolig',   -- probably
+}
+
+--- Returnerer i18n-nøkkelen ('omtrent'/'trolig') hvis utsagnet har en P1480-kvalifikator vi kjenner.
+function p.usikkerhet(utsagn)
+	for _, id in ipairs(snak.kvalifikatorIder(utsagn, 'P1480')) do
+		if USIKKERHET[id] then return USIKKERHET[id] end
+	end
+	return nil
+end
+
+--- Setter «ca.» / «trolig» foran en formatert dato når utsagnet er kvalifisert med P1480.
+function p.medUsikkerhet(tekst, utsagn)
+	if not tekst or tekst == '' then return tekst end
+	local noekkel = p.usikkerhet(utsagn)
+	local mal = noekkel and i18n.dato[noekkel]
+	if not mal then return tekst end
+	return (mal:gsub('%$1', function() return tekst end))
+end
+
+--- True når datoen er presis nok (minst år) til å gi en «Fødsler i ÅÅÅÅ»-kategori.
+function p.harAarsPresisjon(tidVerdi)
+	local d = p.parsTid(tidVerdi)
+	return d ~= nil and d.presisjon >= 9
+end
+
+local kvalTidVerdi = snak.kvalifikatorVerdi
+
+--- Formaterer tidsperiode fra kvalifikatorene P580/P582 eller P585.
+function p.formaterPeriode(utsagn)
+	local fra = kvalTidVerdi(utsagn, 'P580')
+	local til = kvalTidVerdi(utsagn, 'P582')
+	local pkt = kvalTidVerdi(utsagn, 'P585')
+	local fraAar = fra and p.hentAar(fra)
+	local tilAar = til and p.hentAar(til)
+	if fraAar and tilAar then
+		if fraAar == tilAar then
+			return fraAar
+		end
+		return fraAar .. '–' .. tilAar
+	elseif fraAar then
+		return (i18n.dato.fra:gsub('%$1', function() return fraAar end))
+	elseif tilAar then
+		return (i18n.dato.til:gsub('%$1', function() return tilAar end))
+	elseif pkt then
+		return p.hentAar(pkt)
+	end
+	return nil
+end
+
+--- Returnerer sorteringsnøkkel (streng, sikker for f.Kr.) for utsagn basert på P585 eller P580.
+function p.sorteringsDato(utsagn)
+	local v = kvalTidVerdi(utsagn, 'P585') or kvalTidVerdi(utsagn, 'P580')
+	if not v then return '' end
+	return p.tilSorteringsNoekkel(v)
+end
+
+return p

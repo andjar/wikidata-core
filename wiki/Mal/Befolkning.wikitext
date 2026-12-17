@@ -1,0 +1,65 @@
+<!-- Mal:Befolkning -->
+{{#invoke:Befolkning|vis}}<noinclude>{{Dokumentasjon}}</noinclude>
+
+<!-- Mal:Befolkning/dok -->
+<templatedata>
+{
+	"description": "Viser oppdatert befolkningstall fra Wikidata (P1082) med årstall og automatisk referanse synkronisert med infoboksen.",
+	"format": "inline",
+	"params": {
+		"qid": {
+			"label": "Wikidata-ID",
+			"description": "Valgfri Q-ID (f.eks. Q585); bruker sidens eget element hvis tom.",
+			"type": "string"
+		},
+		"format": {
+			"label": "Format",
+			"description": "Visningsformat: tall_og_år (standard), tall, år, dato eller kilde.",
+			"type": "line",
+			"suggestedvalues": [
+				"tall_og_år",
+				"tall",
+				"år",
+				"dato",
+				"kilde"
+			]
+		},
+		"ref": {
+			"label": "Referanse",
+			"description": "Om automatisk kildehenvisning skal inkluderes (ja [standard] eller nei).",
+			"type": "line",
+			"suggestedvalues": [
+				"ja",
+				"nei"
+			]
+		},
+		"stor_forbokstav": {
+			"label": "Stor forbokstav",
+			"description": "Sett til «ja» ved bruk først i setning.",
+			"type": "line",
+			"suggestedvalues": [
+				"ja",
+				"nei"
+			]
+		},
+		"maks_alder": {
+			"label": "Maks alder (år)",
+			"description": "Antall år før tallet merkes som utdatert (standard 10).",
+			"type": "number"
+		},
+		"fallback": {
+			"label": "Reserveverdi",
+			"description": "Lokal tekst som vises hvis Wikidata mangler kildebelagt folketall.",
+			"type": "line"
+		}
+	},
+	"paramOrder": [
+		"qid",
+		"format",
+		"ref",
+		"stor_forbokstav",
+		"maks_alder",
+		"fallback"
+	]
+}
+</templatedata>

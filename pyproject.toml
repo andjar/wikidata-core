@@ -1,0 +1,14 @@
+[project]
+name = "nowiki-infobox"
+version = "0.1.0"
+description = "Norwegian Wikipedia Infobox & Wikidata Reference Engine with offline Scribunto + Cite test harness"
+requires-python = ">=3.11"
+dependencies = [
+    "lupa>=2.2",
+    "httpx>=0.27",
+    "pytest>=8.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

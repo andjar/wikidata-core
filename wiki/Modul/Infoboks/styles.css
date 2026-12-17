@@ -1,0 +1,242 @@
+/* Modul:Infoboks/styles.css
+ * Kun klasseselektorer (.ib-*), ingen tabelltag-selektorer, ingen faste farger.
+ * Følger Wikimedia Codex design tokens med WCAG AA-kontrast i lyst og mørkt tema.
+ */
+
+.ib {
+	float: right;
+	clear: right;
+	width: 22em;
+	margin: 0.5em 0 1em 1em;
+	padding: 0.2em;
+	border-spacing: 0.2em;
+	font-size: 88%;
+	line-height: 1.5;
+	color: var(--color-base, #202122);
+	background-color: var(--background-color-neutral-subtle, #f8f9fa);
+	border: 1px solid var(--border-color-base, #a2a9b1);
+}
+
+.ib--bred {
+	width: 26em;
+}
+
+.ib--ekstrabred {
+	width: 30em;
+}
+
+.ib-tittel {
+	font-size: 125%;
+	font-weight: bold;
+	text-align: center;
+	padding: 0.25em 0.4em;
+}
+
+.ib-bilde-celle {
+	text-align: center;
+	padding: 0.25em 0.4em;
+}
+
+.ib-bildetekst {
+	padding-top: 0.25em;
+	font-size: 100%;
+	color: var(--color-subtle, #54595d);
+}
+
+.ib-seksjon-celle {
+	text-align: center;
+	font-weight: bold;
+	padding: 0.25em 0.4em;
+	color: var(--color-base, #202122);
+	background-color: var(--background-color-interactive, #eaecf0);
+}
+
+.ib-label {
+	text-align: left;
+	vertical-align: top;
+	font-weight: bold;
+	padding: 0.2em 0.4em;
+	width: 38%;
+}
+
+.ib-data {
+	vertical-align: top;
+	padding: 0.2em 0.4em;
+}
+
+.ib-rad-full {
+	text-align: center;
+	padding: 0.25em 0.4em;
+}
+
+.ib-liste {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.ib-liste > li {
+	margin: 0.1em 0;
+}
+
+.ib-mer {
+	font-size: 100%;
+	margin-top: 0.2em;
+}
+
+.ib-verv-hode-celle {
+	text-align: center;
+	font-weight: bold;
+	padding: 0.25em 0.4em;
+	background-color: var(--background-color-interactive-subtle, #f1f3f5);
+	color: var(--color-base, #202122);
+}
+
+.ib-verv-periode-celle {
+	text-align: center;
+	padding: 0.15em 0.4em;
+	color: var(--color-subtle, #54595d);
+}
+
+.ib-signatur-celle,
+.ib-vaapen-celle,
+.ib-kart-celle,
+.ib-slutt-celle {
+	text-align: center;
+	padding: 0.3em 0.4em;
+}
+
+.ib-rodliste-post {
+	text-align: center;
+	padding: 0.2em 0;
+}
+
+.ib-rodliste-post + .ib-rodliste-post {
+	margin-top: 0.35em;
+	padding-top: 0.35em;
+	border-top: 1px solid var(--border-color-subtle, #c8ccd1);
+}
+
+.ib-rodliste-omraade {
+	font-weight: bold;
+	margin-bottom: 0.15em;
+}
+
+.ib-rodliste-post img {
+	max-width: 100%;
+	height: auto;
+}
+
+/* Redigeringslenker og Wikidata-indikatorer: skjult for lesere, synlig via tilleggsfunksjon */
+.wb-edithandle,
+.wd-alignment {
+	display: none;
+	font-size: 90%;
+	margin-left: 0.25em;
+}
+
+.wd-editable-show .wb-edithandle,
+.showwd .wb-edithandle,
+.showwd .wd-alignment {
+	display: inline;
+}
+
+.wd-alignment--avvik {
+	color: var(--color-destructive, #d73333);
+}
+
+.wd-alignment--samsvar {
+	color: var(--color-success, #177860);
+}
+
+/* Eksplisitt støtte for Wikimedia nattmodus (Vector 2022 & Minerva) */
+@media screen {
+	html.skin-theme-clientpref-night .ib {
+		color: var(--color-base, #eaecf0);
+		background-color: var(--background-color-neutral-subtle, #202122);
+		border-color: var(--border-color-base, #54595d);
+	}
+	html.skin-theme-clientpref-night .ib-bildetekst,
+	html.skin-theme-clientpref-night .ib-verv-periode-celle {
+		color: var(--color-subtle, #a2a9b1);
+	}
+	html.skin-theme-clientpref-night .ib-seksjon-celle {
+		background-color: var(--background-color-interactive, #27292d);
+		color: var(--color-base, #eaecf0);
+	}
+	html.skin-theme-clientpref-night .ib-verv-hode-celle {
+		background-color: var(--background-color-interactive-subtle, #2a2d31);
+		color: var(--color-base, #eaecf0);
+	}
+	html.skin-theme-clientpref-night .wd-alignment--avvik {
+		color: var(--color-destructive, #ff6e6e);
+	}
+	html.skin-theme-clientpref-night .wd-alignment--samsvar {
+		color: var(--color-success, #27b893);
+	}
+	html.skin-theme-clientpref-night .ib-rodliste-post + .ib-rodliste-post {
+		border-top-color: var(--border-color-base, #54595d);
+	}
+	html.skin-theme-clientpref-night .ib-rodliste-post img {
+		background-color: #f8f9fa;
+		border-radius: 4px;
+		padding: 2px 4px;
+		box-sizing: border-box;
+	}
+	html.skin-theme-clientpref-night .ib-signatur-celle img,
+	html.skin-theme-clientpref-night .ib img.skin-invert-image {
+		filter: invert(1) hue-rotate(180deg);
+	}
+}
+
+@media screen and (prefers-color-scheme: dark) {
+	html.skin-theme-clientpref-os .ib {
+		color: var(--color-base, #eaecf0);
+		background-color: var(--background-color-neutral-subtle, #202122);
+		border-color: var(--border-color-base, #54595d);
+	}
+	html.skin-theme-clientpref-os .ib-bildetekst,
+	html.skin-theme-clientpref-os .ib-verv-periode-celle {
+		color: var(--color-subtle, #a2a9b1);
+	}
+	html.skin-theme-clientpref-os .ib-seksjon-celle {
+		background-color: var(--background-color-interactive, #27292d);
+		color: var(--color-base, #eaecf0);
+	}
+	html.skin-theme-clientpref-os .ib-verv-hode-celle {
+		background-color: var(--background-color-interactive-subtle, #2a2d31);
+		color: var(--color-base, #eaecf0);
+	}
+	html.skin-theme-clientpref-os .wd-alignment--avvik {
+		color: var(--color-destructive, #ff6e6e);
+	}
+	html.skin-theme-clientpref-os .wd-alignment--samsvar {
+		color: var(--color-success, #27b893);
+	}
+	html.skin-theme-clientpref-os .ib-rodliste-post + .ib-rodliste-post {
+		border-top-color: var(--border-color-base, #54595d);
+	}
+	html.skin-theme-clientpref-os .ib-rodliste-post img {
+		background-color: #f8f9fa;
+		border-radius: 4px;
+		padding: 2px 4px;
+		box-sizing: border-box;
+	}
+	html.skin-theme-clientpref-os .ib-signatur-celle img,
+	html.skin-theme-clientpref-os .ib img.skin-invert-image {
+		filter: invert(1) hue-rotate(180deg);
+	}
+}
+
+/* Responsiv mobilvisning (< 640 px) */
+@media screen and (max-width: 639px) {
+	.ib,
+	.ib--bred,
+	.ib--ekstrabred {
+		float: none;
+		clear: both;
+		width: 100%;
+		margin: 0 0 1em 0;
+		box-sizing: border-box;
+	}
+}

@@ -1,0 +1,342 @@
+<!-- Mal:Infoboks norsk kommune -->
+{{#invoke:Infoboks/motor|vis|norsk_kommune}}<noinclude>{{Dokumentasjon}}</noinclude>
+
+<!-- Mal:Infoboks norsk kommune/dok -->
+== Parametre ==
+{{#invoke:Infoboks/motor|dok|norsk_kommune}}
+
+<templatedata>
+{
+	"description": "Infoboks norsk kommune med automatisk Wikidata-henting og kildeintegrering.",
+	"paramOrder": [
+		"navn",
+		"bilde",
+		"bildetekst",
+		"bildestørrelse",
+		"alt",
+		"offisielt navn",
+		"nummer",
+		"fylke",
+		"adm. senter",
+		"opprettet",
+		"ordfører",
+		"ordførerparti",
+		"ordførerår",
+		"varaordfører",
+		"varaordførerparti",
+		"varaordførerår",
+		"byrådsleder",
+		"byrådslederparti",
+		"byrådslederår",
+		"byrådspartier",
+		"innbyggere",
+		"innbyggernavn",
+		"areal",
+		"høyeste_topp",
+		"målform",
+		"kommuneblomst",
+		"nettsted",
+		"våpen",
+		"blokker",
+		"bredde",
+		"wikidata",
+		"kun_kildebelagt",
+		"referanser",
+		"uten_ref",
+		"kategorier",
+		"qid"
+	],
+	"format": "block",
+	"maps": {
+		"wikidata": {
+			"P6": "ordfører",
+			"P18": "bilde",
+			"P36": "adm. senter",
+			"P94": "våpen",
+			"P131": "fylke",
+			"P571": "opprettet",
+			"P610": "høyeste_topp",
+			"P856": "nettsted",
+			"P1082": "innbyggere",
+			"P1448": "offisielt navn",
+			"P2046": "areal",
+			"P2504": "nummer"
+		}
+	},
+	"params": {
+		"navn": {
+			"type": "line",
+			"description": "Overskrift i infoboksen; hentes fra sidetittelen eller Wikidata hvis tom.",
+			"label": "Navn"
+		},
+		"bilde": {
+			"suggestedvalues": [
+				"uten"
+			],
+			"type": "wiki-file-name",
+			"description": "Filnavn for bilde, med eller uten «Fil:»; hentes fra Wikidata (P18) hvis tom. Skriv «uten» for å skjule.",
+			"label": "Bilde"
+		},
+		"bildetekst": {
+			"type": "content",
+			"description": "Bildetekst under hovedbildet.",
+			"label": "Bildetekst"
+		},
+		"bildestørrelse": {
+			"type": "line",
+			"description": "Bildebredde, f.eks. «250» eller «250px» (standard 220px).",
+			"label": "Bildestørrelse"
+		},
+		"alt": {
+			"type": "line",
+			"description": "Alternativ tekst som beskriver bildet for skjermlesere.",
+			"label": "Alt-tekst"
+		},
+		"offisielt navn": {
+			"type": "line",
+			"description": "Offisielt navn (hentes fra Wikidata P1448 hvis tom; skriv «uten» for å skjule).",
+			"label": "Offisielt navn",
+			"suggestedvalues": [
+				"uten"
+			],
+			"aliases": [
+				"navn_lokalt"
+			]
+		},
+		"nummer": {
+			"type": "line",
+			"description": "Kommunenummer (hentes fra Wikidata P2504 hvis tom; skriv «uten» for å skjule).",
+			"label": "Kommunenummer",
+			"suggestedvalues": [
+				"uten"
+			],
+			"aliases": [
+				"kommunenummer"
+			]
+		},
+		"fylke": {
+			"suggestedvalues": [
+				"uten"
+			],
+			"type": "line",
+			"description": "Fylke (hentes fra Wikidata P131 hvis tom; skriv «uten» for å skjule).",
+			"label": "Fylke"
+		},
+		"adm. senter": {
+			"type": "line",
+			"description": "Adm. senter (hentes fra Wikidata P36 hvis tom; skriv «uten» for å skjule).",
+			"label": "Adm. senter",
+			"suggestedvalues": [
+				"uten"
+			],
+			"aliases": [
+				"adm_senter",
+				"administrasjonssenter"
+			]
+		},
+		"opprettet": {
+			"type": "line",
+			"description": "Opprettet (hentes fra Wikidata P571 hvis tom; skriv «uten» for å skjule).",
+			"label": "Opprettet",
+			"suggestedvalues": [
+				"uten"
+			],
+			"aliases": [
+				"grunnlagt",
+				"etablert"
+			]
+		},
+		"ordfører": {
+			"type": "line",
+			"description": "Ordfører (hentes fra Wikidata P6 hvis tom; skriv «uten» for å skjule).",
+			"label": "Ordfører",
+			"suggestedvalues": [
+				"uten"
+			],
+			"aliases": [
+				"ordførernavn"
+			]
+		},
+		"ordførerparti": {
+			"type": "line",
+			"description": "Ordførerparti (kun lokal verdi).",
+			"label": "Ordførerparti"
+		},
+		"ordførerår": {
+			"type": "line",
+			"description": "Ordførerår (kun lokal verdi).",
+			"label": "Ordførerår"
+		},
+		"varaordfører": {
+			"aliases": [
+				"varaordførernavn"
+			],
+			"type": "line",
+			"description": "Varaordfører (kun lokal verdi).",
+			"label": "Varaordfører"
+		},
+		"varaordførerparti": {
+			"type": "line",
+			"description": "Varaordførerparti (kun lokal verdi).",
+			"label": "Varaordførerparti"
+		},
+		"varaordførerår": {
+			"type": "line",
+			"description": "Varaordførerår (kun lokal verdi).",
+			"label": "Varaordførerår"
+		},
+		"byrådsleder": {
+			"aliases": [
+				"byrådsledernavn"
+			],
+			"type": "line",
+			"description": "Byrådsleder (kun lokal verdi).",
+			"label": "Byrådsleder"
+		},
+		"byrådslederparti": {
+			"type": "line",
+			"description": "Byrådslederparti (kun lokal verdi).",
+			"label": "Byrådslederparti"
+		},
+		"byrådslederår": {
+			"type": "line",
+			"description": "Byrådslederår (kun lokal verdi).",
+			"label": "Byrådslederår"
+		},
+		"byrådspartier": {
+			"type": "line",
+			"description": "Byrådspartier (kun lokal verdi).",
+			"label": "Byrådspartier"
+		},
+		"innbyggere": {
+			"type": "line",
+			"description": "Innbyggere (hentes fra Wikidata P1082 hvis tom; skriv «uten» for å skjule).",
+			"label": "Innbyggere",
+			"suggestedvalues": [
+				"uten"
+			],
+			"aliases": [
+				"folketall",
+				"befolkning"
+			]
+		},
+		"innbyggernavn": {
+			"type": "line",
+			"description": "Innbyggernavn (kun lokal verdi).",
+			"label": "Innbyggernavn"
+		},
+		"areal": {
+			"suggestedvalues": [
+				"uten"
+			],
+			"type": "line",
+			"description": "Areal (hentes fra Wikidata P2046 hvis tom; skriv «uten» for å skjule).",
+			"label": "Areal"
+		},
+		"høyeste_topp": {
+			"type": "line",
+			"description": "Høyeste punkt (hentes fra Wikidata P610 hvis tom; skriv «uten» for å skjule).",
+			"label": "Høyeste punkt",
+			"suggestedvalues": [
+				"uten"
+			],
+			"aliases": [
+				"høyeste punkt"
+			]
+		},
+		"målform": {
+			"type": "line",
+			"description": "Målform (kun lokal verdi).",
+			"label": "Målform"
+		},
+		"kommuneblomst": {
+			"type": "line",
+			"description": "Kommuneblomst (kun lokal verdi).",
+			"label": "Kommuneblomst"
+		},
+		"nettsted": {
+			"type": "line",
+			"description": "Nettsted (hentes fra Wikidata P856 hvis tom; skriv «uten» for å skjule).",
+			"label": "Nettsted",
+			"suggestedvalues": [
+				"uten"
+			],
+			"aliases": [
+				"hjemmeside",
+				"url"
+			]
+		},
+		"våpen": {
+			"type": "line",
+			"description": "Kommunevåpen (hentes fra Wikidata P94 hvis tom; skriv «uten» for å skjule).",
+			"label": "Kommunevåpen",
+			"suggestedvalues": [
+				"uten"
+			],
+			"aliases": [
+				"kommunevåpen"
+			]
+		},
+		"blokker": {
+			"suggestedvalues": [
+				"politiker",
+				"forfatter"
+			],
+			"type": "line",
+			"description": "Kommaseparert liste over ekstra roller med egne felt, f.eks. «politiker, forfatter».",
+			"label": "Blokker"
+		},
+		"bredde": {
+			"suggestedvalues": [
+				"bred",
+				"ekstrabred"
+			],
+			"type": "line",
+			"description": "Bredere boks: «bred» eller «ekstrabred».",
+			"label": "Bredde"
+		},
+		"wikidata": {
+			"suggestedvalues": [
+				"nei"
+			],
+			"type": "line",
+			"description": "Sett til «nei» for å slå av all henting fra Wikidata i denne boksen.",
+			"label": "Wikidata"
+		},
+		"kun_kildebelagt": {
+			"suggestedvalues": [
+				"ja"
+			],
+			"type": "line",
+			"description": "Sett til «ja» for å bare vise Wikidata-opplysninger som har en ekstern kilde.",
+			"label": "Kun_kildebelagt"
+		},
+		"referanser": {
+			"suggestedvalues": [
+				"nei"
+			],
+			"type": "line",
+			"description": "Sett til «nei» for å skjule automatiske Wikidata-referanser i denne boksen.",
+			"label": "Referanser"
+		},
+		"uten_ref": {
+			"type": "line",
+			"description": "Kommaseparert liste over feltnavn der automatisk Wikidata-referanse skal skjules.",
+			"label": "Uten_ref"
+		},
+		"kategorier": {
+			"suggestedvalues": [
+				"nei"
+			],
+			"type": "line",
+			"description": "Sett til «nei» for å slå av automatiske artikkelkategorier fra infoboksen.",
+			"label": "Kategorier"
+		},
+		"qid": {
+			"type": "string",
+			"description": "Overstyr Wikidata-element (f.eks. Q41406) for boksen.",
+			"label": "Qid"
+		}
+	}
+}
+</templatedata>

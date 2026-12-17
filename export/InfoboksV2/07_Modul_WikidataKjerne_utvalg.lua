@@ -1,0 +1,375 @@
+-- Modul:WikidataKjerne/utvalg
+-- Deklarativ 5-trinns spørremotor for Wikidata-utsagn:
+-- 1. Hent  2. Filtrer (hvor først, deretter kilde)  3. Grupper  4. Velg (lat evaluering av kildescore)  5. Returner grupper.
+local kjerne = require('Modul:WikidataKjerne')
+local kilde = require('Modul:WikidataKjerne/kilde')
+local dato = require('Modul:WikidataKjerne/dato')
+
+local p = {}
+
+local function kvalVerdier(s, pid)
+	local ut = {}
+	for _, sn in ipairs(kjerne.kvalifikatorer(s, pid)) do
+		local sv = kjerne.lesSnakVerdi(sn)
+		if sv.snaktype == 'value' then
+			local v = sv.verdi
+			if type(v) == 'table' then
+				if v.time then
+					table.insert(ut, dato.tilSorteringsNoekkel(v))
+				else
+					table.insert(ut, v.id or v.text or tostring(v))
+				end
+			else
+				table.insert(ut, v)
+			end
+		end
+	end
+	return ut
+end
+
+local function kvalSortNoekkel(s, pid)
+	for _, sn in ipairs(kjerne.kvalifikatorer(s, pid)) do
+		local sv = kjerne.lesSnakVerdi(sn)
+		if sv.snaktype == 'value' then
+			local v = sv.verdi
+			if type(v) == 'table' and v.time then
+				return dato.tilSorteringsNoekkel(v)
+			elseif type(v) == 'table' then
+				return tostring(v.id or v.text or '')
+			else
+				return tostring(v or '')
+			end
+		end
+	end
+	return ''
+end
+
+local function iListe(v, liste)
+	if type(liste) ~= 'table' then
+		return v == liste
+	end
+	for _, x in ipairs(liste) do
+		if x == v then return true end
+	end
+	return false
+end
+
+local viaCache = {}
+local function harVia(qid, pid, maal)
+	if not kjerne.erGyldigId(qid) or not kjerne.erGyldigId(pid) then
+		return false
+	end
+	local key = qid .. ':' .. pid .. ':' .. maal
+	if viaCache[key] == nil then
+		viaCache[key] = false
+		for _, s in ipairs(kjerne.hentBesteUtsagn(qid, pid)) do
+			local sv = kjerne.lesSnakVerdi(s.mainsnak)
+			if sv.snaktype == 'value' and type(sv.verdi) == 'table' and sv.verdi.id == maal then
+				viaCache[key] = true
+				break
+			end
+		end
+	end
+	return viaCache[key]
+end
+
+local function passerHvor(s, hvor)
+	for noekkel, regel in pairs(hvor or {}) do
+		if noekkel == 'verdi' then
+			-- Hovedverdien må være ett av de oppgitte elementene (f.eks. P39 = «ordfører i X»)
+			if not iListe(kjerne.snakId(s.mainsnak), regel) then
+				return false
+			end
+		elseif noekkel == 'språk' then
+			local sv = kjerne.lesSnakVerdi(s.mainsnak)
+			if sv.snaktype ~= 'value' or type(sv.verdi) ~= 'table' or not iListe(sv.verdi.language, regel) then
+				return false
+			end
+		else
+			local verdier = kvalVerdier(s, noekkel)
+			if regel == false then
+				if #verdier > 0 then return false end
+			elseif regel == true then
+				if #verdier == 0 then return false end
+			elseif type(regel) == 'table' and regel.via then
+				local funnet = false
+				for _, v in ipairs(verdier) do
+					if harVia(v, regel.via, regel.er) then
+						funnet = true
+						break
+					end
+				end
+				if not funnet then return false end
+			else
+				local funnet = false
+				for _, v in ipairs(verdier) do
+					if iListe(v, regel) then
+						funnet = true
+						break
+					end
+				end
+				if not funnet then return false end
+			end
+		end
+	end
+	return true
+end
+
+local function snakVerdiNoekkel(s)
+	local sv = s and kjerne.lesSnakVerdi(s.mainsnak)
+	if not sv then return '__nil__' end
+	if sv.snaktype == 'somevalue' then return '__somevalue__' end
+	if sv.snaktype == 'novalue' then return '__novalue__' end
+	if sv.snaktype ~= 'value' then return '__invalid__' end
+	local v = sv.verdi
+	if type(v) == 'table' then
+		if v.id then return tostring(v.id) end
+		if v.time then return tostring(v.time) end
+		if v.amount then return (tostring(v.amount):gsub('^%+', '')) end
+		if v.text then return tostring(v.language or '') .. ':' .. tostring(v.text) end
+	end
+	return tostring(v)
+end
+
+local function velgFra(liste, velg, opt)
+	opt = opt or {}
+	local krevKilde = opt.krevKilde == true
+
+	if velg == 'alle' then
+		if not krevKilde then
+			return liste
+		end
+		local ut = {}
+		for _, s in ipairs(liste) do
+			if kilde.harGyldigKilde(s) then
+				table.insert(ut, s)
+			end
+		end
+		return ut
+	end
+
+	local kvalPid = type(velg) == 'table' and (velg.nyeste or velg.eldste) or nil
+	local nyest = type(velg) == 'table' and (velg.nyeste ~= nil) or false
+
+	-- 1. Sorter kandidater etter rang og kvalifikator UTEN å lese referanser ennå
+	local rader = {}
+	for i, s in ipairs(liste) do
+		local tStr = kvalPid and kvalSortNoekkel(s, kvalPid) or ''
+		table.insert(rader, {
+			s = s,
+			idx = i,
+			pref = (s.rank == 'preferred'),
+			harDato = (tStr ~= ''),
+			t = tStr,
+		})
+	end
+	table.sort(rader, function(a, b)
+		if a.pref ~= b.pref then return a.pref end
+		if kvalPid then
+			-- Daterte utsagn skal alltid slå udaterte, både ved nyeste og eldste
+			if a.harDato ~= b.harDato then return a.harDato end
+			if a.t ~= b.t then
+				if nyest then return a.t > b.t else return a.t < b.t end
+			end
+		end
+		return a.idx < b.idx
+	end)
+
+	if type(velg) == 'number' then
+		local ut = {}
+		for _, x in ipairs(rader) do
+			if (not krevKilde) or kilde.harGyldigKilde(x.s) then
+				table.insert(ut, x.s)
+				if #ut >= velg then break end
+			end
+		end
+		return ut
+	end
+
+	if #rader == 0 then
+		return {}
+	end
+
+	-- 2. Gå nivå for nivå og vurder kilder først når det faktisk trengs (sparer entity-oppslag)
+	local i = 1
+	while i <= #rader do
+		local nivPref = rader[i].pref
+		local nivHarDato = rader[i].harDato
+		local nivT = rader[i].t
+		local j = i
+		while j < #rader and rader[j + 1].pref == nivPref and rader[j + 1].harDato == nivHarDato and rader[j + 1].t == nivT do
+			j = j + 1
+		end
+
+		local godkjente = {}
+		local trengerScore = krevKilde or (j > i)
+		for k = i, j do
+			local r = rader[k]
+			local sc = trengerScore and kilde.besteScore(r.s) or nil
+			r.harKilde = (sc ~= nil)
+			r.sc = sc or 999999
+			if (not krevKilde) or r.harKilde then
+				table.insert(godkjente, r)
+			end
+		end
+
+		if #godkjente > 0 then
+			table.sort(godkjente, function(a, b)
+				if a.harKilde ~= b.harKilde then return a.harKilde end
+				if a.sc ~= b.sc then return a.sc < b.sc end
+				return a.idx < b.idx
+			end)
+			local settVerdier = {}
+			local unikeKonkurrenter = {}
+			for _, g in ipairs(godkjente) do
+				local noekkel = snakVerdiNoekkel(g.s)
+				if not settVerdier[noekkel] then
+					settVerdier[noekkel] = true
+					table.insert(unikeKonkurrenter, g.s)
+				end
+			end
+
+			if #unikeKonkurrenter > 1 then
+				if opt.sporing then
+					opt.sporing.motstridendeWikidata = true
+				end
+				local modus = opt.konflikt or 'beste_kilde'
+				if modus == 'vis_alle' then
+					return unikeKonkurrenter
+				elseif modus == 'skjul' then
+					return {}
+				end
+			end
+			return unikeKonkurrenter[1] and { unikeKonkurrenter[1] } or {}
+		end
+
+		i = j + 1
+	end
+
+	return {}
+end
+
+--- Sorterer en liste utsagn etter en kvalifikator (stabilt; utsagn uten verdi havner sist).
+-- @param spec table { kvalifikator = 'P1352' | { … }, tall = true, synkende = false }
+local function sorterEtterKvalifikator(liste, spec)
+	local rader = {}
+	for i, s in ipairs(liste) do
+		local noekkel
+		if spec.tall then
+			noekkel = kjerne.snakTall(kjerne.kvalifikator(s, spec.kvalifikator))
+		else
+			local sn = kjerne.kvalifikator(s, spec.kvalifikator)
+			local v = kjerne.snakVerdi(sn)
+			if type(v) == 'table' and v.time then
+				noekkel = dato.tilSorteringsNoekkel(v)
+			elseif v ~= nil then
+				noekkel = tostring(type(v) == 'table' and (v.id or v.text or v.amount) or v)
+			end
+		end
+		table.insert(rader, { s = s, idx = i, k = noekkel })
+	end
+	table.sort(rader, function(a, b)
+		if (a.k == nil) ~= (b.k == nil) then return a.k ~= nil end
+		if a.k ~= nil and a.k ~= b.k then
+			if spec.synkende then return a.k > b.k end
+			return a.k < b.k
+		end
+		return a.idx < b.idx
+	end)
+	local ut = {}
+	for i, r in ipairs(rader) do ut[i] = r.s end
+	return ut
+end
+p.sorterEtterKvalifikator = sorterEtterKvalifikator
+
+--- Returnerer { { gruppe = 'Q...'|nil, utsagn = { ... } }, ... }.
+-- @param qid string|nil
+-- @param spec table { property, hvor, grupper, gruppeRekkefolge, velg, kilde, konflikt, sporing,
+--   rang, sorter }
+--   hvor = { P582 = false, verdi = { 'Q…', … }, språk = { … } }: kvalifikatorkrav, og med `verdi` krav til
+--     hovedverdien (ett av elementene)
+--   rang = 'beste' henter bare beste rang (getBestStatements) også når velg/hvor/grupper ellers ville
+--     hentet alle; 'alle' henter alltid alle ikke-foreldede. Uten rang velges som før.
+--   sorter = { kvalifikator = 'P1352', tall = true, synkende = false } sorterer de valgte utsagnene i
+--     hver gruppe (stabilt, uten verdi sist), f.eks. rader i en resultattabell.
+-- @param injiserteUtsagn table|nil for offline enhetstesting uten Wikidata-kall
+function p.utvalg(qid, spec, injiserteUtsagn)
+	local utsagn = injiserteUtsagn
+	if not utsagn then
+		if not kjerne.erGyldigId(qid) or not kjerne.erGyldigId(spec.property) then
+			return {}
+		end
+		local trengerAlle = (spec.velg == 'alle')
+			or (spec.hvor ~= nil)
+			or (spec.grupper ~= nil)
+			or (type(spec.velg) == 'table' and (spec.velg.nyeste or spec.velg.eldste))
+		if spec.rang == 'beste' then
+			trengerAlle = false
+		elseif spec.rang == 'alle' then
+			trengerAlle = true
+		end
+		if trengerAlle then
+			utsagn = kjerne.hentAlleUtsagn(qid, spec.property)
+		else
+			utsagn = kjerne.hentBesteUtsagn(qid, spec.property)
+		end
+	end
+
+	local krevKilde = (spec.kilde == 'krev')
+	local grupper, rekkefoelge = {}, {}
+
+	for _, s in ipairs(utsagn or {}) do
+		local sv = kjerne.lesSnakVerdi(s.mainsnak)
+		local godkjentSnak = (sv.snaktype == 'value') or (spec.godtaSomevalue and sv.snaktype == 'somevalue')
+		-- Filtrer på `hvor` FØR kildesjekk slik at forkastede utsagn ikke laster kildemeta
+		if s.rank ~= 'deprecated' and godkjentSnak and passerHvor(s, spec.hvor) then
+			local g = spec.grupper and kvalVerdier(s, spec.grupper)[1] or '_'
+			if not grupper[g] then
+				grupper[g] = {}
+				table.insert(rekkefoelge, g)
+			end
+			table.insert(grupper[g], s)
+		end
+	end
+
+	-- Respekter eksplisitt visningsrekkefølge på grupper (f.eks. fastlandet før Svalbard)
+	if spec.gruppeRekkefolge and #rekkefoelge > 1 then
+		local prioritert = {}
+		local sett = {}
+		for _, g in ipairs(spec.gruppeRekkefolge) do
+			if grupper[g] then
+				table.insert(prioritert, g)
+				sett[g] = true
+			end
+		end
+		for _, g in ipairs(rekkefoelge) do
+			if not sett[g] then table.insert(prioritert, g) end
+		end
+		rekkefoelge = prioritert
+	end
+
+	local ut = {}
+	for _, g in ipairs(rekkefoelge) do
+		local valgte = velgFra(grupper[g], spec.velg or 'beste', {
+			krevKilde = krevKilde,
+			konflikt = spec.konflikt,
+			sporing = spec.sporing,
+		})
+		if spec.sorter and #valgte > 1 then
+			valgte = sorterEtterKvalifikator(valgte, spec.sorter)
+		end
+		if #valgte > 0 then
+			table.insert(ut, {
+				gruppe = (g ~= '_') and g or nil,
+				utsagn = valgte,
+			})
+		end
+	end
+	return ut
+end
+
+function p.nullstillCache()
+	viaCache = {}
+end
+
+return p

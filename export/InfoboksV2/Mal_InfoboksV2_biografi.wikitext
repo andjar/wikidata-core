@@ -1,0 +1,2 @@
+<!-- Mal:InfoboksV2 biografi -->
+{{#invoke:InfoboksV2/motor|vis|biografi}}<noinclude>{{Dokumentasjon}}</noinclude>

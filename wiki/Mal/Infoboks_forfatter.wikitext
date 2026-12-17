@@ -1,0 +1,427 @@
+<!-- Mal:Infoboks forfatter -->
+{{#invoke:Infoboks/motor|vis|forfatter}}<noinclude>{{Dokumentasjon}}</noinclude>
+
+<!-- Mal:Infoboks forfatter/dok -->
+== Parametre ==
+{{#invoke:Infoboks/motor|dok|forfatter}}
+
+<templatedata>
+{
+	"description": "Infoboks forfatter med automatisk Wikidata-henting og kildeintegrering.",
+	"paramOrder": [
+		"navn",
+		"bilde",
+		"bildetekst",
+		"bildestørrelse",
+		"alt",
+		"født",
+		"fsted",
+		"død",
+		"dsted",
+		"dødsårsak",
+		"statsborgerskap",
+		"beskjeftigelse",
+		"språk",
+		"sjanger",
+		"debut",
+		"verk",
+		"akademisk grad",
+		"utdannet ved",
+		"utdannelse",
+		"ektefelle",
+		"far",
+		"mor",
+		"barn",
+		"parti",
+		"gravlagt",
+		"medlem",
+		"utmerkelser",
+		"nettsted",
+		"signatur",
+		"våpenskjold",
+		"commonscat",
+		"blokker",
+		"bredde",
+		"wikidata",
+		"kun_kildebelagt",
+		"referanser",
+		"uten_ref",
+		"kategorier",
+		"qid"
+	],
+	"format": "block",
+	"maps": {
+		"wikidata": {
+			"P18": "bilde",
+			"P19": "fsted",
+			"P20": "dsted",
+			"P22": "far",
+			"P25": "mor",
+			"P26": "ektefelle",
+			"P27": "statsborgerskap",
+			"P40": "barn",
+			"P69": "utdannet ved",
+			"P94": "våpenskjold",
+			"P102": "parti",
+			"P106": "beskjeftigelse",
+			"P109": "signatur",
+			"P119": "gravlagt",
+			"P136": "sjanger",
+			"P166": "utmerkelser",
+			"P373": "commonscat",
+			"P463": "medlem",
+			"P509": "dødsårsak",
+			"P512": "akademisk grad",
+			"P569": "født",
+			"P570": "død",
+			"P800": "verk",
+			"P856": "nettsted",
+			"P6886": "språk"
+		}
+	},
+	"params": {
+		"navn": {
+			"type": "line",
+			"description": "Overskrift i infoboksen; hentes fra sidetittelen eller Wikidata hvis tom.",
+			"label": "Navn"
+		},
+		"bilde": {
+			"type": "wiki-file-name",
+			"description": "Filnavn for bilde, med eller uten «Fil:»; hentes fra Wikidata (P18) hvis tom. Skriv «uten» for å skjule.",
+			"label": "Bilde",
+			"suggestedvalues": [
+				"uten"
+			],
+			"aliases": [
+				"bilde_av"
+			]
+		},
+		"bildetekst": {
+			"aliases": [
+				"undertekst"
+			],
+			"type": "content",
+			"description": "Bildetekst under hovedbildet.",
+			"label": "Bildetekst"
+		},
+		"bildestørrelse": {
+			"aliases": [
+				"størrelse"
+			],
+			"type": "line",
+			"description": "Bildebredde, f.eks. «250» eller «250px» (standard 220px).",
+			"label": "Bildestørrelse"
+		},
+		"alt": {
+			"type": "line",
+			"description": "Alternativ tekst som beskriver bildet for skjermlesere.",
+			"label": "Alt-tekst"
+		},
+		"født": {
+			"type": "line",
+			"description": "Født (dato) (hentes fra Wikidata P569 hvis tom; skriv «uten» for å skjule).",
+			"label": "Født (dato)",
+			"suggestedvalues": [
+				"uten"
+			],
+			"aliases": [
+				"fødselsdato"
+			]
+		},
+		"fsted": {
+			"type": "line",
+			"description": "Fødested (hentes fra Wikidata P19 hvis tom; skriv «uten» for å skjule).",
+			"label": "Fødested",
+			"suggestedvalues": [
+				"uten"
+			],
+			"aliases": [
+				"fødested"
+			]
+		},
+		"død": {
+			"type": "line",
+			"description": "Død (dato) (hentes fra Wikidata P570 hvis tom; skriv «uten» for å skjule).",
+			"label": "Død (dato)",
+			"suggestedvalues": [
+				"uten"
+			],
+			"aliases": [
+				"dødsdato"
+			]
+		},
+		"dsted": {
+			"type": "line",
+			"description": "Dødssted (hentes fra Wikidata P20 hvis tom; skriv «uten» for å skjule).",
+			"label": "Dødssted",
+			"suggestedvalues": [
+				"uten"
+			],
+			"aliases": [
+				"dødssted"
+			]
+		},
+		"dødsårsak": {
+			"suggestedvalues": [
+				"uten"
+			],
+			"type": "line",
+			"description": "Dødsårsak (hentes fra Wikidata P509 hvis tom; skriv «uten» for å skjule).",
+			"label": "Dødsårsak"
+		},
+		"statsborgerskap": {
+			"type": "line",
+			"description": "Statsborgerskap (hentes fra Wikidata P27 hvis tom; skriv «uten» for å skjule).",
+			"label": "Statsborgerskap",
+			"suggestedvalues": [
+				"uten"
+			],
+			"aliases": [
+				"nasjonalitet"
+			]
+		},
+		"beskjeftigelse": {
+			"type": "line",
+			"description": "Beskjeftigelse (hentes fra Wikidata P106 hvis tom; skriv «uten» for å skjule).",
+			"label": "Beskjeftigelse",
+			"suggestedvalues": [
+				"uten"
+			],
+			"aliases": [
+				"yrke"
+			]
+		},
+		"språk": {
+			"suggestedvalues": [
+				"uten"
+			],
+			"type": "line",
+			"description": "Språk (hentes fra Wikidata P6886 hvis tom; skriv «uten» for å skjule).",
+			"label": "Språk"
+		},
+		"sjanger": {
+			"suggestedvalues": [
+				"uten"
+			],
+			"type": "line",
+			"description": "Sjanger (hentes fra Wikidata P136 hvis tom; skriv «uten» for å skjule).",
+			"label": "Sjanger"
+		},
+		"debut": {
+			"type": "line",
+			"description": "Debut (kun lokal verdi).",
+			"label": "Debut"
+		},
+		"verk": {
+			"type": "line",
+			"description": "Viktige verk (hentes fra Wikidata P800 hvis tom; skriv «uten» for å skjule).",
+			"label": "Viktige verk",
+			"suggestedvalues": [
+				"uten"
+			],
+			"aliases": [
+				"viktige verk"
+			]
+		},
+		"akademisk grad": {
+			"suggestedvalues": [
+				"uten"
+			],
+			"type": "line",
+			"description": "Akademisk grad (hentes fra Wikidata P512 hvis tom; skriv «uten» for å skjule).",
+			"label": "Akademisk grad"
+		},
+		"utdannet ved": {
+			"suggestedvalues": [
+				"uten"
+			],
+			"type": "line",
+			"description": "Utdannet ved (hentes fra Wikidata P69 hvis tom; skriv «uten» for å skjule).",
+			"label": "Utdannet ved"
+		},
+		"utdannelse": {
+			"aliases": [
+				"utdanning"
+			],
+			"type": "line",
+			"description": "Utdannelse (kun lokal verdi).",
+			"label": "Utdannelse"
+		},
+		"ektefelle": {
+			"suggestedvalues": [
+				"uten"
+			],
+			"type": "line",
+			"description": "Ektefelle (hentes fra Wikidata P26 hvis tom; skriv «uten» for å skjule).",
+			"label": "Ektefelle"
+		},
+		"far": {
+			"suggestedvalues": [
+				"uten"
+			],
+			"type": "line",
+			"description": "Far (hentes fra Wikidata P22 hvis tom; skriv «uten» for å skjule).",
+			"label": "Far"
+		},
+		"mor": {
+			"suggestedvalues": [
+				"uten"
+			],
+			"type": "line",
+			"description": "Mor (hentes fra Wikidata P25 hvis tom; skriv «uten» for å skjule).",
+			"label": "Mor"
+		},
+		"barn": {
+			"suggestedvalues": [
+				"uten"
+			],
+			"type": "line",
+			"description": "Barn (hentes fra Wikidata P40 hvis tom; skriv «uten» for å skjule).",
+			"label": "Barn"
+		},
+		"parti": {
+			"type": "line",
+			"description": "Parti (hentes fra Wikidata P102 hvis tom; skriv «uten» for å skjule).",
+			"label": "Parti",
+			"suggestedvalues": [
+				"uten"
+			],
+			"aliases": [
+				"politisk parti"
+			]
+		},
+		"gravlagt": {
+			"suggestedvalues": [
+				"uten"
+			],
+			"type": "line",
+			"description": "Gravlagt (hentes fra Wikidata P119 hvis tom; skriv «uten» for å skjule).",
+			"label": "Gravlagt"
+		},
+		"medlem": {
+			"type": "line",
+			"description": "Medlem av (hentes fra Wikidata P463 hvis tom; skriv «uten» for å skjule).",
+			"label": "Medlem av",
+			"suggestedvalues": [
+				"uten"
+			],
+			"aliases": [
+				"medlem av"
+			]
+		},
+		"utmerkelser": {
+			"type": "line",
+			"description": "Litterære priser (hentes fra Wikidata P166 hvis tom; skriv «uten» for å skjule).",
+			"label": "Litterære priser",
+			"suggestedvalues": [
+				"uten"
+			],
+			"aliases": [
+				"utmerkelse"
+			]
+		},
+		"nettsted": {
+			"type": "line",
+			"description": "Nettsted (hentes fra Wikidata P856 hvis tom; skriv «uten» for å skjule).",
+			"label": "Nettsted",
+			"suggestedvalues": [
+				"uten"
+			],
+			"aliases": [
+				"Nettsted",
+				"hjemmeside"
+			]
+		},
+		"signatur": {
+			"suggestedvalues": [
+				"uten"
+			],
+			"type": "line",
+			"description": "Signatur (hentes fra Wikidata P109 hvis tom; skriv «uten» for å skjule).",
+			"label": "Signatur"
+		},
+		"våpenskjold": {
+			"type": "line",
+			"description": "Våpenskjold (hentes fra Wikidata P94 hvis tom; skriv «uten» for å skjule).",
+			"label": "Våpenskjold",
+			"suggestedvalues": [
+				"uten"
+			],
+			"aliases": [
+				"våpen"
+			]
+		},
+		"commonscat": {
+			"type": "line",
+			"description": "Commons-kategori (hentes fra Wikidata P373 hvis tom; skriv «uten» for å skjule).",
+			"label": "Commons-kategori",
+			"suggestedvalues": [
+				"uten"
+			],
+			"aliases": [
+				"commons"
+			]
+		},
+		"blokker": {
+			"suggestedvalues": [
+				"politiker",
+				"forfatter"
+			],
+			"type": "line",
+			"description": "Kommaseparert liste over ekstra roller med egne felt, f.eks. «politiker, forfatter».",
+			"label": "Blokker"
+		},
+		"bredde": {
+			"suggestedvalues": [
+				"bred",
+				"ekstrabred"
+			],
+			"type": "line",
+			"description": "Bredere boks: «bred» eller «ekstrabred».",
+			"label": "Bredde"
+		},
+		"wikidata": {
+			"suggestedvalues": [
+				"nei"
+			],
+			"type": "line",
+			"description": "Sett til «nei» for å slå av all henting fra Wikidata i denne boksen.",
+			"label": "Wikidata"
+		},
+		"kun_kildebelagt": {
+			"suggestedvalues": [
+				"ja"
+			],
+			"type": "line",
+			"description": "Sett til «ja» for å bare vise Wikidata-opplysninger som har en ekstern kilde.",
+			"label": "Kun_kildebelagt"
+		},
+		"referanser": {
+			"suggestedvalues": [
+				"nei"
+			],
+			"type": "line",
+			"description": "Sett til «nei» for å skjule automatiske Wikidata-referanser i denne boksen.",
+			"label": "Referanser"
+		},
+		"uten_ref": {
+			"type": "line",
+			"description": "Kommaseparert liste over feltnavn der automatisk Wikidata-referanse skal skjules.",
+			"label": "Uten_ref"
+		},
+		"kategorier": {
+			"suggestedvalues": [
+				"nei"
+			],
+			"type": "line",
+			"description": "Sett til «nei» for å slå av automatiske artikkelkategorier fra infoboksen.",
+			"label": "Kategorier"
+		},
+		"qid": {
+			"type": "string",
+			"description": "Overstyr Wikidata-element (f.eks. Q41406) for boksen.",
+			"label": "Qid"
+		}
+	}
+}
+</templatedata>

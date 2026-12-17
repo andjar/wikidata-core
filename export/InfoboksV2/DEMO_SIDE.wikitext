@@ -1,0 +1,33 @@
+__NOTOC__
+Denne siden demonstrerer den nye felles infoboksplattformen (<code>Modul:InfoboksV2/*</code> og <code>Modul:WikidataKjerne/*</code>) med ekte data og automatiske CS1-referanser rett fra Wikidata.
+
+== Biografi (Edvard Munch) ==
+{{#invoke:InfoboksV2/motor|vis|biografi|qid=Q41406}}
+'''Edvard Munch''' (test av historisk fødsels-/dødssted, dødsårsak og sammenslåtte kilder fra Wikidata).
+<br style="clear:both;" />
+
+== Forfatter (Henrik Ibsen) ==
+{{#invoke:InfoboksV2/motor|vis|forfatter|qid=Q36661}}
+'''Henrik Ibsen''' (test av 1-nivå arv fra biografi, kollapset liste over viktige verk uten skjulte fotnoter, og historisk dødssted ''Kristiania'').
+<br style="clear:both;" />
+
+== Person med verv (Jens Stoltenberg) ==
+{{#invoke:InfoboksV2/motor|vis|person_med_verv|qid=Q57665}}
+'''Jens Stoltenberg''' (test av politiske verv og blokk-komposisjon).
+<br style="clear:both;" />
+
+== Norsk kommune + brødtekst (Oslo) ==
+{{#invoke:InfoboksV2/motor|vis|norsk_kommune|qid=Q585}}
+'''Oslo''' har {{#invoke:Befolkning|vis|qid=Q585}} innbyggere. Legg merke til at både infoboksen og folketallet i denne setningen deler nøyaktig samme SSB-fotnote (<code>^ a b</code>) i referanselisten nedenfor.
+<br style="clear:both;" />
+
+== Norsk rødliste (Fjellrev) ==
+{| class="infobox ib"
+! class="ib-tittel" | Fjellrev (rødlistetest)
+|-
+| class="ib-rad-full" | {{#invoke:Rødliste/Wikidata|norsk|qid=Q82738}}
+|}
+<br style="clear:both;" />
+
+== Referanser ==
+{{Referanser}}

@@ -1,0 +1,65 @@
+{
+	"snaktype": {
+		"somevalue": "ukjent",
+		"novalue": "ingen"
+	},
+	"liste": {
+		"visMer": "og $1 til",
+		"visFaerre": "vis færre"
+	},
+	"dato": {
+		"lenking": "ingen",
+		"maaneder": [
+			"januar", "februar", "mars", "april", "mai", "juni",
+			"juli", "august", "september", "oktober", "november", "desember"
+		],
+		"fKr": "f.Kr.",
+		"fra": "fra $1",
+		"til": "til $1",
+		"alderAar": "($1 år)",
+		"bleAar": "($1 år)",
+		"omtrent": "ca. $1",
+		"trolig": "trolig $1"
+	},
+	"kilde": {
+		"besokt": "Besøkt $1",
+		"arkivert": "Arkivert fra originalen $1",
+		"arkivertUtenDato": "Arkivert fra originalen",
+		"side": "s. $1",
+		"bind": "bd. $1",
+		"avsnitt": "avsn. $1",
+		"paaSpraak": "(på $1)",
+		"wikidataLenke": "Wikidata"
+	},
+	"automatiskeKategorier": {
+		"foedslerOgDoedsfall": true,
+		"almaMater": false,
+		"parti": false,
+		"embete": false,
+		"takson": false
+	},
+	"kategorier": {
+		"ukjentParameter": "Sider med ukjente parametre i $1",
+		"utenSkjuling": "Artikler hvor parameter spesifisert som uten",
+		"wikidataNei": "Artikler hvor Wikidata er deaktivert i infoboks",
+		"historiskStedsnavn": "Artikler hvor historisk stedsnavn hentes fra Wikidata",
+		"tvetydigHistoriskStedsnavn": "Artikler med tvetydig historisk stedsnavn fra Wikidata",
+		"naakenUrl": "Artikler med Wikidata-referanse uten tittel",
+		"blpUtenKilde": "Levende personer med ukildebelagte Wikidata-opplysninger i infoboks",
+		"lokalOgWikidata": "Artikler med lokal infoboksparameter som også finnes på Wikidata",
+		"avvikFraWikidata": "Artikler med infoboksverdi som avviker fra Wikidata",
+		"samsvarMedWikidata": "",
+		"motstridendeWikidata": "Artikler med motstridende opplysninger på Wikidata",
+		"gammeltTall": "Artikler med foreldede befolkningstall fra Wikidata",
+		"rodlisteLokaltOgWikidata": "Sider med norsk rødlistestatus både lokalt og på Wikidata",
+		"foedslerAar": "Fødsler i $1",
+		"doedsfallAar": "Dødsfall i $1",
+		"doedsfallDag": "Dødsfall $1",
+		"levendePersoner": "Levende personer"
+	},
+	"advarsler": {
+		"ukjentParameter": "Ukjent parameter «$1» i $2.",
+		"ugyldigVerdi": "Ugyldig verdi «$1» for parameter «$2» i $3.",
+		"gammeltTall": "Befolkningstallet fra Wikidata for $1 er over $2 år gammelt."
+	}
+}
