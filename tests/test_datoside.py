@@ -77,3 +77,19 @@ def test_reader_ignores_noise_checks_counts_and_preserves_membership():
         assert reader.nokkel(key) is None
     assert "antall" in reader.les("d")[1]
     assert "fant ikke" in reader.les("missing")[1]
+
+
+def test_reciprocal_marriage_preserves_both_sources():
+    store = WikibaseStore()
+    for subject, spouse in [("Q1", "Q2"), ("Q2", "Q1")]:
+        ref = make_ref({"P854": make_snak("P854", "url", "https://example.org/" + subject)})
+        claim = make_statement("P26", "wikibase-item", spouse, statement_id=subject, references=[ref],
+                               qualifiers={"P580": make_snak("P580", "time", "+2000-01-01")})
+        store.add_entity(subject, claims={"P26": [claim]})
+    rows = "{{Datoside/radmal|kid=Q5|antall=2|liste=Q1@P26:P580 Q2@P26:P580}}"
+    out, env = render("2000-01-01", rows, store)
+    assert out.count("giftet seg") == 1
+    assert sum(tag[0] == "ref" for tag in env.strip_markers.values()) == 2
+    for item in store.entities.values():
+        item["claims"]["P26"][0]["references"] = []
+    assert "giftet seg" not in render("2000-01-01", rows, store, kun_kildebelagt="ja")[0]

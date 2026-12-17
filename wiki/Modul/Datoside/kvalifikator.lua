@@ -192,7 +192,12 @@ function M.render(entries, ctx, sec)
 			if b < a then a, b = b, a end
 			local pairKey = e.prop .. a .. b
 			skip = seenPairs[pairKey]
-			seenPairs[pairKey] = true
+			if skip then
+				table.insert(skip.refs, e)
+			else
+				e.refs = { e }
+				seenPairs[pairKey] = e
+			end
 		end
 		if not skip then
 			all[#all + 1] = e
@@ -241,7 +246,7 @@ function M.render(entries, ctx, sec)
 		end
 	end
 	for _, e in ipairs(all) do
-		if not e.used then addTo(groupKey(e.prop, e), e.cfg, e, { e }, { verdi = e.vText }) end
+		if not e.used then addTo(groupKey(e.prop, e), e.cfg, e, e.refs or { e }, { verdi = e.vText }) end
 	end
 
 	table.sort(order, function(a, b)

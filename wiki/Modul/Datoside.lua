@@ -362,7 +362,8 @@ function p.side(frame)
 				if sec then
 					local main, qual = splitKey(prop)
 					for _, st in ipairs(findStatements(qid, prop, iso)) do
-						if not skjult[qid .. '@' .. prop] and not skjult[st.id] then
+						if not skjult[qid .. '@' .. prop] and not skjult[st.id]
+							and (args.kun_kildebelagt ~= 'ja' or kilde.harGyldigKilde(st)) then
 							local key = sec['nøkkel']
 							bySection[key] = bySection[key] or {}
 							table.insert(bySection[key], { qid = qid, prop = prop, mainProp = main,
