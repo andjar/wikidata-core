@@ -5,6 +5,7 @@ local dato = require('Modul:WikidataKjerne/dato')
 local snak = require('Modul:WikidataKjerne/snak')
 
 local p = {}
+local oppslag = require('Modul:WikidataKjerne/oppslag')
 
 local SPRAAK_PRIO = { nb = 1, no = 2, nn = 3 }
 
@@ -58,8 +59,7 @@ function p.referansedato(kilder, utsagn, artikkelQid, kjerne, overstyrTidVerdi)
 			local t = tidTilIntervall(overstyrTidVerdi)
 			if t then return t end
 		elseif k ~= 'utsagn' and artikkelQid then
-			local stmts = kjerne and kjerne.hentBesteUtsagn(artikkelQid, k)
-				or mw.wikibase.getBestStatements(artikkelQid, k)
+			local stmts = (kjerne or oppslag).hentBesteUtsagn(artikkelQid, k)
 			local valgtTid = nil
 			for _, st in ipairs(stmts or {}) do
 				if st.mainsnak and st.mainsnak.snaktype == 'value' and st.mainsnak.datavalue then
@@ -89,8 +89,7 @@ function p.navnPaa(stedQid, refDato, kjerne)
 	if not stedQid or not refDato then
 		return nil, false
 	end
-	local stmts = kjerne and kjerne.hentAlleUtsagn(stedQid, 'P1448')
-		or mw.wikibase.getAllStatements(stedQid, 'P1448')
+	local stmts = (kjerne or oppslag).hentAlleUtsagn(stedQid, 'P1448')
 	local beste = nil
 	local tvetydig = false
 

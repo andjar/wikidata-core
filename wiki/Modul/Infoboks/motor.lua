@@ -451,7 +451,7 @@ local function renderBilde(tbl, skjema, ctx)
 	end
 
 	if not filnavn and bKonf.property and ctx.qid and ctx.wikidataAktiv then
-		local p18 = kjerne.hentBesteUtsagn(ctx.qid, bKonf.property)[1]
+		local p18 = utvalg.foerste(ctx.qid, bKonf.property, ctx.krevKildeAlle)
 		local sv = p18 and kjerne.lesSnakVerdi(p18.mainsnak)
 		if sv and sv.snaktype == 'value' and type(sv.verdi) == 'string' then
 			local renFil = mw.text.trim(sv.verdi):gsub('^[Ff]il%s*:%s*', ''):gsub('^[Ff]ile%s*:%s*', ''):gsub('^[Ii]mage%s*:%s*', ''):gsub('[|%[%]\r\n]', '')
@@ -715,7 +715,8 @@ function p.tegn(frame, skjemaNavn, testOpt)
 					visRadMedOverskrift({ id = rad.id, label = rad.label, innhold = lokal .. badge })
 				elseif rad.wikidata and qid and wikidataAktiv then
 					local spec = kopierTabell(rad.wikidata)
-					local erKrev = (spec.kilde == 'krev') or (krevKildeAlle and spec.kilde ~= 'skjul')
+					local erKrev = (spec.kilde == 'krev') or krevKildeAlle
+					local skjulRef = spec.kilde == 'skjul'
 					if erKrev then spec.kilde = 'krev' end
 					spec.sporing = sporing
 
@@ -752,7 +753,7 @@ function p.tegn(frame, skjemaNavn, testOpt)
 							end
 						end
 						local plist = type(rad.param) == 'table' and rad.param or (rad.param and { rad.param } or {})
-						local skalRef = (spec.kilde ~= 'skjul') and kanHaRef(rad.id, plist, { rad.label })
+						local skalRef = not skjulRef and kanHaRef(rad.id, plist, { rad.label })
 						local refFn = skalRef and function(s)
 							return (kilde.lagRefTagger(frame, s, {
 								qid = qid,

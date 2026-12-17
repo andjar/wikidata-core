@@ -123,7 +123,7 @@ local function byggVaapen(rad, ctx)
 	if not rad.property or not ctx.wikidataAktiv or not ctx.qid then
 		return nil
 	end
-	local p94 = kjerne.hentBesteUtsagn(ctx.qid, rad.property)[1]
+	local p94 = utvalg.foerste(ctx.qid, rad.property, ctx.krevKildeAlle)
 	local sv = p94 and kjerne.lesSnakVerdi(p94.mainsnak)
 	if sv and sv.snaktype == 'value' and type(sv.verdi) == 'string' then
 		local fil = mw.text.trim(sv.verdi):gsub('^[Ff]il%s*:%s*', ''):gsub('[|%[%]\r\n]', '')

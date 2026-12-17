@@ -6,6 +6,28 @@ local kilde = require('Modul:WikidataKjerne/kilde')
 local dato = require('Modul:WikidataKjerne/dato')
 
 local p = {}
+local snak = require('Modul:WikidataKjerne/snak')
+
+function p.fakta(qid, pid, st, datoPid, vurder)
+	local tid = datoPid and snak.kvalifikatorVerdi(st, datoPid)
+	local status = 'ikke_vurdert'
+	if vurder then
+		status = kilde.harGyldigKilde(st) and 'ok'
+			or (#(st.references or {}) > 0 and 'avvist' or 'ukildebelagt')
+	end
+	return {
+		element = qid, egenskap = pid, utsagn = st, verdi = snak.verdi(st.mainsnak),
+		tidspunkt = tid, presisjon = (dato.parsTid(tid) or {}).presisjon or 0,
+		kildestatus = status, opprinnelse = 'wikidata',
+	}
+end
+
+-- For mediefelt som ikke skriver fotnoter gjelder kildekravet likevel.
+function p.foerste(qid, pid, krev)
+	for _, st in ipairs(kjerne.hentBesteUtsagn(qid, pid)) do
+		if snak.verdi(st.mainsnak) ~= nil and (not krev or kilde.harGyldigKilde(st)) then return st end
+	end
+end
 
 local function kvalVerdier(s, pid)
 	local ut = {}
@@ -115,25 +137,6 @@ local function passerHvor(s, hvor)
 	return true
 end
 
-local function snakVerdiNoekkel(s)
-	local sv = s and kjerne.lesSnakVerdi(s.mainsnak)
-	if not sv then return '__nil__' end
-	if sv.snaktype == 'somevalue' then return '__somevalue__' end
-	if sv.snaktype == 'novalue' then return '__novalue__' end
-	if sv.snaktype ~= 'value' then return '__invalid__' end
-	local v = sv.verdi
-	if type(v) == 'table' then
-		if v.id then return tostring(v.id) end
-		if v.time then return tostring(v.time) end
-		if v.amount then
-			local belop = tostring(v.amount):gsub('^%+', '')
-			return belop .. ':' .. tostring(v.unit or '1')
-		end
-		if v.text then return tostring(v.language or '') .. ':' .. tostring(v.text) end
-	end
-	return tostring(v)
-end
-
 local function velgFra(liste, velg, opt)
 	opt = opt or {}
 	local krevKilde = opt.krevKilde == true
@@ -226,7 +229,7 @@ local function velgFra(liste, velg, opt)
 			local settVerdier = {}
 			local unikeKonkurrenter = {}
 			for _, g in ipairs(godkjente) do
-				local noekkel = snakVerdiNoekkel(g.s)
+				local noekkel = snak.noekkel(g.s.mainsnak)
 				if not settVerdier[noekkel] then
 					settVerdier[noekkel] = true
 					table.insert(unikeKonkurrenter, g.s)
@@ -234,6 +237,7 @@ local function velgFra(liste, velg, opt)
 			end
 
 			if #unikeKonkurrenter > 1 then
+				opt.konfliktFunnet = true
 				if opt.sporing then
 					opt.sporing.motstridendeWikidata = true
 				end
@@ -326,7 +330,9 @@ function p.utvalg(qid, spec, injiserteUtsagn)
 		local sv = kjerne.lesSnakVerdi(s.mainsnak)
 		local godkjentSnak = (sv.snaktype == 'value') or (spec.godtaSomevalue and sv.snaktype == 'somevalue')
 		-- Filtrer på `hvor` FØR kildesjekk slik at forkastede utsagn ikke laster kildemeta
-		if s.rank ~= 'deprecated' and godkjentSnak and passerHvor(s, spec.hvor) then
+		if s.rank ~= 'deprecated' and godkjentSnak
+			and (not spec.utenKvalifikator or #snak.kvalifikatorer(s, spec.utenKvalifikator) == 0)
+			and passerHvor(s, spec.hvor) then
 			local g = spec.grupper and kvalVerdier(s, spec.grupper)[1] or '_'
 			if not grupper[g] then
 				grupper[g] = {}
@@ -354,11 +360,12 @@ function p.utvalg(qid, spec, injiserteUtsagn)
 
 	local ut = {}
 	for _, g in ipairs(rekkefoelge) do
-		local valgte = velgFra(grupper[g], spec.velg or 'beste', {
+		local valg = {
 			krevKilde = krevKilde,
 			konflikt = spec.konflikt,
 			sporing = spec.sporing,
-		})
+		}
+		local valgte = velgFra(grupper[g], spec.velg or 'beste', valg)
 		if spec.sorter and #valgte > 1 then
 			valgte = sorterEtterKvalifikator(valgte, spec.sorter)
 		end
@@ -366,6 +373,7 @@ function p.utvalg(qid, spec, injiserteUtsagn)
 			table.insert(ut, {
 				gruppe = (g ~= '_') and g or nil,
 				utsagn = valgte,
+				konflikt = valg.konfliktFunnet or false,
 			})
 		end
 	end

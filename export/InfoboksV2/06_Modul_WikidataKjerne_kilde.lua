@@ -768,9 +768,9 @@ function p.lagRefTagger(frame, utsagn, opt)
 	if not frame or not utsagn then return '', {} end
 
 	local kontekst = opt.kontekst or p.nyKontekst(opt.qid, nil, opt.subjektEtikett)
-	if not kontekst.subjektEtikett and opt.qid then
-		kontekst.subjektEtikett = kjerne.hentEtikettRen(opt.qid)
-	end
+	local subjekt = opt.qid or kontekst.qid
+	local etikett = opt.subjektEtikett or (subjekt == kontekst.qid and kontekst.subjektEtikett)
+		or (subjekt and kjerne.hentEtikettRen(subjekt))
 
 	local valgte = p.velgKilder(utsagn, opt.maksKilder or scoreKonf.maksKilder or 1)
 	local tagger, navnListe = {}, {}
@@ -779,7 +779,7 @@ function p.lagRefTagger(frame, utsagn, opt)
 		local res = p.byggSitat(ref, {
 			qid = opt.qid or kontekst.qid,
 			pid = opt.pid,
-			subjektEtikett = kontekst.subjektEtikett,
+			subjektEtikett = etikett,
 		})
 		if res then
 			if res.erNaakenUrl and kontekst.sporing then

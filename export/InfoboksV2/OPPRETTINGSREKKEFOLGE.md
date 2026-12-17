@@ -2,34 +2,35 @@
 
 Alle sider nedenfor kan opprettes trygt i produksjon uten å påvirke eksisterende maler. MediaWiki setter automatisk riktig innholdsmodell (`json` for `.json`, `sanitized-css` for `.css` og `Scribunto` for Lua-moduler).
 
-## Rask start: Minimum for biografi-demo (18 moduler)
-Vil du først teste *Edvard Munch*-eksempelet (`biografi`), opprett filene `01`–`16` (med `02a` og `09a`) i rekkefølge (legg til `17` hvis du også vil teste *Henrik Ibsen* med `forfatter`), og lim inn seksjonen fra `DEMO_SIDE.wikitext` i en brukersandkasse (f.eks. `Bruker:<ditt_navn>/infoboks-demo`):
+## Rask start: Minimum for biografi-demo
+Vil du først teste *Edvard Munch*-eksempelet (`biografi`), opprett filene `01`–`16` (med alle bokstavsteg) i rekkefølge (legg til `17` hvis du også vil teste *Henrik Ibsen* med `forfatter`), og lim inn seksjonen fra `DEMO_SIDE.wikitext` i en brukersandkasse (f.eks. `Bruker:<ditt_navn>/infoboks-demo`):
 
 | Steg | Lokal fil i denne mappen | Sidenavn på `no.wikipedia.org` | Innholdsmodell |
 | ---: | :--- | :--- | :--- |
 | 1 | `01_Modul_WikidataKjerne_data_i18n.json` | `Modul:WikidataKjerne/data/i18n.json` | `json` |
 | 2 | `02_Modul_WikidataKjerne_data_kildescore.json` | `Modul:WikidataKjerne/data/kildescore.json` | `json` |
-| 3 | `02a_Modul_WikidataKjerne_snak.lua` | `Modul:WikidataKjerne/snak` | `Scribunto` |
-| 4 | `03_Modul_WikidataKjerne.lua` | `Modul:WikidataKjerne` | `Scribunto` |
-| 5 | `04_Modul_WikidataKjerne_dato.lua` | `Modul:WikidataKjerne/dato` | `Scribunto` |
-| 6 | `05_Modul_WikidataKjerne_navn.lua` | `Modul:WikidataKjerne/navn` | `Scribunto` |
-| 7 | `06_Modul_WikidataKjerne_kilde.lua` | `Modul:WikidataKjerne/kilde` | `Scribunto` |
-| 8 | `07_Modul_WikidataKjerne_utvalg.lua` | `Modul:WikidataKjerne/utvalg` | `Scribunto` |
-| 9 | `08_Modul_WikidataKjerne_formater.lua` | `Modul:WikidataKjerne/formater` | `Scribunto` |
-| 10 | `09_Modul_WikidataKjerne_kategori.lua` | `Modul:WikidataKjerne/kategori` | `Scribunto` |
-| 11 | `09a_Modul_WikidataKjerne_definisjon.lua` | `Modul:WikidataKjerne/definisjon` | `Scribunto` |
-| 12 | `10_Modul_InfoboksV2_styles.css` | `Modul:InfoboksV2/styles.css` | `sanitized-css` |
-| 13 | `11_Modul_InfoboksV2_liste.lua` | `Modul:InfoboksV2/liste` | `Scribunto` |
-| 14 | `12_Modul_InfoboksV2_felles_filtre.lua` | `Modul:InfoboksV2/felles/filtre` | `Scribunto` |
-| 15 | `13_Modul_InfoboksV2_felles_person.lua` | `Modul:InfoboksV2/felles/person` | `Scribunto` |
-| 16 | `14_Modul_InfoboksV2_felles_sted.lua` | `Modul:InfoboksV2/felles/sted` | `Scribunto` |
-| 17 | `15_Modul_InfoboksV2_biografi.lua` | `Modul:InfoboksV2/biografi` | `Scribunto` |
-| 18 | `16_Modul_InfoboksV2_motor.lua` | `Modul:InfoboksV2/motor` | `Scribunto` |
-| 19 | `17_Modul_InfoboksV2_forfatter.lua` | `Modul:InfoboksV2/forfatter` | `Scribunto` |
-| 20 | `18_Modul_InfoboksV2_person_med_verv.lua` | `Modul:InfoboksV2/person_med_verv` | `Scribunto` |
-| 21 | `19_Modul_InfoboksV2_norsk_kommune.lua` | `Modul:InfoboksV2/norsk_kommune` | `Scribunto` |
-| 22 | `20_Modul_Befolkning.lua` | `Modul:Befolkning` | `Scribunto` |
-| 23 | `21_Modul_Rodliste_Wikidata.lua` | `Modul:Rødliste/Wikidata` | `Scribunto` |
+| 3 | `02b_Modul_WikidataKjerne_oppslag.lua` | `Modul:WikidataKjerne/oppslag` | `Scribunto` |
+| 4 | `02a_Modul_WikidataKjerne_snak.lua` | `Modul:WikidataKjerne/snak` | `Scribunto` |
+| 5 | `03_Modul_WikidataKjerne.lua` | `Modul:WikidataKjerne` | `Scribunto` |
+| 6 | `04_Modul_WikidataKjerne_dato.lua` | `Modul:WikidataKjerne/dato` | `Scribunto` |
+| 7 | `05_Modul_WikidataKjerne_navn.lua` | `Modul:WikidataKjerne/navn` | `Scribunto` |
+| 8 | `06_Modul_WikidataKjerne_kilde.lua` | `Modul:WikidataKjerne/kilde` | `Scribunto` |
+| 9 | `07_Modul_WikidataKjerne_utvalg.lua` | `Modul:WikidataKjerne/utvalg` | `Scribunto` |
+| 10 | `08_Modul_WikidataKjerne_formater.lua` | `Modul:WikidataKjerne/formater` | `Scribunto` |
+| 11 | `09_Modul_WikidataKjerne_kategori.lua` | `Modul:WikidataKjerne/kategori` | `Scribunto` |
+| 12 | `09a_Modul_WikidataKjerne_definisjon.lua` | `Modul:WikidataKjerne/definisjon` | `Scribunto` |
+| 13 | `10_Modul_InfoboksV2_styles.css` | `Modul:InfoboksV2/styles.css` | `sanitized-css` |
+| 14 | `11_Modul_InfoboksV2_liste.lua` | `Modul:InfoboksV2/liste` | `Scribunto` |
+| 15 | `12_Modul_InfoboksV2_felles_filtre.lua` | `Modul:InfoboksV2/felles/filtre` | `Scribunto` |
+| 16 | `13_Modul_InfoboksV2_felles_person.lua` | `Modul:InfoboksV2/felles/person` | `Scribunto` |
+| 17 | `14_Modul_InfoboksV2_felles_sted.lua` | `Modul:InfoboksV2/felles/sted` | `Scribunto` |
+| 18 | `15_Modul_InfoboksV2_biografi.lua` | `Modul:InfoboksV2/biografi` | `Scribunto` |
+| 19 | `16_Modul_InfoboksV2_motor.lua` | `Modul:InfoboksV2/motor` | `Scribunto` |
+| 20 | `17_Modul_InfoboksV2_forfatter.lua` | `Modul:InfoboksV2/forfatter` | `Scribunto` |
+| 21 | `18_Modul_InfoboksV2_person_med_verv.lua` | `Modul:InfoboksV2/person_med_verv` | `Scribunto` |
+| 22 | `19_Modul_InfoboksV2_norsk_kommune.lua` | `Modul:InfoboksV2/norsk_kommune` | `Scribunto` |
+| 23 | `20_Modul_Befolkning.lua` | `Modul:Befolkning` | `Scribunto` |
+| 24 | `21_Modul_Rodliste_Wikidata.lua` | `Modul:Rødliste/Wikidata` | `Scribunto` |
 
 ## Valgfrie testmaler (kun hvis du vil bruke `{{...}}` i tillegg til `#invoke`)
 * `Mal_InfoboksV2_biografi.wikitext` → `Mal:InfoboksV2 biografi`

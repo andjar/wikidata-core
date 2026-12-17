@@ -38,6 +38,11 @@ def _build_demo_specs(prefix: str) -> list[dict[str, str]]:
             "content_model": "json",
             "group": "core_minimal",
         },
+        *[
+            dict(src=f"WikidataKjerne/{name}.lua", export_rel=f"02{suffix}_Modul_WikidataKjerne_{name}.lua",
+                 wiki_title=f"Modul:WikidataKjerne/{name}", content_model="Scribunto", group="core_minimal")
+            for suffix, name in [("b", "oppslag")]
+        ],
         # 2. Core Wikidata modules (permanent names, already free on nowiki)
         {
             "src": "WikidataKjerne/snak.lua",
@@ -234,8 +239,8 @@ def _render_order_doc(prefix: str, specs: list[dict[str, str]]) -> str:
         "",
         f"Alle sider nedenfor kan opprettes trygt i produksjon uten å påvirke eksisterende maler. MediaWiki setter automatisk riktig innholdsmodell (`json` for `.json`, `sanitized-css` for `.css` og `Scribunto` for Lua-moduler).",
         "",
-        "## Rask start: Minimum for biografi-demo (18 moduler)",
-        "Vil du først teste *Edvard Munch*-eksempelet (`biografi`), opprett filene `01`–`16` (med `02a` og `09a`) i rekkefølge (legg til `17` hvis du også vil teste *Henrik Ibsen* med `forfatter`), og lim inn seksjonen fra `DEMO_SIDE.wikitext` i en brukersandkasse (f.eks. `Bruker:<ditt_navn>/infoboks-demo`):",
+        "## Rask start: Minimum for biografi-demo",
+        "Vil du først teste *Edvard Munch*-eksempelet (`biografi`), opprett filene `01`–`16` (med alle bokstavsteg) i rekkefølge (legg til `17` hvis du også vil teste *Henrik Ibsen* med `forfatter`), og lim inn seksjonen fra `DEMO_SIDE.wikitext` i en brukersandkasse (f.eks. `Bruker:<ditt_navn>/infoboks-demo`):",
         "",
         "| Steg | Lokal fil i denne mappen | Sidenavn på `no.wikipedia.org` | Innholdsmodell |",
         "| ---: | :--- | :--- | :--- |",

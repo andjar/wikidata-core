@@ -56,7 +56,7 @@ end
 -- @return qid|nil, info { sidensQid, egendefinert = bool, ugyldig = tekst|nil }
 function p.finnElement(frame, args, opt)
 	local kjerne = require('Modul:WikidataKjerne')
-	local sidensQid = mw.wikibase.getEntityIdForCurrentPage()
+	local sidensQid = kjerne.sideElement()
 	local info = { sidensQid = sidensQid, egendefinert = false }
 	local oppgitt = args and args.qid
 	if not oppgitt and opt and opt.posisjon then

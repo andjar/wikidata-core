@@ -105,7 +105,7 @@ local SKJEMA = {
 		rader = {
 			felt = {
 				egenskap = 'string', hvor = 'table', rang = { verdier = { 'beste', 'alle' } },
-				kilde = 'string', behandle = 'string',
+				kilde = 'string', behandle = 'string', utenKvalifikator = 'string',
 			},
 		},
 		deltabeller = { felt = { egenskap = 'string', klasse = 'string', tittel = 'string' } },
@@ -385,6 +385,7 @@ local function hentRader(def, qid, ctx)
 	local sortering = sorteringsSpec(def)
 	local spec = {
 		property = def.rader.egenskap,
+		utenKvalifikator = def.rader.utenKvalifikator,
 		hvor = hvor,
 		rang = def.rader.rang or 'beste',
 		velg = 'alle',

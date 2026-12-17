@@ -69,7 +69,7 @@ function p.norsk(frame)
 	local lokal = parentArgs['rødlistestatusno'] and mw.text.trim(tostring(parentArgs['rødlistestatusno'])) or ''
 	local rawQid = frame.args.qid and mw.text.trim(tostring(frame.args.qid)) or ''
 	local qid = rawQid
-	if qid == '' then qid = mw.wikibase.getEntityIdForCurrentPage() end
+	if qid == '' then qid = kjerne.sideElement() end
 	if rawQid ~= '' and not kjerne.erGyldigId(rawQid) then
 		if mw.addWarning then
 			mw.addWarning(kjerne.formaterMal(i18n.advarsler.ugyldigVerdi, rawQid, 'qid', 'Rødliste/Wikidata'))

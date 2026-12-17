@@ -4,7 +4,7 @@
 
 return {
 	beskrivelse = 'Folketall over tid (P1082 med tidspunkt P585), eldste først, uten tall for delområder (P518).',
-	rader = { egenskap = 'P1082', rang = 'alle', hvor = { P518 = false } },
+	rader = { egenskap = 'P1082', rang = 'alle', utenKvalifikator = 'P518' },
 	sorter = { kolonne = 'tidspunkt', tall = false },
 	tabell = { klasse = 'wikitable sortable', css = { ['text-align'] = 'right' } },
 	tom = 'Ingen folketall registrert på Wikidata.',
