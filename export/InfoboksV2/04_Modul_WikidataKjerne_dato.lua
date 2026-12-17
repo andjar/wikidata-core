@@ -229,7 +229,11 @@ function p.parsLokalDato(tekst)
 	local s = tostring(tekst)
 	-- Fjern strip-markers, <ref>-tagger, wikilenker, HTML-tagger og maler for ren lesing
 	s = s:gsub('\127\'"`UNIQ%-[^`]+`"\'\127', ' ')
-	s = s:gsub('<ref[^>]*>.-</ref>', ' '):gsub('<ref[^/>]*/>', ' ')
+	s = s:gsub('<!%-%-.-%-%->', ' ')
+	-- Fjern selvstengende referanser først, så de ikke sluker teksten frem til neste </ref>.
+	local ref = '<[rR][eE][fF]%f[%s/>][^>]*'
+	s = s:gsub(ref .. '/>', ' '):gsub(ref .. '>.-</[rR][eE][fF]%s*>', ' ')
+	s = s:gsub('%b{}', ' ')
 	s = s:gsub('<[^>]+>', ' ')
 	s = s:gsub('%[%[[^|%]]+|([^%]]+)%]%]', '%1'):gsub('[%[%]]', '')
 	local erFKr = s:find('f%.%s*Kr%.?') ~= nil
@@ -265,7 +269,11 @@ function p.parsLokalDato(tekst)
 
 	-- Søk etter 3–4-sifret årstall (f.eks. 1863 eller 750)
 	local aarNum = nil
-	local aarStr = s:match('(%d%d%d%d)') or s:match('(%d%d%d)')
+	local aarStr = s:match('%f[%d](%d%d%d%d?)%f[%D]')
+	-- Korte årstall krever eksplisitt tidsregning for å skille dem fra dag i måneden.
+	if erFKr and not aarStr then
+		aarStr = s:match('%f[%d](%d%d?)%s*f%.%s*Kr%.?')
+	end
 	if aarStr then
 		aarNum = tonumber(aarStr)
 	end

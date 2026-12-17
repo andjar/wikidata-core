@@ -1,4 +1,4 @@
-"""Tests for Modul:WikidataKjerne and Modul:WikidataKjerne/dato (guardrails, caching, mw.date, telemetry)."""
+"""Tests for Modul:WikidataKjerne and Modul:WikidataKjerne/dato (guardrails, caching, UTC dates, telemetry)."""
 
 from __future__ import annotations
 
@@ -163,3 +163,22 @@ def test_date_linking_policy_modes_and_citation_isolation():
     assert "[[22. juli 2011]]" in cite.html
     assert "Besøkt 13. desember 2025." in cite.references_html
     assert "[[13. desember 2025]]" not in cite.references_html
+
+
+def test_local_dates_ignore_reference_metadata_and_unrelated_numbers():
+    dato = ScribuntoEnv().lua.globals().require("Modul:WikidataKjerne/dato")
+    assert dato.parsLokalDato("ukjent<ref name='a'/> <ref>Besøkt 2024</ref>") is None
+    assert dato.parsLokalDato("ukjent <!-- 2020 --> {{kilde|år=2021}}") is None
+    assert dato.parsLokalDato("ID 123456") is None
+    assert dato.parsLokalDato("[[750]]<REF>Utgitt 2024</REF>").aarNum == 750
+
+
+def test_short_bce_year_is_distinct_from_day_of_month():
+    store = WikibaseStore(current_qid="Q1")
+    store.add_entity("Q1", claims={"P31": [make_statement("P31", "wikibase-item", "Q5")]})
+    env = ScribuntoEnv(store=store)
+    dato = env.lua.globals().require("Modul:WikidataKjerne/dato")
+    assert dato.lokalTilTidVerdi("15. mars 44 f.Kr.").time == "-0044-03-15T00:00:00Z"
+    assert dato.lokalTilTidVerdi("15. mars") is None
+    core = env.lua.globals().require("Modul:WikidataKjerne")
+    assert not core.erLevendePerson("Q1", env.to_lua({"født": "44 f. Kr."}))
