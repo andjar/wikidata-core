@@ -261,7 +261,7 @@ function p.hentSisteMedDato(qid, pid, datoKvalPid, valg)
 	local utvalg = require('Modul:WikidataKjerne/utvalg')
 	local spec = { property = pid, rang = 'alle', velg = { nyeste = datoKvalPid or 'P585' } }
 	if pid == 'P1082' and valg.ekskluderDeler ~= false then
-		spec.utenKvalifikator = 'P518'
+		spec.utenKvalifikator = require('Modul:WikidataKjerne/egenskaper').felt('befolkning').wikidata.utenKvalifikator
 	end
 	spec.kilde = valg.krevKilde ~= false and 'krev' or 'vis'
 	spec.sporing = {}

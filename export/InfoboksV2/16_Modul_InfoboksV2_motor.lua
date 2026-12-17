@@ -77,7 +77,7 @@ end
 local LISTE_AV_TEKST = { liste = 'string', eller = 'string' }
 local UTVALG_SKJEMA = {
 	felt = {
-		property = 'string', hvor = 'table', velg = 'string|number|table', format = 'string',
+		property = 'string', utenKvalifikator = 'string', hvor = 'table', velg = 'string|number|table', format = 'string',
 		kilde = { verdier = { 'vis', 'krev', 'skjul' } }, navnPaa = LISTE_AV_TEKST,
 		kvalifikatorer = LISTE_AV_TEKST, gruppenavn = 'table', grupper = 'string',
 		gruppeRekkefolge = LISTE_AV_TEKST, maksKilder = 'number', konflikt = 'string',
@@ -281,7 +281,7 @@ local function erLegacySlotParam(k)
 end
 
 --- Leser alle argumenter fra mal- og forelder-rammen i én gjennomgang (forelder vinner).
-local function lesArgumenterEnPass(frame, skjema)
+local function lesArgumenterEnPass(frame, skjema, oppskrift)
 	local kjente = {}
 	for k, v in pairs(GLOBALE_PARAMETRE) do kjente[k] = v end
 	if skjema.bilde then
@@ -313,7 +313,7 @@ local function lesArgumenterEnPass(frame, skjema)
 		kjente[pn] = true
 	end
 
-	return definisjon.lesArgumenter(frame, { kjente = kjente, ignorer = erLegacySlotParam })
+	return definisjon.lesArgumenter(frame, { kunForelder = oppskrift, kjente = kjente, ignorer = erLegacySlotParam })
 end
 
 local function foersteLokale(args, param)
@@ -555,15 +555,16 @@ local function hoistStripOgKategorier(htmlStr)
 end
 
 --- Hovedrendrer for én infoboks.
-function p.tegn(frame, skjemaNavn, testOpt)
+function p.tegn(frame, skjemaNavn, testOpt, oppskrift)
 	local parent = frame:getParent()
 	local pBlokker = parent and parent.args and parent.args.blokker and mw.text.trim(tostring(parent.args.blokker)) or ''
 	local fBlokker = frame and frame.args and frame.args.blokker and mw.text.trim(tostring(frame.args.blokker)) or ''
 	local blokkerStr = (pBlokker ~= '' and pBlokker) or (fBlokker ~= '' and fBlokker) or nil
-	local skjema, ugyldigeBlokker, skjemaProblemer = p.losSkjema(skjemaNavn, blokkerStr)
+	local skjema, ugyldigeBlokker, skjemaProblemer = oppskrift, {}, {}
+	if not skjema then skjema, ugyldigeBlokker, skjemaProblemer = p.losSkjema(skjemaNavn, blokkerStr) end
 	definisjon.advar(skjemaProblemer, 'Modul:InfoboksV2/' .. skjemaNavn)
 
-	local args, ukjente = lesArgumenterEnPass(frame, skjema)
+	local args, ukjente = lesArgumenterEnPass(frame, skjema, oppskrift)
 	local malNavn = skjema.malNavn or ('Infoboks ' .. skjemaNavn)
 	local qid, qidInfo = definisjon.finnElement(frame, args)
 	local harEgendefinertQid = qidInfo.egendefinert
@@ -864,9 +865,10 @@ local function somListe(v)
 	return type(v) == 'table' and v or { v }
 end
 
-function p.dok(frame)
+function p.dok(frame, oppskrift)
 	local skjemaNavn = mw.text.trim(tostring(frame.args[1] or ''))
-	local skjema, _, problemer = p.losSkjema(skjemaNavn, nil)
+	local skjema, problemer = oppskrift, {}
+	if not skjema then local ignorer; skjema, ignorer, problemer = p.losSkjema(skjemaNavn, nil) end
 	local ut = {
 		definisjon.dokProblemer(problemer) .. '{| class="wikitable sortable"',
 		'! Parameter !! Aliasser !! Etikett !! Wikidata !! Kildekrav !! Opprinnelse',
@@ -890,8 +892,8 @@ function p.dok(frame)
 end
 
 --- Returnerer kanonisk TemplateData-struktur for statisk JSON-generering og synk-test.
-function p.templatedataData(skjemaNavn)
-	local skjema = p.losSkjema(skjemaNavn, nil)
+function p.templatedataData(skjemaNavn, oppskrift)
+	local skjema = oppskrift or p.losSkjema(skjemaNavn, nil)
 	local params = {}
 	local order = {}
 	local wdMaps = {}

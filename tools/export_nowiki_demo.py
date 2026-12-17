@@ -41,7 +41,7 @@ def _build_demo_specs(prefix: str) -> list[dict[str, str]]:
         *[
             dict(src=f"WikidataKjerne/{name}.lua", export_rel=f"02{suffix}_Modul_WikidataKjerne_{name}.lua",
                  wiki_title=f"Modul:WikidataKjerne/{name}", content_model="Scribunto", group="core_minimal")
-            for suffix, name in [("b", "oppslag")]
+            for suffix, name in [("b", "oppslag"), ("c", "egenskaper")]
         ],
         # 2. Core Wikidata modules (permanent names, already free on nowiki)
         {

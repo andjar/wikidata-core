@@ -214,7 +214,9 @@ F.varighet = function(sn, opt)
 	s = s * faktor
 	local desimaler = (opt and opt.desimaler) or 2
 	local negativ = s < 0
-	s = math.abs(s)
+	local noekkel = tostring(s)
+	-- Rund hele tiden først, slik at 59,999 s blir 1:00,00.
+	s = tonumber(string.format('%.' .. desimaler .. 'f', math.abs(s)))
 	local t = math.floor(s / 3600)
 	local m = math.floor((s - t * 3600) / 60)
 	local rest = s - t * 3600 - m * 60
@@ -229,8 +231,13 @@ F.varighet = function(sn, opt)
 		tekst = string.format('%.' .. desimaler .. 'f', rest)
 	end
 	tekst = tekst:gsub('%.', kjerne.formaterTall(0.5):match('^0(.-)5$') or ',')
-	local sek = tostring((negativ and -s or s))
-	return { tekst = (negativ and '−' or '') .. tekst, noekkel = sek, sortering = sek }
+	return { tekst = (negativ and '−' or '') .. tekst, noekkel = noekkel, sortering = noekkel }
+end
+
+F['år'] = function(sn)
+	local tid = kjerne.snakVerdi(sn)
+	if not dato.harAarsPresisjon(tid) then return nil end
+	return { tekst = dato.hentAar(tid), sortering = dato.tilSorteringsNoekkel(tid) }
 end
 
 F.dato = function(sn, opt)

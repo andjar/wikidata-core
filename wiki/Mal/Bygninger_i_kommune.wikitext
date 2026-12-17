@@ -1,0 +1,33 @@
+{{#invoke:WikidataOppskrift|tabell
+|grunnlag=bygninger}}<noinclude>
+{{#invoke:WikidataOppskrift|tabell
+|grunnlag=bygninger
+|visning=dok}}
+<templatedata>
+{
+  "description": "bygninger",
+  "params": {
+    "kun_kildebelagt": {
+      "type": "line",
+      "label": "Krev kilder"
+    },
+    "rediger": {
+      "type": "line",
+      "label": "Vis redigeringslenker"
+    },
+    "qid": {
+      "type": "string",
+      "label": "Wikidata-element"
+    },
+    "tittel": {
+      "type": "line",
+      "label": "Vis tittel"
+    },
+    "data": {
+      "type": "wiki-page-name",
+      "label": "Dataside"
+    }
+  }
+}
+</templatedata>
+</noinclude>

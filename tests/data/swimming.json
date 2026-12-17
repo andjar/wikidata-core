@@ -1,0 +1,1083 @@
+{
+  "Q117156561": {
+    "id": "Q117156561",
+    "lastrevid": 2446789342,
+    "labels": {
+      "en": {
+        "language": "en",
+        "value": "swimming at the 2024 Summer Olympics – men's 100 metre freestyle"
+      },
+      "nb": {
+        "language": "nb",
+        "value": "Svømming under Sommer-OL 2024 – 100 meter fri menn"
+      }
+    },
+    "claims": {
+      "P710": [
+        {
+          "mainsnak": {
+            "snaktype": "value",
+            "property": "P710",
+            "hash": "52bc19786b7b32a0331a86a77a2cafbe0f4431d9",
+            "datavalue": {
+              "value": {
+                "entity-type": "item",
+                "numeric-id": 118521408,
+                "id": "Q118521408"
+              },
+              "type": "wikibase-entityid"
+            },
+            "datatype": "wikibase-item"
+          },
+          "type": "statement",
+          "qualifiers": {
+            "P1352": [
+              {
+                "snaktype": "value",
+                "property": "P1352",
+                "hash": "3df9f7d5d4cbc791e6579735e13985769a537fb9",
+                "datavalue": {
+                  "value": {
+                    "amount": "+1",
+                    "unit": "1"
+                  },
+                  "type": "quantity"
+                },
+                "datatype": "quantity"
+              }
+            ],
+            "P166": [
+              {
+                "snaktype": "value",
+                "property": "P166",
+                "hash": "101e53a1053b67c3bc43052401f93cc6a981f515",
+                "datavalue": {
+                  "value": {
+                    "entity-type": "item",
+                    "numeric-id": 15243387,
+                    "id": "Q15243387"
+                  },
+                  "type": "wikibase-entityid"
+                },
+                "datatype": "wikibase-item"
+              }
+            ],
+            "P2443": [
+              {
+                "snaktype": "value",
+                "property": "P2443",
+                "hash": "8e8c5783cd514a26d556747de27642e666a8a40f",
+                "datavalue": {
+                  "value": {
+                    "entity-type": "item",
+                    "numeric-id": 1366722,
+                    "id": "Q1366722"
+                  },
+                  "type": "wikibase-entityid"
+                },
+                "datatype": "wikibase-item"
+              }
+            ],
+            "P2781": [
+              {
+                "snaktype": "value",
+                "property": "P2781",
+                "hash": "4886cb5ee332bba2a4c8715fc03ae0bd50e8b958",
+                "datavalue": {
+                  "value": {
+                    "amount": "+46.40",
+                    "unit": "http://www.wikidata.org/entity/Q11574"
+                  },
+                  "type": "quantity"
+                },
+                "datatype": "quantity"
+              }
+            ]
+          },
+          "qualifiers-order": [
+            "P1352",
+            "P166",
+            "P2443",
+            "P2781"
+          ],
+          "id": "Q117156561$1a6e5c58-47fc-b4d6-8e52-babde3c8686e",
+          "rank": "normal"
+        },
+        {
+          "mainsnak": {
+            "snaktype": "value",
+            "property": "P710",
+            "hash": "b4bff5616718a0938f331f4e87b1cee6899d8fd9",
+            "datavalue": {
+              "value": {
+                "entity-type": "item",
+                "numeric-id": 21005306,
+                "id": "Q21005306"
+              },
+              "type": "wikibase-entityid"
+            },
+            "datatype": "wikibase-item"
+          },
+          "type": "statement",
+          "qualifiers": {
+            "P1352": [
+              {
+                "snaktype": "value",
+                "property": "P1352",
+                "hash": "270f0c96a63b9d8572cb04ebbdf12b98a9dff154",
+                "datavalue": {
+                  "value": {
+                    "amount": "+2",
+                    "unit": "1"
+                  },
+                  "type": "quantity"
+                },
+                "datatype": "quantity"
+              }
+            ],
+            "P166": [
+              {
+                "snaktype": "value",
+                "property": "P166",
+                "hash": "619f208bf5908a2a73e249864c9925dfd5fdb9aa",
+                "datavalue": {
+                  "value": {
+                    "entity-type": "item",
+                    "numeric-id": 15889641,
+                    "id": "Q15889641"
+                  },
+                  "type": "wikibase-entityid"
+                },
+                "datatype": "wikibase-item"
+              }
+            ],
+            "P2443": [
+              {
+                "snaktype": "value",
+                "property": "P2443",
+                "hash": "8e8c5783cd514a26d556747de27642e666a8a40f",
+                "datavalue": {
+                  "value": {
+                    "entity-type": "item",
+                    "numeric-id": 1366722,
+                    "id": "Q1366722"
+                  },
+                  "type": "wikibase-entityid"
+                },
+                "datatype": "wikibase-item"
+              }
+            ],
+            "P2781": [
+              {
+                "snaktype": "value",
+                "property": "P2781",
+                "hash": "aea299c657ce1c14ee6a0f55a6c3c445b18185bd",
+                "datavalue": {
+                  "value": {
+                    "amount": "+47.48",
+                    "unit": "http://www.wikidata.org/entity/Q11574"
+                  },
+                  "type": "quantity"
+                },
+                "datatype": "quantity"
+              }
+            ]
+          },
+          "qualifiers-order": [
+            "P1352",
+            "P166",
+            "P2443",
+            "P2781"
+          ],
+          "id": "Q117156561$fec2f36f-43f2-9548-1225-d5cd635d2c9b",
+          "rank": "normal"
+        },
+        {
+          "mainsnak": {
+            "snaktype": "value",
+            "property": "P710",
+            "hash": "08c5d82ae0ffa78077798a9aadff525751560e80",
+            "datavalue": {
+              "value": {
+                "entity-type": "item",
+                "numeric-id": 106923098,
+                "id": "Q106923098"
+              },
+              "type": "wikibase-entityid"
+            },
+            "datatype": "wikibase-item"
+          },
+          "type": "statement",
+          "qualifiers": {
+            "P166": [
+              {
+                "snaktype": "value",
+                "property": "P166",
+                "hash": "225df27495e0eead3a46ed6a664592daf88b0306",
+                "datavalue": {
+                  "value": {
+                    "entity-type": "item",
+                    "numeric-id": 15889643,
+                    "id": "Q15889643"
+                  },
+                  "type": "wikibase-entityid"
+                },
+                "datatype": "wikibase-item"
+              }
+            ],
+            "P1352": [
+              {
+                "snaktype": "value",
+                "property": "P1352",
+                "hash": "ba2a02dbc6c7be6ccb48d427264a770b105256ed",
+                "datavalue": {
+                  "value": {
+                    "amount": "+3",
+                    "unit": "1"
+                  },
+                  "type": "quantity"
+                },
+                "datatype": "quantity"
+              }
+            ],
+            "P2443": [
+              {
+                "snaktype": "value",
+                "property": "P2443",
+                "hash": "8e8c5783cd514a26d556747de27642e666a8a40f",
+                "datavalue": {
+                  "value": {
+                    "entity-type": "item",
+                    "numeric-id": 1366722,
+                    "id": "Q1366722"
+                  },
+                  "type": "wikibase-entityid"
+                },
+                "datatype": "wikibase-item"
+              }
+            ],
+            "P2781": [
+              {
+                "snaktype": "value",
+                "property": "P2781",
+                "hash": "fe36bc6b80d21d70c25efeeff1ca8694cd76cf8f",
+                "datavalue": {
+                  "value": {
+                    "amount": "+47.49",
+                    "unit": "http://www.wikidata.org/entity/Q11574"
+                  },
+                  "type": "quantity"
+                },
+                "datatype": "quantity"
+              }
+            ]
+          },
+          "qualifiers-order": [
+            "P166",
+            "P1352",
+            "P2443",
+            "P2781"
+          ],
+          "id": "Q117156561$47478ff8-4d58-201c-1acd-fd49b066f5b4",
+          "rank": "normal"
+        },
+        {
+          "mainsnak": {
+            "snaktype": "value",
+            "property": "P710",
+            "hash": "e3185674bff8448e93424a056a732b838595ee82",
+            "datavalue": {
+              "value": {
+                "entity-type": "item",
+                "numeric-id": 32116467,
+                "id": "Q32116467"
+              },
+              "type": "wikibase-entityid"
+            },
+            "datatype": "wikibase-item"
+          },
+          "type": "statement",
+          "qualifiers": {
+            "P1352": [
+              {
+                "snaktype": "value",
+                "property": "P1352",
+                "hash": "5e5880d79c7b10631a47acef228c5140c9b8bca1",
+                "datavalue": {
+                  "value": {
+                    "amount": "+4",
+                    "unit": "1"
+                  },
+                  "type": "quantity"
+                },
+                "datatype": "quantity"
+              }
+            ],
+            "P2443": [
+              {
+                "snaktype": "value",
+                "property": "P2443",
+                "hash": "8e8c5783cd514a26d556747de27642e666a8a40f",
+                "datavalue": {
+                  "value": {
+                    "entity-type": "item",
+                    "numeric-id": 1366722,
+                    "id": "Q1366722"
+                  },
+                  "type": "wikibase-entityid"
+                },
+                "datatype": "wikibase-item"
+              }
+            ],
+            "P2781": [
+              {
+                "snaktype": "value",
+                "property": "P2781",
+                "hash": "33600d4447f06642c768e98a01cd5fa5aa5c6b57",
+                "datavalue": {
+                  "value": {
+                    "amount": "+47.50",
+                    "unit": "http://www.wikidata.org/entity/Q11574"
+                  },
+                  "type": "quantity"
+                },
+                "datatype": "quantity"
+              }
+            ]
+          },
+          "qualifiers-order": [
+            "P1352",
+            "P2443",
+            "P2781"
+          ],
+          "id": "Q117156561$df048045-4653-6dce-ab63-1589f4c77e82",
+          "rank": "normal"
+        }
+      ]
+    },
+    "sitelinks": {
+      "nowiki": {
+        "site": "nowiki",
+        "title": "Svømming under Sommer-OL 2024 – 100 meter fri menn",
+        "badges": [],
+        "url": "https://no.wikipedia.org/wiki/Sv%C3%B8mming_under_Sommer-OL_2024_%E2%80%93_100_meter_fri_menn"
+      }
+    }
+  },
+  "Q117156585": {
+    "id": "Q117156585",
+    "lastrevid": 2446788336,
+    "labels": {
+      "en": {
+        "language": "en",
+        "value": "swimming at the 2024 Summer Olympics – women's 4 × 100 metre freestyle relay"
+      },
+      "nb": {
+        "language": "nb",
+        "value": "Svømming under Sommer-OL 2024 – 4 × 100 meter fri stafett kvinner"
+      }
+    },
+    "claims": {
+      "P1923": [
+        {
+          "mainsnak": {
+            "snaktype": "value",
+            "property": "P1923",
+            "hash": "d2b54ac16dfe992dc0186f6af6bbcfcd006d3551",
+            "datavalue": {
+              "value": {
+                "entity-type": "item",
+                "numeric-id": 114244863,
+                "id": "Q114244863"
+              },
+              "type": "wikibase-entityid"
+            },
+            "datatype": "wikibase-item"
+          },
+          "type": "statement",
+          "qualifiers": {
+            "P1352": [
+              {
+                "snaktype": "value",
+                "property": "P1352",
+                "hash": "3df9f7d5d4cbc791e6579735e13985769a537fb9",
+                "datavalue": {
+                  "value": {
+                    "amount": "+1",
+                    "unit": "1"
+                  },
+                  "type": "quantity"
+                },
+                "datatype": "quantity"
+              }
+            ],
+            "P527": [
+              {
+                "snaktype": "value",
+                "property": "P527",
+                "hash": "2506397fac4c61848c8423f445c60c8b68101fc1",
+                "datavalue": {
+                  "value": {
+                    "entity-type": "item",
+                    "numeric-id": 510525,
+                    "id": "Q510525"
+                  },
+                  "type": "wikibase-entityid"
+                },
+                "datatype": "wikibase-item"
+              },
+              {
+                "snaktype": "value",
+                "property": "P527",
+                "hash": "095380b8bb931c5b75599092e31b9479e6863662",
+                "datavalue": {
+                  "value": {
+                    "entity-type": "item",
+                    "numeric-id": 107634128,
+                    "id": "Q107634128"
+                  },
+                  "type": "wikibase-entityid"
+                },
+                "datatype": "wikibase-item"
+              },
+              {
+                "snaktype": "value",
+                "property": "P527",
+                "hash": "f442a13ade06a6e97798039879e2ea33dd20cfaf",
+                "datavalue": {
+                  "value": {
+                    "entity-type": "item",
+                    "numeric-id": 33827665,
+                    "id": "Q33827665"
+                  },
+                  "type": "wikibase-entityid"
+                },
+                "datatype": "wikibase-item"
+              },
+              {
+                "snaktype": "value",
+                "property": "P527",
+                "hash": "a4b66c5f1d892d118322ccd3214948c802368fca",
+                "datavalue": {
+                  "value": {
+                    "entity-type": "item",
+                    "numeric-id": 14638241,
+                    "id": "Q14638241"
+                  },
+                  "type": "wikibase-entityid"
+                },
+                "datatype": "wikibase-item"
+              },
+              {
+                "snaktype": "value",
+                "property": "P527",
+                "hash": "39e72b7598307b9a67962f53f2449ec006cd8ba6",
+                "datavalue": {
+                  "value": {
+                    "entity-type": "item",
+                    "numeric-id": 107634149,
+                    "id": "Q107634149"
+                  },
+                  "type": "wikibase-entityid"
+                },
+                "datatype": "wikibase-item"
+              },
+              {
+                "snaktype": "value",
+                "property": "P527",
+                "hash": "728949d46278f75cfad61ee7b2d1382aa3f476a2",
+                "datavalue": {
+                  "value": {
+                    "entity-type": "item",
+                    "numeric-id": 127947029,
+                    "id": "Q127947029"
+                  },
+                  "type": "wikibase-entityid"
+                },
+                "datatype": "wikibase-item"
+              }
+            ],
+            "P166": [
+              {
+                "snaktype": "value",
+                "property": "P166",
+                "hash": "101e53a1053b67c3bc43052401f93cc6a981f515",
+                "datavalue": {
+                  "value": {
+                    "entity-type": "item",
+                    "numeric-id": 15243387,
+                    "id": "Q15243387"
+                  },
+                  "type": "wikibase-entityid"
+                },
+                "datatype": "wikibase-item"
+              }
+            ],
+            "P2781": [
+              {
+                "snaktype": "value",
+                "property": "P2781",
+                "hash": "7653fa3cd6bfe933acb42711ce3053b0eb1ce72b",
+                "datavalue": {
+                  "value": {
+                    "amount": "+208.92",
+                    "unit": "http://www.wikidata.org/entity/Q11574"
+                  },
+                  "type": "quantity"
+                },
+                "datatype": "quantity"
+              }
+            ]
+          },
+          "qualifiers-order": [
+            "P1352",
+            "P527",
+            "P166",
+            "P2781"
+          ],
+          "id": "Q117156585$8ea633b4-4e34-a5a8-a0e1-90276e8cf08e",
+          "rank": "normal"
+        },
+        {
+          "mainsnak": {
+            "snaktype": "value",
+            "property": "P1923",
+            "hash": "7d235b60851f9776b6bff3d1f19032cf1213db85",
+            "datavalue": {
+              "value": {
+                "entity-type": "item",
+                "numeric-id": 113581713,
+                "id": "Q113581713"
+              },
+              "type": "wikibase-entityid"
+            },
+            "datatype": "wikibase-item"
+          },
+          "type": "statement",
+          "qualifiers": {
+            "P1352": [
+              {
+                "snaktype": "value",
+                "property": "P1352",
+                "hash": "270f0c96a63b9d8572cb04ebbdf12b98a9dff154",
+                "datavalue": {
+                  "value": {
+                    "amount": "+2",
+                    "unit": "1"
+                  },
+                  "type": "quantity"
+                },
+                "datatype": "quantity"
+              }
+            ],
+            "P166": [
+              {
+                "snaktype": "value",
+                "property": "P166",
+                "hash": "619f208bf5908a2a73e249864c9925dfd5fdb9aa",
+                "datavalue": {
+                  "value": {
+                    "entity-type": "item",
+                    "numeric-id": 15889641,
+                    "id": "Q15889641"
+                  },
+                  "type": "wikibase-entityid"
+                },
+                "datatype": "wikibase-item"
+              }
+            ],
+            "P527": [
+              {
+                "snaktype": "value",
+                "property": "P527",
+                "hash": "2b7dc3498b5b2de0393521ee6bacd20cc4805425",
+                "datavalue": {
+                  "value": {
+                    "entity-type": "item",
+                    "numeric-id": 107261631,
+                    "id": "Q107261631"
+                  },
+                  "type": "wikibase-entityid"
+                },
+                "datatype": "wikibase-item"
+              },
+              {
+                "snaktype": "value",
+                "property": "P527",
+                "hash": "eb7d6bdf134c6a669a3f7196dff6b178af8c8c69",
+                "datavalue": {
+                  "value": {
+                    "entity-type": "item",
+                    "numeric-id": 109719090,
+                    "id": "Q109719090"
+                  },
+                  "type": "wikibase-entityid"
+                },
+                "datatype": "wikibase-item"
+              },
+              {
+                "snaktype": "value",
+                "property": "P527",
+                "hash": "f518c5a311b4b8fac789219e47f4dd4947655a9c",
+                "datavalue": {
+                  "value": {
+                    "entity-type": "item",
+                    "numeric-id": 106920599,
+                    "id": "Q106920599"
+                  },
+                  "type": "wikibase-entityid"
+                },
+                "datatype": "wikibase-item"
+              },
+              {
+                "snaktype": "value",
+                "property": "P527",
+                "hash": "d09f1008da84ad49a96202050013ef287f97d481",
+                "datavalue": {
+                  "value": {
+                    "entity-type": "item",
+                    "numeric-id": 14342739,
+                    "id": "Q14342739"
+                  },
+                  "type": "wikibase-entityid"
+                },
+                "datatype": "wikibase-item"
+              },
+              {
+                "snaktype": "value",
+                "property": "P527",
+                "hash": "d2641f6dc31acdbd5070b106e2be2b227c16ec81",
+                "datavalue": {
+                  "value": {
+                    "entity-type": "item",
+                    "numeric-id": 107291712,
+                    "id": "Q107291712"
+                  },
+                  "type": "wikibase-entityid"
+                },
+                "datatype": "wikibase-item"
+              },
+              {
+                "snaktype": "value",
+                "property": "P527",
+                "hash": "8e03136a802cb2d7d9f5a189010b0a06e730bafb",
+                "datavalue": {
+                  "value": {
+                    "entity-type": "item",
+                    "numeric-id": 18638172,
+                    "id": "Q18638172"
+                  },
+                  "type": "wikibase-entityid"
+                },
+                "datatype": "wikibase-item"
+              }
+            ],
+            "P2781": [
+              {
+                "snaktype": "value",
+                "property": "P2781",
+                "hash": "49928d5d5082cc15b83b5793c05d38c513545629",
+                "datavalue": {
+                  "value": {
+                    "amount": "+210.20",
+                    "unit": "http://www.wikidata.org/entity/Q11574"
+                  },
+                  "type": "quantity"
+                },
+                "datatype": "quantity"
+              }
+            ]
+          },
+          "qualifiers-order": [
+            "P1352",
+            "P166",
+            "P527",
+            "P2781"
+          ],
+          "id": "Q117156585$3957980b-4807-288e-157c-df0b405aaf87",
+          "rank": "normal"
+        },
+        {
+          "mainsnak": {
+            "snaktype": "value",
+            "property": "P1923",
+            "hash": "22129a309c265292a87f5169be165f73ab0f5f88",
+            "datavalue": {
+              "value": {
+                "entity-type": "item",
+                "numeric-id": 114672489,
+                "id": "Q114672489"
+              },
+              "type": "wikibase-entityid"
+            },
+            "datatype": "wikibase-item"
+          },
+          "type": "statement",
+          "qualifiers": {
+            "P1352": [
+              {
+                "snaktype": "value",
+                "property": "P1352",
+                "hash": "ba2a02dbc6c7be6ccb48d427264a770b105256ed",
+                "datavalue": {
+                  "value": {
+                    "amount": "+3",
+                    "unit": "1"
+                  },
+                  "type": "quantity"
+                },
+                "datatype": "quantity"
+              }
+            ],
+            "P166": [
+              {
+                "snaktype": "value",
+                "property": "P166",
+                "hash": "225df27495e0eead3a46ed6a664592daf88b0306",
+                "datavalue": {
+                  "value": {
+                    "entity-type": "item",
+                    "numeric-id": 15889643,
+                    "id": "Q15889643"
+                  },
+                  "type": "wikibase-entityid"
+                },
+                "datatype": "wikibase-item"
+              }
+            ],
+            "P527": [
+              {
+                "snaktype": "value",
+                "property": "P527",
+                "hash": "80ef667d976fcdd1143adb9f10de1c129a416806",
+                "datavalue": {
+                  "value": {
+                    "entity-type": "item",
+                    "numeric-id": 56223931,
+                    "id": "Q56223931"
+                  },
+                  "type": "wikibase-entityid"
+                },
+                "datatype": "wikibase-item"
+              },
+              {
+                "snaktype": "value",
+                "property": "P527",
+                "hash": "d75c3562c2076b01ccfd21e944d5a73f4fc9bcb2",
+                "datavalue": {
+                  "value": {
+                    "entity-type": "item",
+                    "numeric-id": 107634164,
+                    "id": "Q107634164"
+                  },
+                  "type": "wikibase-entityid"
+                },
+                "datatype": "wikibase-item"
+              },
+              {
+                "snaktype": "value",
+                "property": "P527",
+                "hash": "321b584e18b6444023b30a75419c63cfb395f2c5",
+                "datavalue": {
+                  "value": {
+                    "entity-type": "item",
+                    "numeric-id": 20984245,
+                    "id": "Q20984245"
+                  },
+                  "type": "wikibase-entityid"
+                },
+                "datatype": "wikibase-item"
+              },
+              {
+                "snaktype": "value",
+                "property": "P527",
+                "hash": "8fbfc08fd9f631643fef9e232457c44e6dcd5691",
+                "datavalue": {
+                  "value": {
+                    "entity-type": "item",
+                    "numeric-id": 56254677,
+                    "id": "Q56254677"
+                  },
+                  "type": "wikibase-entityid"
+                },
+                "datatype": "wikibase-item"
+              },
+              {
+                "snaktype": "value",
+                "property": "P527",
+                "hash": "0740aa15b18997868ed8b63d99e05eb3afa69faa",
+                "datavalue": {
+                  "value": {
+                    "entity-type": "item",
+                    "numeric-id": 65717889,
+                    "id": "Q65717889"
+                  },
+                  "type": "wikibase-entityid"
+                },
+                "datatype": "wikibase-item"
+              }
+            ],
+            "P2781": [
+              {
+                "snaktype": "value",
+                "property": "P2781",
+                "hash": "14a3a4db7d59fcb3694054653ef8c581f1a17af6",
+                "datavalue": {
+                  "value": {
+                    "amount": "+210.30",
+                    "unit": "http://www.wikidata.org/entity/Q11574"
+                  },
+                  "type": "quantity"
+                },
+                "datatype": "quantity"
+              }
+            ]
+          },
+          "qualifiers-order": [
+            "P1352",
+            "P166",
+            "P527",
+            "P2781"
+          ],
+          "id": "Q117156585$9b59dcb7-4405-5af0-0313-5a170464ae72",
+          "rank": "normal"
+        }
+      ]
+    },
+    "sitelinks": {
+      "nowiki": {
+        "site": "nowiki",
+        "title": "Svømming under Sommer-OL 2024 – 4 × 100 meter fri stafett kvinner",
+        "badges": [],
+        "url": "https://no.wikipedia.org/wiki/Sv%C3%B8mming_under_Sommer-OL_2024_%E2%80%93_4_%C3%97_100_meter_fri_stafett_kvinner"
+      }
+    }
+  },
+  "Q118521408": {
+    "id": "Q118521408",
+    "lastrevid": 2578590645,
+    "labels": {
+      "en": {
+        "language": "en",
+        "value": "Pan Zhanle"
+      },
+      "nb": {
+        "language": "nb",
+        "value": "Pan Zhanle"
+      }
+    },
+    "claims": {},
+    "sitelinks": {
+      "nowiki": {
+        "site": "nowiki",
+        "title": "Pan Zhanle",
+        "badges": [],
+        "url": "https://no.wikipedia.org/wiki/Pan_Zhanle"
+      }
+    }
+  },
+  "Q21005306": {
+    "id": "Q21005306",
+    "lastrevid": 2516492539,
+    "labels": {
+      "en": {
+        "language": "en",
+        "value": "Kyle Chalmers"
+      },
+      "nb": {
+        "language": "nb",
+        "value": "Kyle Chalmers"
+      }
+    },
+    "claims": {},
+    "sitelinks": {
+      "nowiki": {
+        "site": "nowiki",
+        "title": "Kyle Chalmers",
+        "badges": [],
+        "url": "https://no.wikipedia.org/wiki/Kyle_Chalmers"
+      }
+    }
+  },
+  "Q106923098": {
+    "id": "Q106923098",
+    "lastrevid": 2541959725,
+    "labels": {
+      "en": {
+        "language": "en",
+        "value": "David Popovici"
+      },
+      "nb": {
+        "language": "nb",
+        "value": "David Popovici"
+      }
+    },
+    "claims": {},
+    "sitelinks": {
+      "nowiki": {
+        "site": "nowiki",
+        "title": "David Popovici",
+        "badges": [],
+        "url": "https://no.wikipedia.org/wiki/David_Popovici"
+      }
+    }
+  },
+  "Q32116467": {
+    "id": "Q32116467",
+    "lastrevid": 2539814028,
+    "labels": {
+      "en": {
+        "language": "en",
+        "value": "Nándor Németh"
+      },
+      "nb": {
+        "language": "nb",
+        "value": "Nándor Németh"
+      }
+    },
+    "claims": {},
+    "sitelinks": {
+      "nowiki": {
+        "site": "nowiki",
+        "title": "Nándor Németh",
+        "badges": [],
+        "url": "https://no.wikipedia.org/wiki/N%C3%A1ndor_N%C3%A9meth"
+      }
+    }
+  },
+  "Q114244863": {
+    "id": "Q114244863",
+    "lastrevid": 2544373655,
+    "labels": {
+      "en": {
+        "language": "en",
+        "value": "Australia at the 2024 Summer Olympics"
+      },
+      "nb": {
+        "language": "nb",
+        "value": "Australia under Sommer-OL 2024"
+      }
+    },
+    "claims": {
+      "P17": [
+        {
+          "mainsnak": {
+            "snaktype": "value",
+            "property": "P17",
+            "hash": "47a4df2f191b139665df3bd52a8081d3e7303b3e",
+            "datavalue": {
+              "value": {
+                "entity-type": "item",
+                "numeric-id": 408,
+                "id": "Q408"
+              },
+              "type": "wikibase-entityid"
+            },
+            "datatype": "wikibase-item"
+          },
+          "type": "statement",
+          "id": "Q114244863$3393BFA0-F014-426E-BBDC-BD1F8B6241A6",
+          "rank": "normal"
+        }
+      ]
+    },
+    "sitelinks": {
+      "nowiki": {
+        "site": "nowiki",
+        "title": "Australia under Sommer-OL 2024",
+        "badges": [],
+        "url": "https://no.wikipedia.org/wiki/Australia_under_Sommer-OL_2024"
+      }
+    }
+  },
+  "Q113581713": {
+    "id": "Q113581713",
+    "lastrevid": 2575198385,
+    "labels": {
+      "en": {
+        "language": "en",
+        "value": "United States at the 2024 Summer Olympics"
+      },
+      "nb": {
+        "language": "nb",
+        "value": "USA under Sommer-OL 2024"
+      }
+    },
+    "claims": {
+      "P17": [
+        {
+          "mainsnak": {
+            "snaktype": "value",
+            "property": "P17",
+            "hash": "be4c6eafa2984964f04be85667263f5642ba1a72",
+            "datavalue": {
+              "value": {
+                "entity-type": "item",
+                "numeric-id": 30,
+                "id": "Q30"
+              },
+              "type": "wikibase-entityid"
+            },
+            "datatype": "wikibase-item"
+          },
+          "type": "statement",
+          "id": "Q113581713$396602d0-4a92-94fe-0050-3cd2dc7bca5f",
+          "rank": "normal"
+        }
+      ]
+    },
+    "sitelinks": {
+      "nowiki": {
+        "site": "nowiki",
+        "title": "USA under Sommer-OL 2024",
+        "badges": [],
+        "url": "https://no.wikipedia.org/wiki/USA_under_Sommer-OL_2024"
+      }
+    }
+  },
+  "Q114672489": {
+    "id": "Q114672489",
+    "lastrevid": 2552292513,
+    "labels": {
+      "en": {
+        "language": "en",
+        "value": "China at the 2024 Summer Olympics"
+      },
+      "nb": {
+        "language": "nb",
+        "value": "Kina under Sommer-OL 2024"
+      }
+    },
+    "claims": {
+      "P17": [
+        {
+          "mainsnak": {
+            "snaktype": "value",
+            "property": "P17",
+            "hash": "30e172796b0726589e92b001c327f5d55fa0782e",
+            "datavalue": {
+              "value": {
+                "entity-type": "item",
+                "numeric-id": 148,
+                "id": "Q148"
+              },
+              "type": "wikibase-entityid"
+            },
+            "datatype": "wikibase-item"
+          },
+          "type": "statement",
+          "id": "Q114672489$FCE76AFE-2627-4877-AAE4-4A4F96A52285",
+          "rank": "normal"
+        }
+      ]
+    },
+    "sitelinks": {
+      "nowiki": {
+        "site": "nowiki",
+        "title": "Kina under Sommer-OL 2024",
+        "badges": [],
+        "url": "https://no.wikipedia.org/wiki/Kina_under_Sommer-OL_2024"
+      }
+    }
+  }
+}

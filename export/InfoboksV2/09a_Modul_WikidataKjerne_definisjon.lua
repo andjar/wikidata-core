@@ -28,7 +28,7 @@ function p.lesArgumenter(frame, opt)
 	opt = opt or {}
 	local parent = frame and frame:getParent()
 	local kilder = {}
-	if frame and frame.args then table.insert(kilder, { args = frame.args, erForelder = false }) end
+	if not opt.kunForelder and frame and frame.args then table.insert(kilder, { args = frame.args, erForelder = false }) end
 	if parent and parent.args then table.insert(kilder, { args = parent.args, erForelder = true }) end
 	local args, ukjente, ukjentSett = {}, {}, {}
 	for _, kilde in ipairs(kilder) do
@@ -131,7 +131,12 @@ function p.last(prefiks, navn, opt)
 			error(motor .. ': Sirkulær arv i definisjonen «' .. n .. '»', 0)
 		end
 		sett[n] = true
-		local raa = require(prefiks .. n)
+		local raa
+		if n:match('%.json$') then
+			raa = dypKopi(mw.loadJsonData(prefiks .. n))
+		else
+			raa = require(prefiks .. n)
+		end
 		if type(raa) ~= 'table' then
 			error(motor .. ': «' .. prefiks .. n .. '» returnerer ikke en tabell', 0)
 		end

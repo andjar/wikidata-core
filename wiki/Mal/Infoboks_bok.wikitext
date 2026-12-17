@@ -1,0 +1,182 @@
+{{#invoke:WikidataOppskrift|infoboks
+|grunnlag=bok}}<noinclude>
+{{#invoke:WikidataOppskrift|infoboks
+|grunnlag=bok
+|visning=dok}}
+<templatedata>
+{
+  "description": "bok med automatisk Wikidata-henting og kildeintegrering.",
+  "paramOrder": [
+    "navn",
+    "bilde",
+    "bildetekst",
+    "bildestørrelse",
+    "alt",
+    "forfatter",
+    "utgitt",
+    "språk",
+    "sjanger",
+    "oversetter",
+    "verk",
+    "blokker",
+    "bredde",
+    "wikidata",
+    "kun_kildebelagt",
+    "referanser",
+    "uten_ref",
+    "kategorier",
+    "qid"
+  ],
+  "format": "block",
+  "maps": {
+    "wikidata": {
+      "P50": "forfatter",
+      "P629": "verk",
+      "P655": "oversetter",
+      "P407": "språk",
+      "P577": "utgitt",
+      "P136": "sjanger",
+      "P18": "bilde"
+    }
+  },
+  "params": {
+    "verk": {
+      "suggestedvalues": [
+        "uten"
+      ],
+      "type": "line",
+      "description": "Utgave av (hentes fra Wikidata P629 hvis tom; skriv «uten» for å skjule).",
+      "label": "Utgave av"
+    },
+    "bildetekst": {
+      "type": "content",
+      "description": "Bildetekst under hovedbildet.",
+      "label": "Bildetekst"
+    },
+    "bredde": {
+      "suggestedvalues": [
+        "bred",
+        "ekstrabred"
+      ],
+      "type": "line",
+      "description": "Bredere boks: «bred» eller «ekstrabred».",
+      "label": "Bredde"
+    },
+    "navn": {
+      "type": "line",
+      "description": "Overskrift i infoboksen; hentes fra sidetittelen eller Wikidata hvis tom.",
+      "label": "Navn"
+    },
+    "wikidata": {
+      "suggestedvalues": [
+        "nei"
+      ],
+      "type": "line",
+      "description": "Sett til «nei» for å slå av all henting fra Wikidata i denne boksen.",
+      "label": "Wikidata"
+    },
+    "språk": {
+      "suggestedvalues": [
+        "uten"
+      ],
+      "type": "line",
+      "description": "Språk (hentes fra Wikidata P407 hvis tom; skriv «uten» for å skjule).",
+      "label": "Språk"
+    },
+    "blokker": {
+      "suggestedvalues": [
+        "politiker",
+        "forfatter"
+      ],
+      "type": "line",
+      "description": "Kommaseparert liste over ekstra roller med egne felt, f.eks. «politiker, forfatter».",
+      "label": "Blokker"
+    },
+    "oversetter": {
+      "suggestedvalues": [
+        "uten"
+      ],
+      "type": "line",
+      "description": "Oversetter (hentes fra Wikidata P655 hvis tom; skriv «uten» for å skjule).",
+      "label": "Oversetter"
+    },
+    "sjanger": {
+      "suggestedvalues": [
+        "uten"
+      ],
+      "type": "line",
+      "description": "Sjanger (hentes fra Wikidata P136 hvis tom; skriv «uten» for å skjule).",
+      "label": "Sjanger"
+    },
+    "kategorier": {
+      "suggestedvalues": [
+        "nei"
+      ],
+      "type": "line",
+      "description": "Sett til «nei» for å slå av automatiske artikkelkategorier fra infoboksen.",
+      "label": "Kategorier"
+    },
+    "uten_ref": {
+      "type": "line",
+      "description": "Kommaseparert liste over feltnavn der automatisk Wikidata-referanse skal skjules.",
+      "label": "Uten_ref"
+    },
+    "forfatter": {
+      "suggestedvalues": [
+        "uten"
+      ],
+      "type": "line",
+      "description": "Forfatter (hentes fra Wikidata P50 hvis tom; skriv «uten» for å skjule).",
+      "label": "Forfatter"
+    },
+    "alt": {
+      "type": "line",
+      "description": "Alternativ tekst som beskriver bildet for skjermlesere.",
+      "label": "Alt-tekst"
+    },
+    "referanser": {
+      "suggestedvalues": [
+        "nei"
+      ],
+      "type": "line",
+      "description": "Sett til «nei» for å skjule automatiske Wikidata-referanser i denne boksen.",
+      "label": "Referanser"
+    },
+    "utgitt": {
+      "suggestedvalues": [
+        "uten"
+      ],
+      "type": "line",
+      "description": "Utgitt (hentes fra Wikidata P577 hvis tom; skriv «uten» for å skjule).",
+      "label": "Utgitt"
+    },
+    "kun_kildebelagt": {
+      "suggestedvalues": [
+        "ja"
+      ],
+      "type": "line",
+      "description": "Sett til «ja» for å bare vise Wikidata-opplysninger som har en ekstern kilde.",
+      "label": "Kun_kildebelagt"
+    },
+    "qid": {
+      "type": "string",
+      "description": "Overstyr Wikidata-element (f.eks. Q41406) for boksen.",
+      "label": "Qid"
+    },
+    "bildestørrelse": {
+      "type": "line",
+      "description": "Bildebredde, f.eks. «250» eller «250px» (standard 220px).",
+      "label": "Bildestørrelse"
+    },
+    "bilde": {
+      "suggestedvalues": [
+        "uten"
+      ],
+      "type": "wiki-file-name",
+      "description": "Filnavn for bilde, med eller uten «Fil:»; hentes fra Wikidata (P18) hvis tom. Skriv «uten» for å skjule.",
+      "label": "Bilde"
+    }
+  }
+}
+</templatedata>
+</noinclude>

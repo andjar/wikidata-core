@@ -27,3 +27,9 @@ Wikidata structured data is [CC0](https://www.wikidata.org/wiki/Wikidata:Licensi
 The reduced dates and swimming extracts preserve entity IDs and revision numbers.
 They deliberately contain a subset of claims, participants and related items.
 This inventory does not assign a new license to existing project files.
+
+The reduced [Paris swimming](tests/data/swimming.json) fixtures use Wikidata structured data
+([CC0](https://creativecommons.org/publicdomain/zero/1.0/)) from
+[Q117156561](https://www.wikidata.org/wiki/Q117156561) and
+[Q117156585](https://www.wikidata.org/wiki/Q117156585) and linked participants.
+They cover selected results only.

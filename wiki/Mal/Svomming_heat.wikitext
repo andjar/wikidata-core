@@ -1,0 +1,39 @@
+{{#invoke:WikidataOppskrift|tabell
+|grunnlag=heat
+|kolonne1=plassering
+|kolonne2=bane
+|kolonne3=utøver
+|kolonne4=resultat
+|kolonne5=kilder}}<noinclude>
+{{#invoke:WikidataOppskrift|tabell
+|grunnlag=heat
+|kolonne1=plassering
+|kolonne2=bane
+|kolonne3=utøver
+|kolonne4=resultat
+|kolonne5=kilder
+|visning=dok}}
+<templatedata>
+{
+  "description": "heat",
+  "params": {
+    "rediger": {
+      "type": "line",
+      "label": "Vis redigeringslenker"
+    },
+    "qid": {
+      "type": "string",
+      "label": "Wikidata-element"
+    },
+    "tittel": {
+      "type": "line",
+      "label": "Vis tittel"
+    },
+    "kun_kildebelagt": {
+      "type": "line",
+      "label": "Krev kilder"
+    }
+  }
+}
+</templatedata>
+</noinclude>

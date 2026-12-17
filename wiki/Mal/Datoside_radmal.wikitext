@@ -1,0 +1,1 @@
+<includeonly>* [[d:{{{kid}}}|{{{kid}}}]] ({{{antall}}})<br /><code>{{{liste}}}</code></includeonly><noinclude>Én kid per rad. Antall er antall ulike elementer i listen.</noinclude>

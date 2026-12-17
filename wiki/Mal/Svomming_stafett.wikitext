@@ -1,0 +1,41 @@
+{{#invoke:WikidataOppskrift|tabell
+|grunnlag=stafett
+|kolonne1=plassering
+|kolonne2=nasjon
+|kolonne3=utøvere
+|kolonne4=tid
+|kolonne5=rekord
+|kolonne6=kilder}}<noinclude>
+{{#invoke:WikidataOppskrift|tabell
+|grunnlag=stafett
+|kolonne1=plassering
+|kolonne2=nasjon
+|kolonne3=utøvere
+|kolonne4=tid
+|kolonne5=rekord
+|kolonne6=kilder
+|visning=dok}}
+<templatedata>
+{
+  "description": "stafett",
+  "params": {
+    "rediger": {
+      "type": "line",
+      "label": "Vis redigeringslenker"
+    },
+    "qid": {
+      "type": "string",
+      "label": "Wikidata-element"
+    },
+    "tittel": {
+      "type": "line",
+      "label": "Vis tittel"
+    },
+    "kun_kildebelagt": {
+      "type": "line",
+      "label": "Krev kilder"
+    }
+  }
+}
+</templatedata>
+</noinclude>

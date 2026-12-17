@@ -1,0 +1,186 @@
+-- Malforfatteren velger felt i #invoke. Artikkelen gir bare vanlige malparametre.
+local p = {}
+local egenskaper = require('Modul:WikidataKjerne/egenskaper')
+local formater = require('Modul:WikidataKjerne/formater')
+
+local bokser = {
+	bygning = 'bilde land kommune arkitekt byggeår høyde nettsted',
+	historisk_bygning = 'bilde land kommune arkitekt byggeår vern nettsted',
+	bok = 'bilde forfatter utgitt språk sjanger oversetter verk',
+}
+local tabeller = {
+	individuell_tid = 'løp', stafett = 'stafett', heat = 'heat',
+	semifinaler = 'semifinaler', teknisk = 'teknisk', verv = 'verv', befolkning = 'befolkning',
+}
+local samlinger = {
+	bibliografi = { 'P50', 'utgivelsesår tittel sjanger språk kilder', 'forfatterverk' },
+	utgivelser = { 'P629', 'utgivelsesår tittel språk oversetter kilder', 'utgaver' },
+	bygninger = { 'P131', 'tittel arkitekt byggeår vern kilder', 'kommunebygg' },
+}
+
+local function sjekk(ok, tekst)
+	if not ok then error(tekst, 0) end
+end
+
+local function hentFelt(id, a, n)
+	local rad = egenskaper.felt(id)
+	if not rad and id:match('^P[1-9]%d*$') then
+		sjekk(a['format' .. n], 'Velg format' .. n .. ' for ' .. id)
+		rad = { id = id, label = id, param = { id }, wikidata = { property = id, velg = 'beste', kilde = 'vis' } }
+	end
+	sjekk(rad, 'Ukjent felt «' .. id .. '». Kontroller feltnavnet eller bruk en P-ID.')
+	local spec = rad.wikidata
+	rad.label = a['etikett' .. n] or rad.label
+	spec.format = a['format' .. n] or spec.format
+	spec.kilde = a['kilde' .. n] or spec.kilde
+	sjekk(formater.finn(spec.format), 'Ukjent format for ' .. id)
+	sjekk(spec.kilde == 'vis' or spec.kilde == 'skjul' or spec.kilde == 'krev', 'Velg vis, skjul eller krev for ' .. id)
+	return rad
+end
+
+local function numre(a, prefix, standard)
+	local ut, sett = {}, {}
+	for key, id in pairs(a) do
+		local n = key:match('^' .. prefix .. '([1-9]%d*)$')
+		if n then
+			sjekk(not sett[id], 'Gjentatt felt eller kolonne «' .. id .. '»')
+			sett[id] = true
+			table.insert(ut, { n = tonumber(n), id = id })
+		end
+	end
+	table.sort(ut, function(x, y) return x.n < y.n end)
+	if #ut == 0 then
+		for id in (standard or ''):gmatch('%S+') do table.insert(ut, { n = #ut + 1, id = id }) end
+	end
+	return ut
+end
+
+local function boks(a)
+	local standard = bokser[a.grunnlag]
+	sjekk(standard or a.grunnlag == 'tom', 'Ukjent grunnlag. Velg bygning, historisk_bygning, bok eller tom.')
+	local skjema = { klasse = 'oppskrift', malNavn = a.tittel or a.grunnlag, rader = {} }
+	for _, felt in ipairs(numre(a, 'felt', standard)) do
+		if felt.id == 'bilde' then
+			skjema.bilde = { property = 'P18', param = { 'bilde' }, tekst = { 'bildetekst' }, bredde = { 'bildestørrelse' } }
+		else
+			table.insert(skjema.rader, hentFelt(felt.id, a, felt.n))
+		end
+	end
+	sjekk(#skjema.rader > 0, 'Legg til minst ett felt med felt1=…')
+	return skjema
+end
+
+local function tabell(a, motor)
+	local sam = samlinger[a.grunnlag]
+	local skjema, domene
+	if sam then
+		sjekk(not a.datakilde or a.datakilde == sam[3], 'Forventet datakilde ' .. sam[3])
+		skjema = {
+			formater = 'samling', rader = { egenskap = sam[1], rang = 'alle', kilde = 'indeks', behandle = 'unike' },
+			tabell = { klasse = 'wikitable sortable' }, tom = 'Ingen treff.', kolonner = {},
+		}
+	else
+		sjekk(tabeller[a.grunnlag], 'Ukjent tabellgrunnlag «' .. a.grunnlag .. '»')
+		skjema, domene = motor.lastDefinisjon(tabeller[a.grunnlag])
+	end
+	if a.tittel then skjema.tittel = a.tittel end
+	local valg = numre(a, 'kolonne', sam and sam[2])
+	if #valg > 0 then
+		local maler = {
+			kilder = { id = 'kilder', overskrift = 'Kilder', kilder = true },
+			tittel = { id = 'tittel', overskrift = 'Tittel', verdi = { element = true }, format = 'lenke' },
+			bane = { id = 'bane', overskrift = 'Bane', verdi = { kvalifikator = 'P1545' }, format = 'tekst' },
+		}
+		for _, kol in ipairs(skjema.kolonner) do maler[kol.id] = kol end
+		maler.plassering, maler.rekord = maler.plass, maler.merknad
+		local sett = {}
+		skjema.kolonner = {}
+		for _, felt in ipairs(valg) do
+			local id, n = felt.id, felt.n
+			local kol = maler[id]
+			if not kol and (sam or id:match('^P')) then
+				local r = hentFelt(id, a, n)
+				local v = sam and { element = true, egenskap = r.wikidata.property } or { kvalifikator = id }
+				if sam then
+					v.krevKilde = r.wikidata.kilde == 'krev'
+					v.visKilde = r.wikidata.kilde ~= 'skjul'
+				end
+				if r.wikidata.velg == 'alle' then v.velg = 'alle' end
+				kol = { id = id, overskrift = r.label, verdi = v, format = r.wikidata.format }
+			end
+			sjekk(kol and not sett[kol.id], 'Ukjent eller gjentatt kolonne «' .. id .. '»')
+			sett[kol.id] = true
+			kol.overskrift = a['etikett' .. n] or kol.overskrift
+			kol.format = a['format' .. n] or kol.format
+			if id == 'rekord' then kol.kilder = nil end
+			table.insert(skjema.kolonner, kol)
+		end
+		if not sett.plass then skjema.radstil = nil end
+		if type(skjema.sorter) == 'string' and not sett[skjema.sorter] then skjema.sorter = nil end
+	end
+	if a.synkende then sjekk(a.sorter and (a.synkende == 'ja' or a.synkende == 'nei'), 'Angi sorter og synkende=ja eller nei') end
+	if a.sorter then
+		skjema.sorter = { kolonne = a.sorter == 'plassering' and 'plass' or a.sorter, synkende = a.synkende == 'ja' }
+	end
+	local _, _, problemer = motor.lastDefinisjon(skjema)
+	sjekk(#problemer == 0, table.concat(problemer, ' • '))
+	return skjema
+end
+
+local function bygg(frame, erBoks)
+	local a = {}
+	for k, v in pairs(frame.args) do
+		if type(k) == 'string' and mw.text.trim(v) ~= '' then
+			local kjent = k == 'grunnlag' or k == 'tittel' or k == 'visning'
+				or (not erBoks and (k == 'sorter' or k == 'synkende' or k == 'datakilde'))
+				or k:match('^etikett%d+$') or k:match('^format%d+$')
+				or (erBoks and (k:match('^felt%d+$') or k:match('^kilde%d+$')))
+				or (not erBoks and k:match('^kolonne%d+$'))
+			sjekk(kjent, 'Ukjent innstilling «' .. k .. '»')
+			a[k] = mw.text.trim(v)
+		end
+	end
+	sjekk(a.grunnlag, 'Angi grunnlag=…')
+	if a.datakilde then sjekk(samlinger[a.grunnlag], 'Dette grunnlaget bruker ingen dataside.') end
+	for k in pairs(a) do
+		local n = k:match('(%d+)$')
+		if n then
+			sjekk(n:match('^[1-9]%d*$') and tonumber(n) <= 100, 'Velg nummer mellom 1 og 100.')
+			local id = a[(erBoks and 'felt' or 'kolonne') .. n]
+			sjekk(id, 'Angi felt eller kolonne for ' .. k)
+			sjekk(id ~= 'bilde' or k == 'felt' .. n, 'Bruk bilde uten ekstra feltvalg.')
+		end
+	end
+	local motor = require(erBoks and 'Modul:Infoboks/motor' or 'Modul:Tabell/motor')
+	local skjema = erBoks and boks(a) or tabell(a, motor)
+	if a.visning == 'dok' then return motor.dok(frame, skjema) end
+	if a.visning == 'templatedata' then
+		local td
+		if erBoks then
+			td = motor.templatedataData(a.grunnlag, skjema)
+		else
+			td = { description = a.tittel or a.grunnlag, params = {
+				qid = { label = 'Wikidata-element', type = 'string' },
+				tittel = { label = 'Vis tittel', type = 'line' },
+				rediger = { label = 'Vis redigeringslenker', type = 'line' },
+				kun_kildebelagt = { label = 'Krev kilder', type = 'line' },
+			} }
+			if samlinger[a.grunnlag] then td.params.data = { label = 'Dataside', type = 'wiki-page-name' } end
+		end
+		return '<pre>' .. mw.text.encode('<templatedata>' .. mw.text.jsonEncode(td) .. '</templatedata>') .. '</pre>'
+	end
+	sjekk(not a.visning, 'Velg visning=dok eller visning=templatedata, eller fjern visning.')
+	if erBoks then return motor.tegn(frame, a.grunnlag, nil, skjema) end
+	return motor.vis(frame, skjema)
+end
+
+local function vis(frame, erBoks)
+	local ok, resultat = pcall(bygg, frame, erBoks)
+	if ok then return resultat end
+	local tekst = 'Oppskrift: ' .. mw.text.nowiki(tostring(resultat))
+	mw.addWarning(tekst)
+	return '<span class="error">' .. tekst .. '</span>'
+end
+function p.infoboks(frame) return vis(frame, true) end
+function p.tabell(frame) return vis(frame, false) end
+return p

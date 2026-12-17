@@ -1,0 +1,40 @@
+"""Generate copyable template pages with matching, static TemplateData."""
+import html
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from harness.scribunto import ScribuntoEnv
+
+PRESETS = {
+    "Infoboks_bygning": ("bygning", ""),
+    "Infoboks_historisk_bygning": ("historisk_bygning", ""),
+    "Infoboks_bok": ("bok", ""),
+    "Bygninger_i_kommune": ("bygninger", ""),
+    "Bibliografi": ("bibliografi", ""),
+    "Utgivelser_etter_aar": ("utgivelser", ""),
+    "Svomming_finale": ("individuell_tid", "plassering utøver tid rekord kilder"),
+    "Svomming_heat": ("heat", "plassering bane utøver resultat kilder"),
+    "Svomming_stafett": ("stafett", "plassering nasjon utøvere tid rekord kilder"),
+}
+
+
+def recipes():
+    env = ScribuntoEnv()
+    for name, (base, columns) in PRESETS.items():
+        mode = "infoboks" if name.startswith("Infoboks") else "tabell"
+        args = {"grunnlag": base}
+        args.update({f"kolonne{i}": c for i, c in enumerate(columns.split(), 1)})
+        call = "{{#invoke:WikidataOppskrift|" + mode + "".join(f"\n|{k}={v}" for k, v in args.items())
+        preview = env.invoke("Modul:WikidataOppskrift", mode, args={**args, "visning": "templatedata"})
+        td = html.unescape(preview).removeprefix("<pre><templatedata>").removesuffix("</templatedata></pre>")
+        data = json.dumps(json.loads(td), ensure_ascii=False, indent=2)
+        text = call + "}}<noinclude>\n" + call + "\n|visning=dok}}\n<templatedata>\n" + data + "\n</templatedata>\n</noinclude>\n"
+        yield ROOT / "wiki" / "Mal" / (name + ".wikitext"), text, mode, args
+
+
+if __name__ == "__main__":
+    for path, text, *_ in recipes():
+        path.write_text(text, encoding="utf-8")
