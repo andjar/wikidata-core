@@ -131,6 +131,7 @@ local MERKER = {
 	Q1210382   = { kode = 'DNS', bg = 'RED',   kant = 'LIME',  tekst = 'LIME',  unntak = true },
 	Q1229261   = { kode = 'DSQ', bg = 'BLACK', kant = 'GREY',  tekst = 'WHITE', unntak = true },
 }
+MERKER.Q141102600 = MERKER.Q13740903  -- EM-rekord i friidrett
 M.MERKER = MERKER
 
 --- Merke for én kvalifikatorverdi; nil for verdier som ikke er i tabellen.

@@ -246,3 +246,29 @@ def test_norwegian_red_list_mainland_svalbard_and_swedish_exclusion():
     # uten hides row
     out_uten = env2.invoke("Modul:Rødliste/Wikidata", "norsk", args={"qid": "Q18498"}, parent_args={"rødlistestatusno": "uten"})
     assert out_uten == ""
+
+
+def test_quantity_conflicts_include_the_unit():
+    env = ScribuntoEnv()
+    select = env.lua.globals().require("Modul:WikidataKjerne/utvalg").utvalg
+    statements = env.to_lua([
+        make_statement("P2048", "quantity", 2, unit="http://www.wikidata.org/entity/" + unit)
+        for unit in ("Q11573", "Q11573", "Q174728")
+    ])
+    spec = env.to_lua({"konflikt": "vis_alle", "sporing": {}})
+    assert len(select(None, spec, statements)[1].utsagn) == 2
+    assert spec.sporing.motstridendeWikidata
+    assert len(select(None, env.to_lua({"konflikt": "skjul"}), statements)) == 0
+
+
+def test_group_order_and_numeric_limit():
+    env = ScribuntoEnv()
+    select = env.lua.globals().require("Modul:WikidataKjerne/utvalg").utvalg
+    statements = env.to_lua([
+        make_statement("P1082", "quantity", 10, qualifiers={"P518": make_snak("P518", "wikibase-item", qid)})
+        for qid in ("Q1", "Q2")
+    ])
+    spec = env.to_lua({"grupper": "P518", "gruppeRekkefolge": ["Q2", "Q2"]})
+    groups = select(None, spec, statements)
+    assert [groups[i].gruppe for i in range(1, len(groups) + 1)] == ["Q2", "Q1"]
+    assert len(select(None, env.to_lua({"velg": 0}), statements)) == 0

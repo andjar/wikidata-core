@@ -125,7 +125,10 @@ local function snakVerdiNoekkel(s)
 	if type(v) == 'table' then
 		if v.id then return tostring(v.id) end
 		if v.time then return tostring(v.time) end
-		if v.amount then return (tostring(v.amount):gsub('^%+', '')) end
+		if v.amount then
+			local belop = tostring(v.amount):gsub('^%+', '')
+			return belop .. ':' .. tostring(v.unit or '1')
+		end
 		if v.text then return tostring(v.language or '') .. ':' .. tostring(v.text) end
 	end
 	return tostring(v)
@@ -135,6 +138,7 @@ local function velgFra(liste, velg, opt)
 	opt = opt or {}
 	local krevKilde = opt.krevKilde == true
 
+	if type(velg) == 'number' and velg <= 0 then return {} end
 	if velg == 'alle' then
 		if not krevKilde then
 			return liste
@@ -337,7 +341,7 @@ function p.utvalg(qid, spec, injiserteUtsagn)
 		local prioritert = {}
 		local sett = {}
 		for _, g in ipairs(spec.gruppeRekkefolge) do
-			if grupper[g] then
+			if grupper[g] and not sett[g] then
 				table.insert(prioritert, g)
 				sett[g] = true
 			end
