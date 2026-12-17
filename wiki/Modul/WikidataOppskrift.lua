@@ -102,6 +102,7 @@ local function tabell(a, motor)
 				local r = hentFelt(id, a, n)
 				local v = sam and { element = true, egenskap = r.wikidata.property } or { kvalifikator = id }
 				if sam then
+					if egenskaper.felt(id) then v.registerfelt = id end
 					v.krevKilde = r.wikidata.kilde == 'krev'
 					v.visKilde = r.wikidata.kilde ~= 'skjul'
 				end

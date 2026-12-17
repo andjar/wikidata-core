@@ -74,6 +74,7 @@ local PIDER = { liste = 'string', eller = 'string' }
 local VERDI = {
 	felt = {
 		hoved = 'boolean', kvalifikator = PIDER, element = 'boolean', felt = 'string', egenskap = 'string', krevKilde = 'boolean', visKilde = 'boolean',
+		registerfelt = 'string',
 		velg = { verdier = { 'første', 'alle', 'første treff', 'eneste' } },
 	},
 }
@@ -218,9 +219,21 @@ local function verdierFor(verdi, rad, krev)
 	for _, v in ipairs(ut) do
 		local maal = kjerne.snakId(v.snak)
 		if maal then
-			for _, st in ipairs(kjerne.hentBesteUtsagn(maal, verdi.egenskap)) do
-				if not krev or kilde.harGyldigKilde(st) then
-					table.insert(oppslag, { snak = st.mainsnak, utsagn = st, element = maal })
+			local function leggTil(st)
+				table.insert(oppslag, { snak = st.mainsnak, utsagn = st, element = maal })
+			end
+			if verdi.registerfelt then
+				local felt = require('Modul:WikidataKjerne/egenskaper').felt(verdi.registerfelt)
+				if felt and felt.wikidata.property == verdi.egenskap then
+					local spec = felt.wikidata
+					if krev then spec.kilde = 'krev' end
+					for _, gruppe in ipairs(utvalg.utvalg(maal, spec)) do
+						for _, st in ipairs(gruppe.utsagn) do leggTil(st) end
+					end
+				end
+			else
+				for _, st in ipairs(kjerne.hentBesteUtsagn(maal, verdi.egenskap)) do
+					if not krev or kilde.harGyldigKilde(st) then leggTil(st) end
 				end
 			end
 		end

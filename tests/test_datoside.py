@@ -93,3 +93,12 @@ def test_reciprocal_marriage_preserves_both_sources():
     for item in store.entities.values():
         item["claims"]["P26"][0]["references"] = []
     assert "giftet seg" not in render("2000-01-01", rows, store, kun_kildebelagt="ja")[0]
+
+
+@pytest.mark.parametrize("extra", ["|liste=Q2", "|gyldig_til=2023-02-29", "|gyldig_til=2024-13-01"])
+def test_malformed_index_does_not_silently_return_partial_results(extra):
+    rows = "{{Wikidataindeks/rad|gruppe=Q1|liste=Q2}}{{Wikidataindeks/rad|gruppe=Q1|liste=Q3" + extra + "}}"
+    env = ScribuntoEnv(pages={"a": rows})
+    reader = env.lua.globals().require("Modul:WikidataKjerne/dataside")
+    result, error = reader.les("a")
+    assert result is None and "ugyldig" in error

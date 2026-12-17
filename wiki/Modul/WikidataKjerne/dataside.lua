@@ -19,7 +19,9 @@ function p.rader(side, mal)
 				if not k or rad[k] ~= nil then ugyldig = true; break end
 				rad[k] = v
 			end
-			if ugyldig then varsel('ugyldig rad i ' .. side)
+			if ugyldig then
+				if mal ~= '/radmal' then return nil, 'ugyldig rad i ' .. side end
+				varsel('ugyldig rad i ' .. side)
 			else table.insert(rader, rad) end
 		end
 	end
@@ -75,8 +77,12 @@ function p.les(sider, mal)
 			if not gruppe or not gruppe:match('^Q[1-9]%d*$') or not rad.liste then
 				return nil, 'ugyldig gruppe eller liste i ' .. side
 			end
-			if rad.gyldig_til and not rad.gyldig_til:match('^%d%d%d%d%-%d%d%-%d%d$') then
-				return nil, 'ugyldig utløpsdato i ' .. side
+			if rad.gyldig_til then
+				local y, m, d = rad.gyldig_til:match('^(%d%d%d%d)%-(%d%d)%-(%d%d)$')
+				local maks = y and require('Modul:WikidataKjerne/dato').dagerIMaaned(tonumber(y), tonumber(m))
+				if not maks or tonumber(d) < 1 or tonumber(d) > maks then
+					return nil, 'ugyldig utløpsdato i ' .. side
+				end
 			end
 			if rad.gyldig_til and rad.gyldig_til < os.date('!%Y-%m-%d') then
 				varsel('utdatert dataside ' .. side)

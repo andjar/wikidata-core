@@ -31,8 +31,10 @@ local p = {}
 function p.felt(navn)
 	local f = katalog[navn]
 	if not f then return nil end
+	local velg = f[4] or 'beste'
+	if type(velg) == 'table' then velg = { nyeste = velg.nyeste } end
 	local spec = {
-		property = f[2], format = f[3], velg = f[4] or 'beste', kilde = f[5] or 'vis',
+		property = f[2], format = f[3], velg = velg, kilde = f[5] or 'vis',
 	}
 	if navn == 'befolkning' then spec.utenKvalifikator = 'P518' end
 	return { id = navn, label = f[1], param = { navn }, wikidata = spec }

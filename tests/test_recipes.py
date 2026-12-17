@@ -125,3 +125,18 @@ def test_real_collections(base, qid, items, expected):
     if base == "utgivelser":
         assert out.index("Nora") < out.index("Une maison")
     assert not env.warnings
+
+
+def test_registered_column_never_presents_a_partial_population_as_total():
+    store = WikibaseStore(current_qid="Q1")
+    store.add_entity("Q2", labels={"nb": "Bygget"}, claims={
+        "P131": [st("P131", "wikibase-item", "Q1")],
+        "P31": [st("P31", "wikibase-item", "Q3")],
+        "P1082": [st("P1082", "quantity", 321, references=[REF],
+                     qualifiers={"P518": make_snak("P518", "wikibase-item", "Q9")})],
+    })
+    store.add_entity("Q3", claims={"P279": [st("P279", "wikibase-item", "Q41176")]})
+    store.get_referenced_entity_id = lambda *args: None  # direct match unavailable
+    env = ScribuntoEnv(store=store, pages={"A": "{{Wikidataindeks/rad|gruppe=Q1|liste=Q2}}"})
+    out = run(env, "bygninger", parent={"data": "A"}, kolonne1="tittel", kolonne2="befolkning")
+    assert "Bygget" in out and "321" not in out
