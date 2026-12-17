@@ -90,14 +90,12 @@ All cells are the same except these deliberate changes:
   article title rather than an English label (Khristo/Hristo Iliev): both are the core's normal rules.
 * **References** come from `Modul:WikidataKjerne/kilde` (scored, deduplicated, Wikipedia filtered out).
   Default is the best one per statement; `kilder = { maks = 2 }` gives more.
+* Norway’s relay result now displays **CR** for the European Athletics Championships record
+  (`P1552 = Q141102600`) alongside the national record and European lead.
 * Heat titles escape `'` as `&#39;` (renders the same).
 
 Kept on purpose for parity: the Netherlands flag comes from Q55's deprecated `P297` "NL", like before
 (read with `hentAlleUtsagn(…, { medForeldet = true })`, only to pick the flag template).
-
-Worth fixing on Wikidata or in the badge table later: Norway's relay statement has
-`P1552 = Q141102600` ("European Athletics Championships record"), which neither old nor new code knows,
-so no CR badge is shown. Adding it is one line in `MERKER` in `format/sport.lua`.
 
 ## Not ported (yet)
 

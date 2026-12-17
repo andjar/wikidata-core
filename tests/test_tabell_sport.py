@@ -2,7 +2,7 @@
 
 The first group runs the new definitions and the original Modul:SportsResults/* modules side by side on
 a real Wikidata snapshot (EM i friidrett 2026, sports/data/em2026_compact.json) and requires identical
-cells, except for the differences listed in FORVENTET, which are deliberate.
+cells, except for the differences handled in the parity test, which are deliberate.
 """
 
 from __future__ import annotations
@@ -39,6 +39,9 @@ def test_samme_celler_som_originalen(defn, modul, hendelse):
             gammel = gammel[:9] + gammel[13:]
         if isinstance(gammel, list) and isinstance(ny_rad, list):
             gammel, ny_rad = _uten_spraakmerking(gammel), _uten_spraakmerking(ny_rad)
+            if defn == "stafett" and hva == "rad 1":
+                # The original omits Norway's championship record. Compare the remaining badges.
+                ny_rad[-1] = re.sub(r'^<abbr title="European Athletics Championships record" [^>]*>CR</abbr> ', "", ny_rad[-1])
             # Article title wins over a foreign-language label (core convention): Khristo vs Hristo Iliev
             ny_rad = [c.replace("|Khristo Iliev]]", "|Hristo Iliev]]") for c in ny_rad]
         if gammel != ny_rad:
@@ -58,6 +61,12 @@ def test_kulestot_har_seks_forsok_og_ikke_kvalifiseringsgrupper():
 def test_nederland_faar_flagg_fra_foreldet_landkode():
     out, _ = kjor("Modul:Tabell/motor", "stafett", ROOT / "wiki", args={"1": "stafett"})
     assert "⟦flagg:NL→Nederland under EM i friidrett 2026|Nederland⟧" in out
+
+
+def test_norsk_stafett_viser_mesterskapsrekord():
+    out, _ = kjor("Modul:Tabell/motor", "stafett", ROOT / "wiki", args={"1": "stafett"})
+    norge = next(row for row in tabellrader(out) if "Norge" in row[2])
+    assert re.findall(r">([A-Z]+)</abbr>", norge[-1]) == ["CR", "NR", "EL"]
 
 
 def test_dnf_i_heat_vises_som_merke_ikke_x():
