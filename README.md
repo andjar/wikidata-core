@@ -2,11 +2,85 @@
 
 A modular, Parsoid-ready Lua engine (`Modul:WikidataKjerne/*` + `Modul:Infoboks/*`), TemplateStyles sheet, and offline Scribunto + `Extension:Cite` test suite designed for Norwegian Bokmål Wikipedia (`no.wikipedia.org`).
 
+## Quickstart
+
+Use Python 3.11 or newer. Run these commands from the repository root.
+The local harness uses Lua 5.1 through Lupa. You do not need a MediaWiki installation.
+
+**Linux and macOS**
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+**Windows PowerShell**
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+**Install dependencies and check the checkout** on either platform. The version
+requirements are in [pyproject.toml](pyproject.toml).
+
+```sh
+python -m pip install "lupa>=2.2" "httpx>=0.27" "pytest>=8.0"
+python -m pytest -q
+python tools/generate_templatedata.py --check
+python tools/compare_nowiki.py --offline-demo --out reports/offline.html
+```
+
+Open `reports/offline.html` to inspect the Edvard Munch, Oslo and Fjellrev examples.
+Try the mobile width, dark mode and Wikidata provenance controls. The offline
+report uses fixed samples. It approximates rendering and cannot verify a live
+MediaWiki installation.
+
+## Try an infobox on a test page
+
+After installing the modules and templates, try this on a page connected to a person.
+
+```wikitext
+{{Infoboks biografi
+ | født = 12. desember 1863
+ | bilde = uten
+ | kun_kildebelagt = ja
+}}
+== Referanser ==
+{{Referanser}}
+```
+
+The local birth date takes precedence. Remove that line to use Wikidata again.
+`bilde = uten` hides the image. `kun_kildebelagt = ja` requests sourced statements.
+Use `wikidata = nei` to turn off Wikidata for the box. For the demo bundle,
+use `{{InfoboksV2 biografi}}` with the same parameters.
+
+## Maintain and verify changes
+
+* Edit the source under [wiki/](wiki/). For field definitions, inheritance,
+  date rules and source policies, see the [Norwegian maintainer guide](docs/vedlikeholderguide.md).
+  The [community proposal](docs/torget_forslag.md) describes the rollout.
+* After changing schema parameters, run `python tools/generate_templatedata.py`.
+  Review the generated changes in [wiki/Mal/](wiki/Mal/) and rerun the checks above.
+* Run `python tools/export_nowiki_demo.py` to refresh the tracked
+  [InfoboksV2 bundle](export/InfoboksV2/OPPRETTINGSREKKEFOLGE.md).
+  The script writes local files only. Follow the page creation order in the bundle
+  for a wiki trial. The core modules keep their shared names.
+* Run `python sports/sammenlign.py` to compare the table engine with the original
+  modules on a saved snapshot. The [sports guide](sports/README.md) explains expected differences.
+
+For an optional comparison using current Wikipedia and Wikidata API responses,
+run the following with internet access. The report can change as articles and data change.
+
+```sh
+python tools/compare_nowiki.py --articles "Henrik Ibsen" "Edvard Munch" "Oslo" --out reports/live.html
+```
+
 ## Repository Layout
 
 * `wiki/Modul/WikidataKjerne.lua` & `wiki/Modul/WikidataKjerne/` — Shared 4-layer Wikidata core:
   * Memoized `getBestStatements` / `getLabelWithLang` / `getSitelink` / `getReferencedEntityId` (`C.Px`/`L.xx`/`S` only; `getEntity` prohibited).
-  * `dato.lua`: Precision-aware Norwegian dates and `mw.date` age/staleness calculation.
+  * `dato.lua`: Precision-aware Norwegian dates and age calculations using UTC from `os.date('!*t')`.
   * `navn.lua`: Historical place/institution names (`P1448` + `P580`/`P582`) with ambiguity detection and zero reference leakage.
   * `kilde.lua`: Anti-circularity filter, quality scorer, dynamic `P1630`/`P9073`/`P248` 4-tier pure-Lua CS1 + Zotero COinS synthesizer, per-context `P813` canonicalizer, and deterministic `wd-<hash>` `<ref>` deduplication.
   * `utvalg.lua` & `formater.lua`: 5-step declarative statement filter and extensible formatter registry.
@@ -19,11 +93,3 @@ A modular, Parsoid-ready Lua engine (`Modul:WikidataKjerne/*` + `Modul:Infoboks/
 * `harness/` — Offline Lua 5.1 (`lupa`) Scribunto runtime, Wikibase aspect telemetry, and `Extension:Cite` (`<ref>` / `<references />`) simulator.
 * `tools/` — `generate_templatedata.py` and `compare_nowiki.py` (live MediaWiki/Wikidata side-by-side HTML comparison generator).
 * `docs/` — Community RFC (`torget_forslag.md`) and 3-tier maintainer guide (`vedlikeholderguide.md`).
-
-## Quickstart
-
-```powershell
-.venv\Scripts\pytest -v
-.venv\Scripts\python tools/generate_templatedata.py --check
-.venv\Scripts\python tools/compare_nowiki.py --articles "Henrik Ibsen" "Edvard Munch" "Jens Stoltenberg" "Oslo" "Fjellrev" --out reports/comparison.html
-```
