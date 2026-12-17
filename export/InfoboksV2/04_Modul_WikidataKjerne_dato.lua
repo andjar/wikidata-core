@@ -32,6 +32,11 @@ local function dagensDato()
 	return { year = t.year, month = t.month, day = t.day }
 end
 
+function p.dagerIMaaned(y, m, juliansk)
+	local leap = y % 4 == 0 and (juliansk or y % 100 ~= 0 or y % 400 == 0)
+	return ({ 31, leap and 29 or 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 })[m]
+end
+
 --- Parser et Wikibase time-objekt til en strukturert tabell.
 -- @param tidVerdi table { time = '+1863-12-12T00:00:00Z', precision = 11 }
 -- @return table|nil
@@ -48,6 +53,10 @@ function p.parsTid(tidVerdi)
 	local dag = tonumber(dStr)
 	local presisjon = tonumber(tidVerdi.precision) or 11
 	local fKr = (fortegn == '-')
+	local juliansk = tostring(tidVerdi.calendarmodel):match('/Q1985786$')
+	local dager = p.dagerIMaaned(aar, maaned, juliansk)
+	if presisjon >= 10 and not dager then return nil end
+	if presisjon >= 11 and (dag < 1 or dag > dager) then return nil end
 
 	local mNum = (presisjon >= 10 and maaned >= 1 and maaned <= 12) and maaned or 0
 	local dNum = (presisjon >= 11 and dag >= 1 and dag <= 31) and dag or 0

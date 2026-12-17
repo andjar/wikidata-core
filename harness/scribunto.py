@@ -758,6 +758,10 @@ class ScribuntoEnv:
             if not (1 <= mo <= 12 and 1 <= d <= 31):
                 raise RuntimeError(f"formatDate: invalid date {date!r}")
             kart = {"j": str(d), "d": f"{d:02d}", "n": str(mo), "m": f"{mo:02d}", "F": maaneder_nb[mo - 1], "Y": str(y)}
+            import calendar
+            date_obj = datetime(y, mo, d)
+            kart.update({"z": str(date_obj.timetuple().tm_yday - 1), "L": str(int(calendar.isleap(y))),
+                         "W": date_obj.strftime("%V"), "l": "mandag tirsdag onsdag torsdag fredag lørdag søndag".split()[date_obj.weekday()]})
             return "".join(kart.get(c, c) for c in str(fmt))
 
         # nowiki's content language is "nb" (Scribunto: mw.language.getContentLanguage():getCode())
@@ -773,10 +777,11 @@ class ScribuntoEnv:
                 {
                     "text": title_str,
                     "prefixedText": prefixed,
+                    "subpageText": title_str.split("/")[-1],
                     "namespace": ns,
                     "nsText": ns_prefix,
                     "exists": prefixed in self.existing_pages or prefixed in self.pages,
-                    "getContent": lambda self_t: self.pages.get(prefixed, self.page_content),
+                    "getContent": lambda self_t: self.pages.get(prefixed, self.page_content if title_str == self.page_title else None),
                 }
             )
 
@@ -984,6 +989,7 @@ class ScribuntoEnv:
                 "getEntityIdForCurrentPage": wb_get_entity_id,
                 "getBestStatements": wb_get_best,
                 "getAllStatements": wb_get_all,
+                "getDescription": lambda qid: (self.store.entities.get(qid, {}).get("descriptions", {}).get("nb") or {}).get("value"),
                 "getLabel": wb_get_label,
                 "getLabelWithLang": wb_get_label_with_lang,
                 "getLabelByLang": wb_get_label_by_lang,

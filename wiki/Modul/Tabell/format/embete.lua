@@ -21,14 +21,6 @@ local KJOENN = {
 
 -- Hjelpefunksjoner -----------------------------------------------------------------------------------
 
-local function idListe(s)
-	local ut, sett = {}, {}
-	for q in (s or ''):gmatch('Q%d+') do
-		if not sett[q] then sett[q] = true; table.insert(ut, q) end
-	end
-	return ut
-end
-
 local function aarAv(tv)
 	local d = tv and dato.parsTid(tv)
 	if not d then return nil, nil end
@@ -126,26 +118,11 @@ M.radkilder = {}
 -- Datasiden kan overstyres med |data=.
 M.radkilder.dataside = function(ctx)
 	local side = ctx.args.data or STANDARD_DATASIDE
-	local t = mw.title.new(side)
-	local tekst = t and t:getContent()
-	if not tekst then
-		return nil, 'Ordførerliste: fant ikke datasiden.'
-	end
-	local kall = 0
-	for kropp in tekst:gmatch('{{[^{}|]-(|[^{}]-)}}') do
-		kall = kall + 1
-		local par = {}
-		for del in kropp:gmatch('|([^|]*)') do
-			local k, v = del:match('^%s*([^=]-)%s*=%s*(.-)%s*$')
-			if k then par[k] = v end
-		end
-		if par.kid == ctx.qid then
-			return { elementer = idListe(par.ordforere), hvor = { verdi = idListe(par.posisjoner) } }
-		end
-	end
+	local res, feil = require('Modul:WikidataKjerne/dataside').embeter(side, ctx.qid)
+	if res then return res end
 	ctx.kategori(KATEGORI)
-	return nil, string.format('Ordførerliste: ingen ordførerdata for %s – leste [[%s]] (%d tegn, %d malkall; %s %s i teksten)',
-		ctx.qid, side, #tekst, kall, ctx.qid, tekst:find(ctx.qid, 1, true) and 'finnes' or 'finnes ikke')
+	if feil then return nil, 'Ordførerliste: ' .. kjerne.rensTekst(feil) .. '.' end
+	return nil, 'Ordførerliste: ingen ordførerdata for ' .. ctx.qid .. ' – leste [[' .. side .. ']]'
 end
 
 -- Behandlere ------------------------------------------------------------------------------------------
