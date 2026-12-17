@@ -30,7 +30,7 @@ def recipes():
         call = "{{#invoke:WikidataOppskrift|" + mode + "".join(f"\n|{k}={v}" for k, v in args.items())
         preview = env.invoke("Modul:WikidataOppskrift", mode, args={**args, "visning": "templatedata"})
         td = html.unescape(preview).removeprefix("<pre><templatedata>").removesuffix("</templatedata></pre>")
-        data = json.dumps(json.loads(td), ensure_ascii=False, indent=2)
+        data = json.dumps(json.loads(td), ensure_ascii=False, indent=2, sort_keys=True)
         text = call + "}}<noinclude>\n" + call + "\n|visning=dok}}\n<templatedata>\n" + data + "\n</templatedata>\n</noinclude>\n"
         yield ROOT / "wiki" / "Mal" / (name + ".wikitext"), text, mode, args
 

@@ -1,5 +1,6 @@
 -- Modul:WikidataKjerne/dato
 -- Presisjonsbevisst datohåndtering, norsk formatering og dato-/aldersberegning med os.date('!*t').
+local sprak = require('Modul:WikidataKjerne/sprak')
 local p = {}
 
 local i18n = mw.loadJsonData('Modul:WikidataKjerne/data/i18n.json')
@@ -90,14 +91,14 @@ function p.tilSorteringsNoekkel(tidVerdi)
 	return p.tallTilSorteringsNoekkel(d.sortTall)
 end
 
---- Formaterer et Wikibase time-objekt på norsk bokmål.
+--- Formaterer et Wikibase time-objekt på innholdsspråket.
 -- @param opt table|nil { lenke = bool|string, modus = 'ingen'|'spesifikk_hvis_finnes'|'spesifikk'|'dag_og_aar' }
 function p.formaterTid(tidVerdi, opt)
 	local d = p.parsTid(tidVerdi)
 	if not d then
 		return nil
 	end
-	local suffix = d.fKr and (' ' .. i18n.dato.fKr) or ''
+	local suffix = d.fKr and (' ' .. sprak.profil.fKr) or ''
 	local lenkOpt = opt and opt.lenke
 	local modus = nil
 	if lenkOpt then
@@ -108,8 +109,8 @@ function p.formaterTid(tidVerdi, opt)
 	end
 
 	if d.presisjon >= 11 and d.dag and d.maaned then
-		local mNavn = i18n.dato.maaneder[d.maaned] or ''
-		local dagDel = string.format('%d. %s', d.dag, mNavn)
+		local mNavn = sprak.maaned(d.maaned) or ''
+		local dagDel = string.format(sprak.profil.dag, d.dag, mNavn)
 		local aarDel = tostring(d.aar) .. suffix
 		local fullDato = dagDel .. ' ' .. aarDel
 		if modus == 'spesifikk' then
@@ -121,7 +122,7 @@ function p.formaterTid(tidVerdi, opt)
 		end
 		return fullDato
 	elseif d.presisjon == 10 and d.maaned then
-		local mNavn = i18n.dato.maaneder[d.maaned] or ''
+		local mNavn = sprak.maaned(d.maaned) or ''
 		return string.format('%s %d%s', mNavn, d.aar, suffix)
 	elseif d.presisjon == 9 then
 		local aarStr = tostring(d.aar) .. suffix
@@ -131,13 +132,13 @@ function p.formaterTid(tidVerdi, opt)
 		return aarStr
 	elseif d.presisjon == 8 then
 		local tiaar = math.floor(d.aar / 10) * 10
-		return string.format('%d-årene%s', tiaar, suffix)
+		return string.format(sprak.profil.tiaar, tiaar) .. suffix
 	elseif d.presisjon == 7 then
 		-- Wikibase lagrer århundrer som ceil(år / 100): +1900 og +1850 er begge «19. århundre» (1801–1900),
 		-- mens +1800 er 18. århundre (1701–1800). Nærmeste norske navn er derfor «1800-tallet» for 1801–1900.
 		local aarh = math.floor((d.aar - 1) / 100) * 100
 		if aarh < 0 then aarh = 0 end
-		return string.format('%d-tallet%s', aarh, suffix)
+		return string.format(sprak.profil.aarhundre, aarh) .. suffix
 	end
 	return tostring(d.aar) .. suffix
 end
@@ -162,7 +163,7 @@ end
 function p.hentAar(tidVerdi)
 	local d = p.parsTid(tidVerdi)
 	if not d then return nil end
-	return tostring(d.aar) .. (d.fKr and (' ' .. i18n.dato.fKr) or '')
+	return tostring(d.aar) .. (d.fKr and (' ' .. sprak.profil.fKr) or '')
 end
 
 --- Beregner hele leveår mellom fødsel og død (eller dagens dato via os.date).
@@ -227,9 +228,9 @@ function p.dagOgMaaned(tidVerdi)
 	if not d or d.presisjon < 11 or not d.dag or not d.maaned then
 		return nil
 	end
-	local mNavn = i18n.dato.maaneder[d.maaned]
+	local mNavn = sprak.maaned(d.maaned)
 	if not mNavn then return nil end
-	return string.format('%d. %s', d.dag, mNavn)
+	return string.format(sprak.profil.dag, d.dag, mNavn)
 end
 
 --- Ekstraherer årstall (med evt. f.Kr.) og valgfri «<dag>. <måned>» fra en lokal dato-streng.
@@ -291,7 +292,7 @@ function p.parsLokalDato(tekst)
 	end
 	return {
 		aarNum = aarNum,
-		aarTekst = aarNum and (tostring(aarNum) .. (erFKr and (' ' .. i18n.dato.fKr) or '')) or nil,
+		aarTekst = aarNum and (tostring(aarNum) .. (erFKr and (' ' .. sprak.profil.fKr) or '')) or nil,
 		dagOgMaaned = dagMnd,
 		dag = dagNum,
 		maaned = mndNum,

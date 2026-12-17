@@ -10,7 +10,7 @@ local p = {}
 local oppslag = require('Modul:WikidataKjerne/oppslag')
 for navn, fn in pairs(oppslag) do p[navn] = fn end
 
-local NORSKE_SPRAAK = { nb = true, nn = true, no = true, mul = true }
+local sprak = require('Modul:WikidataKjerne/sprak')
 
 --- Erstatter $1, $2, ... bokstavelig i én passasje (sikker mot %-tegn og $2 i verdier).
 function p.formaterMal(mal, ...)
@@ -53,7 +53,7 @@ function p.lesSnakVerdi(snak)
 	return { snaktype = 'invalid', verdi = nil }
 end
 
---- Henter etikett med <span lang="..."> når språket faller tilbake utenfor nb/nn/no.
+--- Henter etikett med <span lang="..."> når språket faller tilbake utenfor de lokale språkene.
 --- Gjør ren tekst fra Wikidata (etiketter, enspråklig tekst, strenger) trygg å sette inn som wikitekst.
 -- Uten dette kan en etikett som «X[[Kategori:Y]]__NOINDEX__» legge artikkelen i kategorier,
 -- skjule den for søkemotorer eller ødelegge lenken den står i.
@@ -104,7 +104,7 @@ end
 function p.hentEtikett(qid)
 	local tekst, spraak = p.hentEtikettMedSpraak(qid)
 	if not tekst then return nil end
-	if spraak and not NORSKE_SPRAAK[spraak] then
+	if spraak and not sprak.lokale[spraak] then
 		return '<span lang="' .. mw.text.encode(spraak) .. '">' .. p.rensTekst(tekst) .. '</span>'
 	end
 	return p.rensTekst(tekst)
@@ -127,7 +127,7 @@ function p.hentLenke(qid, overstyrTekst)
 	if side then
 		local tekst, spraak = p.hentEtikettMedSpraak(qid)
 		local visning
-		if tekst and tekst ~= '' and (not spraak or NORSKE_SPRAAK[spraak]) then
+		if tekst and tekst ~= '' and (not spraak or sprak.lokale[spraak]) then
 			visning = tekst
 		else
 			visning = (side:gsub('%s+%b()$', ''))
@@ -323,6 +323,41 @@ function p.hentBefolkning(valg)
 	end
 	if not qid then return nil end
 	return p.hentSisteMedDato(qid, 'P1082', 'P585', valg)
+end
+
+-- Redaktørverktøy. Bruk samme utvalg som feltet, uten å registrere referanser.
+function p.forklar(frame)
+	local a = require('Modul:WikidataKjerne/definisjon').lesArgumenter(frame)
+	local id = a.qid or p.sideElement()
+	local felt = a.felt and require('Modul:WikidataKjerne/egenskaper').felt(a.felt)
+	local spec = felt and felt.wikidata or { property = a.egenskap, velg = 'beste' }
+	local pid = spec.property
+	if not id or not id:match('^Q[1-9]%d*$') or not pid or not pid:match('^P[1-9]%d*$') or (a.felt and not felt) then
+		return 'Velg et gyldig element og et kjent felt eller en egenskap.'
+	end
+	if a.kun_kildebelagt == 'ja' then spec.kilde = 'krev' end
+	local utvalg = require('Modul:WikidataKjerne/utvalg')
+	local valgt = {}
+	for _, gr in ipairs(utvalg.utvalg(id, spec)) do
+		for _, st in ipairs(gr.utsagn) do valgt[st.id or st] = true end
+	end
+	local ut = { p.redigeringslenke(id, pid, id .. ' · ' .. pid) }
+	local datoPid = type(spec.velg) == 'table' and spec.velg.nyeste or nil
+	for i, st in ipairs(p.hentAlleUtsagn(id, pid, { medForeldet = true })) do
+		local f = utvalg.fakta(id, pid, st, datoPid, true)
+		local status = 'ikke valgt'
+		if valgt[st.id or st] then status = 'valgt'
+		elseif st.rank == 'deprecated' then status = 'foreldet rang'
+		elseif f.verdi == nil then status = 'mangler konkret verdi'
+		elseif spec.utenKvalifikator and p.kvalifikator(st, spec.utenKvalifikator) then
+			status = 'utelatt på grunn av ' .. spec.utenKvalifikator
+		elseif spec.kilde == 'krev' and f.kildestatus ~= 'ok' then status = 'mangler godkjent kilde' end
+		local tid = f.tidspunkt and dato.tilIso(f.tidspunkt)
+		table.insert(ut, '* ' .. p.rensTekst(st.id or i) .. ' – ' .. status .. ' (' .. f.kildestatus
+			.. (tid and (', ' .. tid) or '') .. ')')
+	end
+	if #ut == 1 then table.insert(ut, '* Ingen utsagn.') end
+	return table.concat(ut, '\n')
 end
 
 return p

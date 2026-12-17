@@ -510,6 +510,8 @@ class ScribuntoEnv:
         *,
         store: WikibaseStore | None = None,
         wiki_dir: Path | None = None,
+        content_language: str = "nb",
+        site_id: str | None = None,
         page_title: str = "Edvard Munch",
         namespace: int = 0,
         page_content: str = "== Referanser ==\n{{Referanser}}",
@@ -540,9 +542,9 @@ class ScribuntoEnv:
         self.last_lua_ms: float = 0.0
 
         self.lua = lua51.LuaRuntime(unpack_returned_tuples=True)
-        self._setup_runtime()
+        self._setup_runtime(content_language, site_id)
 
-    def _setup_runtime(self) -> None:
+    def _setup_runtime(self, content_language: str, site_id: str | None) -> None:
         lua = self.lua
 
         # Install Lua 5.1 package.loaders entry for Modul:*
@@ -736,6 +738,8 @@ class ScribuntoEnv:
 
         # mw.language
         def format_num(self_lang: Any, n: Any) -> str:
+            if content_language == "en":
+                return format(int(n) if int(n) == n else n, ",")
             return _format_num_nb(n)
 
         def ucfirst(self_lang: Any, text: Any) -> str:
@@ -759,13 +763,15 @@ class ScribuntoEnv:
                 raise RuntimeError(f"formatDate: invalid date {date!r}")
             kart = {"j": str(d), "d": f"{d:02d}", "n": str(mo), "m": f"{mo:02d}", "F": maaneder_nb[mo - 1], "Y": str(y)}
             import calendar
+            if content_language == "en":
+                kart["F"] = calendar.month_name[mo]
             date_obj = datetime(y, mo, d)
             kart.update({"z": str(date_obj.timetuple().tm_yday - 1), "L": str(int(calendar.isleap(y))),
                          "W": date_obj.strftime("%V"), "l": "mandag tirsdag onsdag torsdag fredag lørdag søndag".split()[date_obj.weekday()]})
             return "".join(kart.get(c, c) for c in str(fmt))
 
         # nowiki's content language is "nb" (Scribunto: mw.language.getContentLanguage():getCode())
-        lang_obj = lua.table_from({"formatNum": format_num, "getCode": lambda self_lang: "nb",
+        lang_obj = lua.table_from({"formatNum": format_num, "getCode": lambda self_lang: content_language,
                                    "ucfirst": ucfirst, "lcfirst": lcfirst, "formatDate": format_date})
 
         # mw.title
@@ -798,18 +804,21 @@ class ScribuntoEnv:
         def wb_get_all(qid: str, pid: str) -> Any:
             return to_lua(lua, self.store.get_all_statements(str(qid), str(pid)))
 
+        chain = tuple(dict.fromkeys((content_language, "nb", "no", "nn", "mul", "en", "sv", "da")))
+        site_id = site_id or ("nowiki" if content_language in ("no", "nb") else content_language + "wiki")
+
         def wb_get_label_with_lang(qid: str) -> tuple[str | None, str | None]:
-            return self.store.get_label_with_lang(str(qid))
+            return self.store.get_label_with_lang(str(qid), chain)
 
         def wb_get_label(qid: str) -> str | None:
-            lbl, _ = self.store.get_label_with_lang(str(qid))
+            lbl, _ = self.store.get_label_with_lang(str(qid), chain)
             return lbl
 
         def wb_get_label_by_lang(qid: str, lang: str) -> str | None:
             return self.store.get_label_by_lang(str(qid), str(lang))
 
-        def wb_get_sitelink(qid: str, site: str = "nowiki") -> str | None:
-            return self.store.get_sitelink(str(qid), str(site or "nowiki"))
+        def wb_get_sitelink(qid: str, site: str | None = None) -> str | None:
+            return self.store.get_sitelink(str(qid), str(site or site_id))
 
         def wb_get_referenced_entity_id(from_id: str, prop_id: str, to_ids_tbl: Any) -> Any:
             to_ids = from_lua(to_ids_tbl)
@@ -989,7 +998,7 @@ class ScribuntoEnv:
                 "getEntityIdForCurrentPage": wb_get_entity_id,
                 "getBestStatements": wb_get_best,
                 "getAllStatements": wb_get_all,
-                "getDescription": lambda qid: (self.store.entities.get(qid, {}).get("descriptions", {}).get("nb") or {}).get("value"),
+                "getDescription": lambda qid: (self.store.entities.get(qid, {}).get("descriptions", {}).get(content_language) or {}).get("value"),
                 "getLabel": wb_get_label,
                 "getLabelWithLang": wb_get_label_with_lang,
                 "getLabelByLang": wb_get_label_by_lang,

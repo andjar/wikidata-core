@@ -1,0 +1,19 @@
+{{#invoke:Wikidatatekst|vis}}<noinclude>
+Eksempel med reserveverdi og krav om kilde
+<pre>{{Wikidatatekst|felt=arkitekt|kun_kildebelagt=ja|reserve=ukjent}}</pre>
+<templatedata>
+{
+  "description": "Vis et felt fra Wikidata i løpende tekst.",
+  "format": "inline",
+  "params": {
+    "felt": {"label":"Feltnavn","type":"string","required":true},
+    "qid": {"label":"Annet element","type":"string"},
+    "verdi": {"label":"Lokal verdi eller «uten»","type":"content"},
+    "reserve": {"label":"Tekst ved manglende verdi","type":"content"},
+    "kun_kildebelagt": {"label":"Krev kilde","type":"line","suggestedvalues":["ja"]},
+    "referanser": {"label":"Vis fotnoter","type":"line","suggestedvalues":["nei"]},
+    "wikidata": {"label":"Hent automatisk","type":"line","suggestedvalues":["nei"]}
+  }
+}
+</templatedata>
+</noinclude>

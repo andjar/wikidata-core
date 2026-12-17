@@ -731,7 +731,7 @@ function p.tegn(frame, skjemaNavn, testOpt, oppskrift)
 							end
 							local item = formater.formaterUtsagn(s, spec.format, {
 								frame = frame,
-								navnPaa = spec.navnPaa,
+								navnPaa = spec.navnPaa, krevKilde = erKrev,
 								artikkelQid = qid,
 								kvalifikatorer = spec.kvalifikatorer,
 								datoLenke = ctx.datoLenke,

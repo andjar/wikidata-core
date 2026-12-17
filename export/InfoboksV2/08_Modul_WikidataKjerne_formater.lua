@@ -61,8 +61,9 @@ end
 
 local function visNavnForSted(qid, s, opt)
 	if opt and opt.navnPaa then
-		local refDato = navn.referansedato(opt.navnPaa, s, opt.artikkelQid, kjerne)
-		local histNavn, tvetydig = navn.navnPaa(qid, refDato, kjerne)
+		local krav = opt.krevKilde and require('Modul:WikidataKjerne/kilde').harGyldigKilde or nil
+		local refDato = navn.referansedato(opt.navnPaa, s, opt.artikkelQid, kjerne, nil, krav)
+		local histNavn, tvetydig = navn.navnPaa(qid, refDato, kjerne, krav)
 		if tvetydig and opt.sporing then
 			opt.sporing.tvetydigHistoriskStedsnavn = true
 		elseif histNavn and opt.sporing then
@@ -301,7 +302,7 @@ F.bilde = function(sn, opt)
 	local alt = opt and opt.alt or (opt and opt.element and kjerne.hentEtikettRen(opt.element)) or nil
 	alt = alt and mw.text.trim((tostring(alt):gsub('[|%[%]{}\r\n<>]', ''))) or nil
 	return {
-		tekst = '[[Fil:' .. fil .. '|' .. ((opt and opt.storrelse) or '50px') .. (alt and alt ~= '' and ('|' .. alt) or '') .. ']]',
+		tekst = '[[' .. require('Modul:WikidataKjerne/sprak').profil.fil .. ':' .. fil .. '|' .. ((opt and opt.storrelse) or '50px') .. (alt and alt ~= '' and ('|' .. alt) or '') .. ']]',
 		noekkel = fil,
 	}
 end

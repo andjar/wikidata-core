@@ -9,7 +9,7 @@ local bokser = {
 	bok = 'bilde forfatter utgitt språk sjanger oversetter verk',
 }
 local tabeller = {
-	individuell_tid = 'løp', stafett = 'stafett', heat = 'heat',
+	individuell_tid = 'løp', stafett = 'stafett', heat = 'heat', innledende_heat = 'innledende_heat',
 	semifinaler = 'semifinaler', teknisk = 'teknisk', verv = 'verv', befolkning = 'befolkning',
 }
 local samlinger = {
@@ -158,6 +158,10 @@ local function bygg(frame, erBoks)
 		local td
 		if erBoks then
 			td = motor.templatedataData(a.grunnlag, skjema)
+			td.params.blokker = nil
+			for i, id in ipairs(td.paramOrder) do
+				if id == 'blokker' then table.remove(td.paramOrder, i); break end
+			end
 		else
 			td = { description = a.tittel or a.grunnlag, params = {
 				qid = { label = 'Wikidata-element', type = 'string' },

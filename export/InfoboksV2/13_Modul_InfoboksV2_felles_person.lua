@@ -88,8 +88,9 @@ local function hentStedTekst(qid, pid, refDatoKilder, ctx, lokalSted, ekstraRefN
 		return nil, '', {}
 	end
 	local stedQid = sv.verdi.id
-	local refDato = navn.referansedato(refDatoKilder, s, qid, kjerne, overstyrTidVerdi)
-	local histNavn, tvetydig = navn.navnPaa(stedQid, refDato, kjerne)
+	local krav = erKrev and kilde.harGyldigKilde or nil
+	local refDato = navn.referansedato(refDatoKilder, s, qid, kjerne, overstyrTidVerdi, krav)
+	local histNavn, tvetydig = navn.navnPaa(stedQid, refDato, kjerne, krav)
 	if tvetydig then
 		ctx.sporing.tvetydigHistoriskStedsnavn = true
 	elseif histNavn then

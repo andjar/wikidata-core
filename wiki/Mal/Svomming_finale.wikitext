@@ -17,21 +17,21 @@
 {
   "description": "individuell_tid",
   "params": {
-    "rediger": {
-      "type": "line",
-      "label": "Vis redigeringslenker"
+    "kun_kildebelagt": {
+      "label": "Krev kilder",
+      "type": "line"
     },
     "qid": {
-      "type": "string",
-      "label": "Wikidata-element"
+      "label": "Wikidata-element",
+      "type": "string"
+    },
+    "rediger": {
+      "label": "Vis redigeringslenker",
+      "type": "line"
     },
     "tittel": {
-      "type": "line",
-      "label": "Vis tittel"
-    },
-    "kun_kildebelagt": {
-      "type": "line",
-      "label": "Krev kilder"
+      "label": "Vis tittel",
+      "type": "line"
     }
   }
 }

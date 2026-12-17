@@ -66,6 +66,7 @@ end
 function p.les(sider, mal)
 	local elementer, orden = {}, {}
 	if type(sider) == 'string' then sider = { sider } end
+	if not sider or #sider == 0 then return nil, 'mangler dataside' end
 	for _, side in ipairs(sider) do
 		local rader, feil = p.rader(side, mal or 'Wikidataindeks/rad')
 		if not rader then return nil, feil end
@@ -73,6 +74,9 @@ function p.les(sider, mal)
 			local gruppe = rad.gruppe or rad.kid
 			if not gruppe or not gruppe:match('^Q[1-9]%d*$') or not rad.liste then
 				return nil, 'ugyldig gruppe eller liste i ' .. side
+			end
+			if rad.gyldig_til and not rad.gyldig_til:match('^%d%d%d%d%-%d%d%-%d%d$') then
+				return nil, 'ugyldig utløpsdato i ' .. side
 			end
 			if rad.gyldig_til and rad.gyldig_til < os.date('!%Y-%m-%d') then
 				varsel('utdatert dataside ' .. side)

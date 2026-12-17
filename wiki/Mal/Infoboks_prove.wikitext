@@ -1,0 +1,6 @@
+{{#invoke:WikidataMigrering|vis
+|gammel=Infoboks biografi/gammel
+|aktiv=nei
+|skjema=biografi
+|tillatt=navn,bilde,bildetekst,alt,født
+}}<noinclude>Krever en egen, fungerende kopi av gammel mal. Test i sandkassen først.</noinclude>

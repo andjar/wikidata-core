@@ -1,0 +1,866 @@
+[
+  {
+    "title": "Henrik Ibsen",
+    "template": "infoboks forfatter",
+    "proposed": "forfatter",
+    "populated": 0,
+    "unknown": [],
+    "repeated": [],
+    "modified": "Tue, 01 Dec 2026 20:26:57 GMT"
+  },
+  {
+    "title": "Sigrid Undset",
+    "template": "infoboks biografi",
+    "proposed": "biografi",
+    "populated": 2,
+    "unknown": [
+      "språk"
+    ],
+    "repeated": [],
+    "modified": "Sun, 27 Sep 2026 16:15:56 GMT"
+  },
+  {
+    "title": "Jon Fosse",
+    "template": "infoboks forfatter",
+    "proposed": "forfatter",
+    "populated": 0,
+    "unknown": [],
+    "repeated": [],
+    "modified": "Thu, 10 Dec 2026 06:26:42 GMT"
+  },
+  {
+    "title": "Amalie Skram",
+    "template": "infoboks forfatter",
+    "proposed": "forfatter",
+    "populated": 6,
+    "unknown": [
+      "byline",
+      "pseudonym"
+    ],
+    "repeated": [],
+    "modified": "Thu, 03 Dec 2026 10:48:00 GMT"
+  },
+  {
+    "title": "Bjørnstjerne Bjørnson",
+    "template": "infoboks forfatter",
+    "proposed": "forfatter",
+    "populated": 5,
+    "unknown": [
+      "debutarbeid",
+      "genre",
+      "periode",
+      "påvirket",
+      "påvirkninger"
+    ],
+    "repeated": [],
+    "modified": "Fri, 13 Nov 2026 22:53:11 GMT"
+  },
+  {
+    "title": "Camilla Collett",
+    "template": "infoboks forfatter",
+    "proposed": "forfatter",
+    "populated": 0,
+    "unknown": [],
+    "repeated": [],
+    "modified": "Sat, 14 Feb 2026 13:51:35 GMT"
+  },
+  {
+    "title": "Knut Hamsun",
+    "template": "infoboks forfatter",
+    "proposed": "forfatter",
+    "populated": 1,
+    "unknown": [
+      "debutarbeid"
+    ],
+    "repeated": [],
+    "modified": "Mon, 28 Sep 2026 23:05:59 GMT"
+  },
+  {
+    "title": "Alexander Kielland",
+    "template": "infoboks forfatter",
+    "proposed": "forfatter",
+    "populated": 5,
+    "unknown": [
+      "WK",
+      "bevegelse",
+      "debutarbeid",
+      "genre",
+      "periode"
+    ],
+    "repeated": [],
+    "modified": "Thu, 01 Oct 2026 11:11:00 GMT"
+  },
+  {
+    "title": "Arne Garborg",
+    "template": "infoboks forfatter",
+    "proposed": "forfatter",
+    "populated": 0,
+    "unknown": [],
+    "repeated": [],
+    "modified": "Thu, 17 Sep 2026 20:05:24 GMT"
+  },
+  {
+    "title": "Tarjei Vesaas",
+    "template": "infoboks forfatter",
+    "proposed": "forfatter",
+    "populated": 1,
+    "unknown": [
+      "debutarbeid"
+    ],
+    "repeated": [],
+    "modified": "Sat, 24 Oct 2026 19:13:48 GMT"
+  },
+  {
+    "title": "Edvard Munch",
+    "template": "infoboks kunstner",
+    "proposed": "biografi",
+    "populated": 0,
+    "unknown": [],
+    "repeated": [],
+    "modified": "Tue, 15 Sep 2026 11:30:55 GMT"
+  },
+  {
+    "title": "Edvard Grieg",
+    "template": "infoboks komponist",
+    "proposed": "biografi",
+    "populated": 1,
+    "unknown": [
+      "periode"
+    ],
+    "repeated": [],
+    "modified": "Wed, 09 Sep 2026 12:52:16 GMT"
+  },
+  {
+    "title": "Niels Henrik Abel",
+    "template": "infoboks vitenskapsmann",
+    "proposed": "biografi",
+    "populated": 0,
+    "unknown": [],
+    "repeated": [],
+    "modified": "Tue, 10 Nov 2026 23:59:49 GMT"
+  },
+  {
+    "title": "Fridtjof Nansen",
+    "template": "infoboks biografi",
+    "proposed": "biografi",
+    "populated": 1,
+    "unknown": [],
+    "repeated": [],
+    "modified": "Mon, 14 Dec 2026 07:09:39 GMT"
+  },
+  {
+    "title": "Roald Amundsen",
+    "template": "infoboks biografi",
+    "proposed": "biografi",
+    "populated": 2,
+    "unknown": [
+      "søsken"
+    ],
+    "repeated": [],
+    "modified": "Tue, 08 Dec 2026 23:40:58 GMT"
+  },
+  {
+    "title": "Sonja Henie",
+    "template": "infoboks sportsbiografi",
+    "proposed": "biografi",
+    "populated": 0,
+    "unknown": [],
+    "repeated": [],
+    "modified": "Sun, 18 Jan 2026 19:43:40 GMT"
+  },
+  {
+    "title": "Liv Ullmann",
+    "template": "infoboks filmperson",
+    "proposed": "biografi",
+    "populated": 0,
+    "unknown": [],
+    "repeated": [],
+    "modified": "Sat, 03 Oct 2026 01:20:18 GMT"
+  },
+  {
+    "title": "Thor Heyerdahl",
+    "template": "infoboks forsker",
+    "proposed": "biografi",
+    "populated": 0,
+    "unknown": [],
+    "repeated": [],
+    "modified": "Tue, 20 Oct 2026 14:28:02 GMT"
+  },
+  {
+    "title": "Alf Prøysen",
+    "template": "infoboks forfatter",
+    "proposed": "forfatter",
+    "populated": 0,
+    "unknown": [],
+    "repeated": [],
+    "modified": "Mon, 09 Nov 2026 03:46:37 GMT"
+  },
+  {
+    "title": "Kirsten Flagstad",
+    "template": "infoboks musiker",
+    "proposed": "biografi",
+    "populated": 0,
+    "unknown": [],
+    "repeated": [],
+    "modified": "Mon, 17 Nov 2025 12:51:53 GMT"
+  },
+  {
+    "title": "Gro Harlem Brundtland",
+    "template": "infoboks politiker",
+    "proposed": "person_med_verv",
+    "populated": 26,
+    "unknown": [
+      "etterfølger",
+      "etterfølger2",
+      "etterfølger3",
+      "etterfølger4",
+      "etterfølger5",
+      "etterfølger7",
+      "forgjenger",
+      "forgjenger2",
+      "forgjenger3",
+      "forgjenger4",
+      "forgjenger5",
+      "forgjenger7",
+      "periode",
+      "periode2",
+      "periode3",
+      "periode4",
+      "periode5",
+      "periode6",
+      "periode7",
+      "regjering7",
+      "valgkrets6",
+      "verv2",
+      "verv5",
+      "verv6",
+      "verv7"
+    ],
+    "repeated": [],
+    "modified": "Sun, 13 Dec 2026 19:21:35 GMT"
+  },
+  {
+    "title": "Jens Stoltenberg",
+    "template": "infoboks person med verv",
+    "proposed": "person_med_verv",
+    "populated": 52,
+    "unknown": [
+      "etterfølger",
+      "etterfølger10",
+      "etterfølger11",
+      "etterfølger12",
+      "etterfølger13",
+      "etterfølger2",
+      "etterfølger3",
+      "etterfølger5",
+      "etterfølger6",
+      "etterfølger8",
+      "etterfølger9",
+      "forgjenger",
+      "forgjenger10",
+      "forgjenger11",
+      "forgjenger12",
+      "forgjenger13",
+      "forgjenger2",
+      "forgjenger3",
+      "forgjenger4",
+      "forgjenger5",
+      "forgjenger6",
+      "forgjenger8",
+      "forgjenger9",
+      "periode",
+      "periode10",
+      "periode11",
+      "periode12",
+      "periode13",
+      "periode2",
+      "periode3",
+      "periode4",
+      "periode5",
+      "periode6",
+      "periode7",
+      "periode8",
+      "periode9",
+      "regjering2",
+      "regjering3",
+      "regjering4",
+      "regjering5",
+      "regjering6",
+      "vara7",
+      "varanavn7",
+      "verv11",
+      "verv12",
+      "verv13",
+      "verv2",
+      "verv4",
+      "verv6",
+      "verv7",
+      "verv8"
+    ],
+    "repeated": [],
+    "modified": "Mon, 07 Dec 2026 04:02:14 GMT"
+  },
+  {
+    "title": "Erna Solberg",
+    "template": "infoboks person med verv",
+    "proposed": "person_med_verv",
+    "populated": 25,
+    "unknown": [
+      "etterfølger",
+      "etterfølger2",
+      "etterfølger3",
+      "etterfølger4",
+      "etterfølger5",
+      "forgjenger",
+      "forgjenger2",
+      "forgjenger3",
+      "forgjenger4",
+      "forgjenger5",
+      "periode",
+      "periode2",
+      "periode3",
+      "periode4",
+      "periode5",
+      "periode6",
+      "regjering",
+      "regjering4",
+      "valgkrets6",
+      "verv2",
+      "verv3",
+      "verv4",
+      "verv5",
+      "verv6"
+    ],
+    "repeated": [],
+    "modified": "Tue, 24 Nov 2026 09:10:00 GMT"
+  },
+  {
+    "title": "Jonas Gahr Støre",
+    "template": "infoboks politiker",
+    "proposed": "person_med_verv",
+    "populated": 29,
+    "unknown": [
+      "etterfølger2",
+      "etterfølger4",
+      "etterfølger5",
+      "etterfølger6",
+      "forgjenger",
+      "forgjenger2",
+      "forgjenger4",
+      "forgjenger5",
+      "forgjenger6",
+      "forgjenger8",
+      "periode",
+      "periode2",
+      "periode4",
+      "periode5",
+      "periode6",
+      "periode7",
+      "periode8",
+      "regjering",
+      "regjering4",
+      "regjering5",
+      "regjering6",
+      "valgkrets7",
+      "verv2",
+      "verv4",
+      "verv5",
+      "verv6",
+      "verv7",
+      "verv8"
+    ],
+    "repeated": [],
+    "modified": "Mon, 02 Nov 2026 15:00:45 GMT"
+  },
+  {
+    "title": "Kåre Willoch",
+    "template": "infoboks politiker",
+    "proposed": "person_med_verv",
+    "populated": 26,
+    "unknown": [
+      "etterfølger",
+      "etterfølger2",
+      "etterfølger3",
+      "etterfølger4",
+      "etterfølger5",
+      "forgjenger",
+      "forgjenger2",
+      "forgjenger3",
+      "forgjenger4",
+      "forgjenger5",
+      "periode",
+      "periode2",
+      "periode3",
+      "periode4",
+      "periode5",
+      "periode6",
+      "regjering",
+      "regjering4",
+      "regjering5",
+      "valgkrets6",
+      "verv2",
+      "verv3",
+      "verv4",
+      "verv6"
+    ],
+    "repeated": [],
+    "modified": "Fri, 27 Nov 2026 22:15:54 GMT"
+  },
+  {
+    "title": "Einar Gerhardsen",
+    "template": "infoboks politiker",
+    "proposed": "person_med_verv",
+    "populated": 22,
+    "unknown": [
+      "etterfølger",
+      "etterfølger2",
+      "etterfølger3",
+      "etterfølger4",
+      "etterfølger6",
+      "forgjenger",
+      "forgjenger2",
+      "forgjenger3",
+      "forgjenger4",
+      "forgjenger6",
+      "periode",
+      "periode2",
+      "periode3",
+      "periode4",
+      "periode5",
+      "periode6",
+      "valgkrets5",
+      "verv4",
+      "verv5",
+      "verv6"
+    ],
+    "repeated": [],
+    "modified": "Sat, 05 Dec 2026 10:12:37 GMT"
+  },
+  {
+    "title": "Trygve Lie",
+    "template": "infoboks politiker",
+    "proposed": "person_med_verv",
+    "populated": 4,
+    "unknown": [
+      "etterfølger",
+      "forgjenger",
+      "periode"
+    ],
+    "repeated": [],
+    "modified": "Wed, 12 Aug 2026 01:25:01 GMT"
+  },
+  {
+    "title": "Kjell Magne Bondevik",
+    "template": "infoboks politiker",
+    "proposed": "person_med_verv",
+    "populated": 26,
+    "unknown": [
+      "etterfølger",
+      "etterfølger2",
+      "etterfølger3",
+      "etterfølger4",
+      "etterfølger6",
+      "forgjenger",
+      "forgjenger2",
+      "forgjenger3",
+      "forgjenger4",
+      "forgjenger6",
+      "periode",
+      "periode2",
+      "periode3",
+      "periode4",
+      "periode5",
+      "periode6",
+      "regjering",
+      "regjering2",
+      "regjering3",
+      "regjering4",
+      "valgkrets5",
+      "verv3",
+      "verv4",
+      "verv5",
+      "verv6"
+    ],
+    "repeated": [],
+    "modified": "Mon, 16 Nov 2026 12:03:13 GMT"
+  },
+  {
+    "title": "Johan Sverdrup",
+    "template": "infoboks person med verv",
+    "proposed": "person_med_verv",
+    "populated": 10,
+    "unknown": [
+      "etterfølger",
+      "etterfølger2",
+      "etterfølger3",
+      "forgjenger",
+      "periode",
+      "periode2",
+      "periode3",
+      "verv2",
+      "verv3"
+    ],
+    "repeated": [],
+    "modified": "Tue, 01 Jul 2025 23:25:41 GMT"
+  },
+  {
+    "title": "Odvar Nordli",
+    "template": "infoboks politiker",
+    "proposed": "person_med_verv",
+    "populated": 4,
+    "unknown": [
+      "etterfølger",
+      "forgjenger",
+      "periode"
+    ],
+    "repeated": [],
+    "modified": "Thu, 02 Jul 2026 18:17:32 GMT"
+  },
+  {
+    "title": "Oslo",
+    "template": "infoboks norsk kommune",
+    "proposed": "norsk_kommune",
+    "populated": 18,
+    "unknown": [
+      "altkart",
+      "zoom"
+    ],
+    "repeated": [],
+    "modified": "Fri, 04 Dec 2026 12:20:47 GMT"
+  },
+  {
+    "title": "Bergen",
+    "template": "infoboks norsk kommune",
+    "proposed": "norsk_kommune",
+    "populated": 18,
+    "unknown": [
+      "altkart",
+      "befolkningsår",
+      "senter"
+    ],
+    "repeated": [],
+    "modified": "Mon, 16 Nov 2026 04:55:54 GMT"
+  },
+  {
+    "title": "Trondheim",
+    "template": "infoboks norsk kommune",
+    "proposed": "norsk_kommune",
+    "populated": 18,
+    "unknown": [
+      "altkart",
+      "senter"
+    ],
+    "repeated": [],
+    "modified": "Fri, 06 Nov 2026 21:06:58 GMT"
+  },
+  {
+    "title": "Tromsø",
+    "template": "infoboks norsk kommune",
+    "proposed": "norsk_kommune",
+    "populated": 2,
+    "unknown": [
+      "altkart"
+    ],
+    "repeated": [],
+    "modified": "Thu, 26 Nov 2026 13:19:54 GMT"
+  },
+  {
+    "title": "Bodø",
+    "template": "infoboks norsk kommune",
+    "proposed": "norsk_kommune",
+    "populated": 9,
+    "unknown": [
+      "altkart"
+    ],
+    "repeated": [],
+    "modified": "Sat, 21 Nov 2026 10:32:01 GMT"
+  },
+  {
+    "title": "Stavanger",
+    "template": "infoboks norsk kommune",
+    "proposed": "norsk_kommune",
+    "populated": 9,
+    "unknown": [
+      "altkart"
+    ],
+    "repeated": [],
+    "modified": "Sun, 15 Nov 2026 11:01:24 GMT"
+  },
+  {
+    "title": "Kristiansand",
+    "template": "infoboks norsk kommune",
+    "proposed": "norsk_kommune",
+    "populated": 14,
+    "unknown": [
+      "altkart",
+      "senter"
+    ],
+    "repeated": [],
+    "modified": "Mon, 16 Nov 2026 15:39:56 GMT"
+  },
+  {
+    "title": "Drammen",
+    "template": "infoboks norsk kommune",
+    "proposed": "norsk_kommune",
+    "populated": 8,
+    "unknown": [
+      "altkart"
+    ],
+    "repeated": [],
+    "modified": "Fri, 20 Nov 2026 16:55:16 GMT"
+  },
+  {
+    "title": "Lillehammer",
+    "template": "infoboks norsk kommune",
+    "proposed": "norsk_kommune",
+    "populated": 9,
+    "unknown": [
+      "altkart"
+    ],
+    "repeated": [],
+    "modified": "Sun, 15 Nov 2026 20:47:11 GMT"
+  },
+  {
+    "title": "Ålesund",
+    "template": "infoboks norsk kommune",
+    "proposed": "norsk_kommune",
+    "populated": 8,
+    "unknown": [
+      "altkart"
+    ],
+    "repeated": [],
+    "modified": "Sat, 21 Nov 2026 21:54:52 GMT"
+  },
+  {
+    "title": "Fredrikstad",
+    "template": "infoboks norsk kommune",
+    "proposed": "norsk_kommune",
+    "populated": 9,
+    "unknown": [
+      "altkart"
+    ],
+    "repeated": [],
+    "modified": "Sat, 03 Oct 2026 18:04:32 GMT"
+  },
+  {
+    "title": "Bærum",
+    "template": "infoboks norsk kommune",
+    "proposed": "norsk_kommune",
+    "populated": 12,
+    "unknown": [
+      "altkart",
+      "oppkalt etter",
+      "preposisjon",
+      "zoom"
+    ],
+    "repeated": [],
+    "modified": "Mon, 14 Dec 2026 21:03:20 GMT"
+  },
+  {
+    "title": "Asker",
+    "template": "infoboks norsk kommune",
+    "proposed": "norsk_kommune",
+    "populated": 10,
+    "unknown": [
+      "altkart",
+      "zoom"
+    ],
+    "repeated": [],
+    "modified": "Tue, 25 Aug 2026 07:46:48 GMT"
+  },
+  {
+    "title": "Kongsberg",
+    "template": "infoboks norsk kommune",
+    "proposed": "norsk_kommune",
+    "populated": 8,
+    "unknown": [
+      "altkart"
+    ],
+    "repeated": [],
+    "modified": "Thu, 30 Jul 2026 10:33:41 GMT"
+  },
+  {
+    "title": "Narvik",
+    "template": "infoboks norsk kommune",
+    "proposed": "norsk_kommune",
+    "populated": 12,
+    "unknown": [
+      "altkart",
+      "flagg",
+      "senter"
+    ],
+    "repeated": [],
+    "modified": "Sun, 22 Nov 2026 13:25:11 GMT"
+  },
+  {
+    "title": "Vardø",
+    "template": "infoboks norsk kommune",
+    "proposed": "norsk_kommune",
+    "populated": 5,
+    "unknown": [
+      "altkart"
+    ],
+    "repeated": [],
+    "modified": "Sun, 15 Nov 2026 15:20:05 GMT"
+  },
+  {
+    "title": "Alta",
+    "template": "infoboks norsk kommune",
+    "proposed": "norsk_kommune",
+    "populated": 9,
+    "unknown": [
+      "altkart"
+    ],
+    "repeated": [],
+    "modified": "Thu, 17 Dec 2026 06:37:21 GMT"
+  },
+  {
+    "title": "Hamar",
+    "template": "infoboks norsk kommune",
+    "proposed": "norsk_kommune",
+    "populated": 10,
+    "unknown": [
+      "altkart",
+      "preposisjon",
+      "zoom"
+    ],
+    "repeated": [],
+    "modified": "Sun, 15 Nov 2026 20:43:25 GMT"
+  },
+  {
+    "title": "Arendal",
+    "template": "infoboks norsk kommune",
+    "proposed": "norsk_kommune",
+    "populated": 9,
+    "unknown": [
+      "altkart"
+    ],
+    "repeated": [],
+    "modified": "Sun, 15 Nov 2026 15:01:17 GMT"
+  },
+  {
+    "title": "Molde",
+    "template": "infoboks norsk kommune",
+    "proposed": "norsk_kommune",
+    "populated": 6,
+    "unknown": [
+      "altkart"
+    ],
+    "repeated": [],
+    "modified": "Sat, 14 Nov 2026 20:10:55 GMT"
+  },
+  {
+    "title": "Halden",
+    "template": "infoboks norsk kommune",
+    "proposed": "norsk_kommune",
+    "populated": 9,
+    "unknown": [
+      "altkart"
+    ],
+    "repeated": [],
+    "modified": "Mon, 05 Oct 2026 10:06:12 GMT"
+  },
+  {
+    "title": "Sarpsborg",
+    "template": "infoboks norsk kommune",
+    "proposed": "norsk_kommune",
+    "populated": 10,
+    "unknown": [
+      "altkart",
+      "høyeste_punkt",
+      "zoom"
+    ],
+    "repeated": [],
+    "modified": "Fri, 23 Oct 2026 06:08:05 GMT"
+  },
+  {
+    "title": "Røros",
+    "template": "infoboks norsk kommune",
+    "proposed": "norsk_kommune",
+    "populated": 10,
+    "unknown": [
+      "altkart"
+    ],
+    "repeated": [],
+    "modified": "Fri, 22 May 2026 12:01:36 GMT"
+  },
+  {
+    "title": "Eidsvoll",
+    "template": "infoboks norsk kommune",
+    "proposed": "norsk_kommune",
+    "populated": 9,
+    "unknown": [
+      "altkart",
+      "zoom"
+    ],
+    "repeated": [],
+    "modified": "Fri, 20 Feb 2026 13:14:54 GMT"
+  },
+  {
+    "title": "Porsgrunn",
+    "template": "infoboks norsk kommune",
+    "proposed": "norsk_kommune",
+    "populated": 10,
+    "unknown": [
+      "altkart",
+      "zoom"
+    ],
+    "repeated": [],
+    "modified": "Wed, 14 Oct 2026 22:19:23 GMT"
+  },
+  {
+    "title": "Skien",
+    "template": "infoboks norsk kommune",
+    "proposed": "norsk_kommune",
+    "populated": 8,
+    "unknown": [
+      "altkart"
+    ],
+    "repeated": [],
+    "modified": "Tue, 10 Mar 2026 03:02:05 GMT"
+  },
+  {
+    "title": "Harstad",
+    "template": "infoboks norsk kommune",
+    "proposed": "norsk_kommune",
+    "populated": 6,
+    "unknown": [
+      "altkart"
+    ],
+    "repeated": [],
+    "modified": "Sun, 15 Nov 2026 10:50:31 GMT"
+  },
+  {
+    "title": "Hammerfest",
+    "template": "infoboks norsk kommune",
+    "proposed": "norsk_kommune",
+    "populated": 6,
+    "unknown": [
+      "altkart"
+    ],
+    "repeated": [],
+    "modified": "Mon, 30 Nov 2026 12:42:50 GMT"
+  },
+  {
+    "title": "Karmøy",
+    "template": "infoboks norsk kommune",
+    "proposed": "norsk_kommune",
+    "populated": 6,
+    "unknown": [
+      "altkart"
+    ],
+    "repeated": [],
+    "modified": "Wed, 02 Dec 2026 23:29:51 GMT"
+  },
+  {
+    "title": "Voss",
+    "template": "infoboks norsk kommune",
+    "proposed": "norsk_kommune",
+    "populated": 6,
+    "unknown": [
+      "altkart"
+    ],
+    "repeated": [],
+    "modified": "Fri, 11 Dec 2026 03:16:21 GMT"
+  }
+]

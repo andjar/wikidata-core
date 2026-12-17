@@ -245,7 +245,7 @@ local function formaterDel(spec, rad, ctx)
 	for i, v in ipairs(verdier) do
 		if (velg == 'første' or velg == 'eneste') and i > 1 then break end
 		local r = formater.formaterSnak(v.snak, spec.format, {
-			utsagn = v.utsagn, element = v.element, frame = ctx.frame, formatere = ctx.domene,
+			utsagn = v.utsagn, element = v.element, frame = ctx.frame, formatere = ctx.domene, krevKilde = ctx.krevKilde,
 			desimaler = spec.desimaler, storrelse = spec.storrelse, datoLenke = false,
 		})
 		if r then
@@ -307,7 +307,7 @@ end
 
 -- Deler og dynamiske kolonner -------------------------------------------------------------------------
 
-local ETIKETT_SPRAAK = { 'nb', 'nn', 'en' }
+local ETIKETT_SPRAAK = require('Modul:WikidataKjerne/sprak').etiketter
 
 --- Delene (P527) av et element, eventuelt filtrert på P31-klasse eller et etikettmønster.
 -- @return { { qid = 'Q…', fangst = tekst fra mønsteret | qid }, … }
@@ -482,7 +482,7 @@ local function byggTabell(def, qid, ctx)
 		local spec = type(def.tittel) == 'table' and def.tittel or { tekst = def.tittel }
 		local navn
 		if spec.format then
-			local r = formater.formaterSnak(elementSnak(qid), spec.format, { element = qid, formatere = ctx.domene, frame = ctx.frame })
+			local r = formater.formaterSnak(elementSnak(qid), spec.format, { element = qid, formatere = ctx.domene, krevKilde = ctx.krevKilde, frame = ctx.frame })
 			navn = r and r.tekst
 		end
 		tbl:tag('caption'):wikitext(kjerne.formaterMal(spec.tekst, navn or kjerne.hentLenke(qid) or qid))
@@ -506,7 +506,7 @@ local function byggTabell(def, qid, ctx)
 			for k, v in pairs(rad.css or {}) do tr:css(k, v) end
 			if stilKol then
 				local v = verdierFor(stilKol.verdi, rad)[1]
-				local r = v and formater.formaterSnak(v.snak, def.radstil.format, { formatere = ctx.domene, utsagn = v.utsagn })
+				local r = v and formater.formaterSnak(v.snak, def.radstil.format, { formatere = ctx.domene, krevKilde = ctx.krevKilde, utsagn = v.utsagn })
 				if r then tr:css('background-color', r.tekst) end
 			end
 			for _, j in ipairs(synlige) do

@@ -23,7 +23,7 @@ def _rewrite_for_prefix(text: str, prefix: str) -> str:
 def _build_demo_specs(prefix: str) -> list[dict[str, str]]:
     """Ordered list of pages to create on no.wikipedia.org (dependency order)."""
     return [
-        # 1. Policy & UI JSON (permanent names, already free on nowiki)
+        # 1. Policy & UI JSON
         {
             "src": "WikidataKjerne/data/i18n.json",
             "export_rel": "01_Modul_WikidataKjerne_data_i18n.json",
@@ -38,12 +38,14 @@ def _build_demo_specs(prefix: str) -> list[dict[str, str]]:
             "content_model": "json",
             "group": "core_minimal",
         },
+        dict(src="WikidataKjerne/data/sprak.json", export_rel="02a_Modul_WikidataKjerne_data_sprak.json",
+             wiki_title="Modul:WikidataKjerne/data/sprak.json", content_model="json", group="core_minimal"),
         *[
             dict(src=f"WikidataKjerne/{name}.lua", export_rel=f"02{suffix}_Modul_WikidataKjerne_{name}.lua",
                  wiki_title=f"Modul:WikidataKjerne/{name}", content_model="Scribunto", group="core_minimal")
-            for suffix, name in [("b", "oppslag"), ("c", "egenskaper")]
+            for suffix, name in [("b", "oppslag"), ("c", "egenskaper"), ("d", "sprak")]
         ],
-        # 2. Core Wikidata modules (permanent names, already free on nowiki)
+        # 2. Core Wikidata modules
         {
             "src": "WikidataKjerne/snak.lua",
             "export_rel": "02a_Modul_WikidataKjerne_snak.lua",
@@ -237,7 +239,7 @@ def _render_order_doc(prefix: str, specs: list[dict[str, str]]) -> str:
     lines = [
         f"# Opprettingsrekkefølge på no.wikipedia.org (`Modul:{prefix}` + `Modul:WikidataKjerne`)",
         "",
-        f"Alle sider nedenfor kan opprettes trygt i produksjon uten å påvirke eksisterende maler. MediaWiki setter automatisk riktig innholdsmodell (`json` for `.json`, `sanitized-css` for `.css` og `Scribunto` for Lua-moduler).",
+        f"Kontroller alle målsider og avhengigheter før kopiering. Delte moduler kan være i bruk. Bruk en isolert testwiki først og kontroller innholdsmodellen (`json` for `.json`, `sanitized-css` for `.css` og `Scribunto` for Lua-moduler).",
         "",
         "## Rask start: Minimum for biografi-demo",
         "Vil du først teste *Edvard Munch*-eksempelet (`biografi`), opprett filene `01`–`16` (med alle bokstavsteg) i rekkefølge (legg til `17` hvis du også vil teste *Henrik Ibsen* med `forfatter`), og lim inn seksjonen fra `DEMO_SIDE.wikitext` i en brukersandkasse (f.eks. `Bruker:<ditt_navn>/infoboks-demo`):",
@@ -259,11 +261,10 @@ def _render_order_doc(prefix: str, specs: list[dict[str, str]]) -> str:
             "* `DEMO_SIDE.wikitext` → `Bruker:<ditt_navn>/infoboks-demo` *(tester alt direkte med `#invoke`)*",
             "",
             "## Slik flyttes demoen til produksjon senere",
-            "1. `Modul:WikidataKjerne/*`, `Modul:Befolkning` og `Modul:Rødliste/Wikidata` bruker allerede sine endelige navn – de trenger **ikke** flyttes.",
-            f"2. Slett eller arkiver dagens ubrukte `Modul:Infoboks` og `Modul:Infoboks/sandkasse` på `nowiki`.",
-            f"3. Flytt hver side fra `Modul:{prefix}/...` til `Modul:Infoboks/...`.",
-            f"4. Søk og erstatt `'Modul:{prefix}/` og `\"Modul:{prefix}/` tilbake til `'Modul:Infoboks/` i de flyttede `Modul:Infoboks/*`-sidene samt `Modul:Rødliste/Wikidata`.",
-            "5. Oppdater eksisterende `Mal:Infoboks ...` én etter én bak sine vanlige navn.",
+            "1. Avtal prøve og tilbakeføring med malvedlikeholderne. Lagre gjeldende revisjons-ID-er.",
+            "2. Sammenlign alle delte moduler og navn med målwikien. Kontroller innholdsmodellene.",
+            f"3. Test hver `Modul:{prefix}/…` med alle avhengigheter på en isolert wiki. Behold gamle moduler.",
+            "4. Følg docs/pilot.md før eventuell endring av et eksisterende malkall.",
             "",
         ]
     )

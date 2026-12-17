@@ -7,6 +7,7 @@ local dato = require('Modul:WikidataKjerne/dato')
 local scoreKonf = mw.loadJsonData('Modul:WikidataKjerne/data/kildescore.json')
 local i18n = mw.loadJsonData('Modul:WikidataKjerne/data/i18n.json')
 
+local sprak = require('Modul:WikidataKjerne/sprak')
 local p = {}
 
 local EKSKLUDER_EGENSKAPER = {}
@@ -522,7 +523,7 @@ end
 
 local function spraakNavnNb(kode)
 	if mw.language and mw.language.fetchLanguageName then
-		return mw.language.fetchLanguageName(kode, 'nb')
+		return mw.language.fetchLanguageName(kode, sprak.kode)
 	end
 	return kode
 end
@@ -575,7 +576,7 @@ local function formaterCs1(felt, opt)
 	if felt.isbn then
 		leggTilDel(deler, 'ISBN ' .. felt.isbn)
 	end
-	if felt.spraakKode and felt.spraakKode ~= 'nb' and felt.spraakKode ~= 'nn' and felt.spraakKode ~= 'no' then
+	if felt.spraakKode and not sprak.lokale[felt.spraakKode] then
 		local sn = spraakNavnNb(felt.spraakKode)
 		leggTilDel(deler, kjerne.formaterMal(i18n.kilde.paaSpraak, sn))
 	end

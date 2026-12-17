@@ -6,6 +6,18 @@
 <templatedata>
 {
   "description": "bygning med automatisk Wikidata-henting og kildeintegrering.",
+  "format": "block",
+  "maps": {
+    "wikidata": {
+      "P131": "kommune",
+      "P17": "land",
+      "P18": "bilde",
+      "P2048": "høyde",
+      "P571": "byggeår",
+      "P84": "arkitekt",
+      "P856": "nettsted"
+    }
+  },
   "paramOrder": [
     "navn",
     "bilde",
@@ -18,7 +30,6 @@
     "byggeår",
     "høyde",
     "nettsted",
-    "blokker",
     "bredde",
     "wikidata",
     "kun_kildebelagt",
@@ -27,154 +38,133 @@
     "kategorier",
     "qid"
   ],
-  "format": "block",
-  "maps": {
-    "wikidata": {
-      "P84": "arkitekt",
-      "P571": "byggeår",
-      "P17": "land",
-      "P856": "nettsted",
-      "P2048": "høyde",
-      "P131": "kommune",
-      "P18": "bilde"
-    }
-  },
   "params": {
     "alt": {
-      "type": "line",
       "description": "Alternativ tekst som beskriver bildet for skjermlesere.",
-      "label": "Alt-tekst"
+      "label": "Alt-tekst",
+      "type": "line"
+    },
+    "arkitekt": {
+      "description": "Arkitekt (hentes fra Wikidata P84 hvis tom; skriv «uten» for å skjule).",
+      "label": "Arkitekt",
+      "suggestedvalues": [
+        "uten"
+      ],
+      "type": "line"
+    },
+    "bilde": {
+      "description": "Filnavn for bilde, med eller uten «Fil:»; hentes fra Wikidata (P18) hvis tom. Skriv «uten» for å skjule.",
+      "label": "Bilde",
+      "suggestedvalues": [
+        "uten"
+      ],
+      "type": "wiki-file-name"
+    },
+    "bildestørrelse": {
+      "description": "Bildebredde, f.eks. «250» eller «250px» (standard 220px).",
+      "label": "Bildestørrelse",
+      "type": "line"
     },
     "bildetekst": {
-      "type": "content",
       "description": "Bildetekst under hovedbildet.",
-      "label": "Bildetekst"
+      "label": "Bildetekst",
+      "type": "content"
     },
     "bredde": {
+      "description": "Bredere boks: «bred» eller «ekstrabred».",
+      "label": "Bredde",
       "suggestedvalues": [
         "bred",
         "ekstrabred"
       ],
-      "type": "line",
-      "description": "Bredere boks: «bred» eller «ekstrabred».",
-      "label": "Bredde"
+      "type": "line"
     },
-    "arkitekt": {
+    "byggeår": {
+      "description": "Oppført (hentes fra Wikidata P571 hvis tom; skriv «uten» for å skjule).",
+      "label": "Oppført",
       "suggestedvalues": [
         "uten"
       ],
-      "type": "line",
-      "description": "Arkitekt (hentes fra Wikidata P84 hvis tom; skriv «uten» for å skjule).",
-      "label": "Arkitekt"
+      "type": "line"
     },
-    "land": {
+    "høyde": {
+      "description": "Høyde (hentes fra Wikidata P2048 hvis tom; skriv «uten» for å skjule).",
+      "label": "Høyde",
       "suggestedvalues": [
         "uten"
       ],
-      "type": "line",
-      "description": "Land (hentes fra Wikidata P17 hvis tom; skriv «uten» for å skjule).",
-      "label": "Land"
+      "type": "line"
     },
-    "navn": {
-      "type": "line",
-      "description": "Overskrift i infoboksen; hentes fra sidetittelen eller Wikidata hvis tom.",
-      "label": "Navn"
-    },
-    "wikidata": {
+    "kategorier": {
+      "description": "Sett til «nei» for å slå av automatiske artikkelkategorier fra infoboksen.",
+      "label": "Kategorier",
       "suggestedvalues": [
         "nei"
       ],
-      "type": "line",
-      "description": "Sett til «nei» for å slå av all henting fra Wikidata i denne boksen.",
-      "label": "Wikidata"
+      "type": "line"
     },
-    "blokker": {
-      "suggestedvalues": [
-        "politiker",
-        "forfatter"
-      ],
-      "type": "line",
-      "description": "Kommaseparert liste over ekstra roller med egne felt, f.eks. «politiker, forfatter».",
-      "label": "Blokker"
-    },
-    "byggeår": {
+    "kommune": {
+      "description": "Kommune (hentes fra Wikidata P131 hvis tom; skriv «uten» for å skjule).",
+      "label": "Kommune",
       "suggestedvalues": [
         "uten"
       ],
-      "type": "line",
-      "description": "Oppført (hentes fra Wikidata P571 hvis tom; skriv «uten» for å skjule).",
-      "label": "Oppført"
-    },
-    "høyde": {
-      "suggestedvalues": [
-        "uten"
-      ],
-      "type": "line",
-      "description": "Høyde (hentes fra Wikidata P2048 hvis tom; skriv «uten» for å skjule).",
-      "label": "Høyde"
-    },
-    "nettsted": {
-      "suggestedvalues": [
-        "uten"
-      ],
-      "type": "line",
-      "description": "Nettsted (hentes fra Wikidata P856 hvis tom; skriv «uten» for å skjule).",
-      "label": "Nettsted"
+      "type": "line"
     },
     "kun_kildebelagt": {
+      "description": "Sett til «ja» for å bare vise Wikidata-opplysninger som har en ekstern kilde.",
+      "label": "Kun_kildebelagt",
       "suggestedvalues": [
         "ja"
       ],
-      "type": "line",
-      "description": "Sett til «ja» for å bare vise Wikidata-opplysninger som har en ekstern kilde.",
-      "label": "Kun_kildebelagt"
+      "type": "line"
     },
-    "kategorier": {
-      "suggestedvalues": [
-        "nei"
-      ],
-      "type": "line",
-      "description": "Sett til «nei» for å slå av automatiske artikkelkategorier fra infoboksen.",
-      "label": "Kategorier"
-    },
-    "referanser": {
-      "suggestedvalues": [
-        "nei"
-      ],
-      "type": "line",
-      "description": "Sett til «nei» for å skjule automatiske Wikidata-referanser i denne boksen.",
-      "label": "Referanser"
-    },
-    "uten_ref": {
-      "type": "line",
-      "description": "Kommaseparert liste over feltnavn der automatisk Wikidata-referanse skal skjules.",
-      "label": "Uten_ref"
-    },
-    "kommune": {
+    "land": {
+      "description": "Land (hentes fra Wikidata P17 hvis tom; skriv «uten» for å skjule).",
+      "label": "Land",
       "suggestedvalues": [
         "uten"
       ],
-      "type": "line",
-      "description": "Kommune (hentes fra Wikidata P131 hvis tom; skriv «uten» for å skjule).",
-      "label": "Kommune"
+      "type": "line"
+    },
+    "navn": {
+      "description": "Overskrift i infoboksen; hentes fra sidetittelen eller Wikidata hvis tom.",
+      "label": "Navn",
+      "type": "line"
+    },
+    "nettsted": {
+      "description": "Nettsted (hentes fra Wikidata P856 hvis tom; skriv «uten» for å skjule).",
+      "label": "Nettsted",
+      "suggestedvalues": [
+        "uten"
+      ],
+      "type": "line"
     },
     "qid": {
-      "type": "string",
       "description": "Overstyr Wikidata-element (f.eks. Q41406) for boksen.",
-      "label": "Qid"
+      "label": "Qid",
+      "type": "string"
     },
-    "bildestørrelse": {
-      "type": "line",
-      "description": "Bildebredde, f.eks. «250» eller «250px» (standard 220px).",
-      "label": "Bildestørrelse"
-    },
-    "bilde": {
+    "referanser": {
+      "description": "Sett til «nei» for å skjule automatiske Wikidata-referanser i denne boksen.",
+      "label": "Referanser",
       "suggestedvalues": [
-        "uten"
+        "nei"
       ],
-      "type": "wiki-file-name",
-      "description": "Filnavn for bilde, med eller uten «Fil:»; hentes fra Wikidata (P18) hvis tom. Skriv «uten» for å skjule.",
-      "label": "Bilde"
+      "type": "line"
+    },
+    "uten_ref": {
+      "description": "Kommaseparert liste over feltnavn der automatisk Wikidata-referanse skal skjules.",
+      "label": "Uten_ref",
+      "type": "line"
+    },
+    "wikidata": {
+      "description": "Sett til «nei» for å slå av all henting fra Wikidata i denne boksen.",
+      "label": "Wikidata",
+      "suggestedvalues": [
+        "nei"
+      ],
+      "type": "line"
     }
   }
 }

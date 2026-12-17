@@ -6,6 +6,18 @@
 <templatedata>
 {
   "description": "bok med automatisk Wikidata-henting og kildeintegrering.",
+  "format": "block",
+  "maps": {
+    "wikidata": {
+      "P136": "sjanger",
+      "P18": "bilde",
+      "P407": "språk",
+      "P50": "forfatter",
+      "P577": "utgitt",
+      "P629": "verk",
+      "P655": "oversetter"
+    }
+  },
   "paramOrder": [
     "navn",
     "bilde",
@@ -18,7 +30,6 @@
     "sjanger",
     "oversetter",
     "verk",
-    "blokker",
     "bredde",
     "wikidata",
     "kun_kildebelagt",
@@ -27,154 +38,133 @@
     "kategorier",
     "qid"
   ],
-  "format": "block",
-  "maps": {
-    "wikidata": {
-      "P50": "forfatter",
-      "P629": "verk",
-      "P655": "oversetter",
-      "P407": "språk",
-      "P577": "utgitt",
-      "P136": "sjanger",
-      "P18": "bilde"
-    }
-  },
   "params": {
-    "verk": {
+    "alt": {
+      "description": "Alternativ tekst som beskriver bildet for skjermlesere.",
+      "label": "Alt-tekst",
+      "type": "line"
+    },
+    "bilde": {
+      "description": "Filnavn for bilde, med eller uten «Fil:»; hentes fra Wikidata (P18) hvis tom. Skriv «uten» for å skjule.",
+      "label": "Bilde",
       "suggestedvalues": [
         "uten"
       ],
-      "type": "line",
-      "description": "Utgave av (hentes fra Wikidata P629 hvis tom; skriv «uten» for å skjule).",
-      "label": "Utgave av"
+      "type": "wiki-file-name"
+    },
+    "bildestørrelse": {
+      "description": "Bildebredde, f.eks. «250» eller «250px» (standard 220px).",
+      "label": "Bildestørrelse",
+      "type": "line"
     },
     "bildetekst": {
-      "type": "content",
       "description": "Bildetekst under hovedbildet.",
-      "label": "Bildetekst"
+      "label": "Bildetekst",
+      "type": "content"
     },
     "bredde": {
+      "description": "Bredere boks: «bred» eller «ekstrabred».",
+      "label": "Bredde",
       "suggestedvalues": [
         "bred",
         "ekstrabred"
       ],
-      "type": "line",
-      "description": "Bredere boks: «bred» eller «ekstrabred».",
-      "label": "Bredde"
-    },
-    "navn": {
-      "type": "line",
-      "description": "Overskrift i infoboksen; hentes fra sidetittelen eller Wikidata hvis tom.",
-      "label": "Navn"
-    },
-    "wikidata": {
-      "suggestedvalues": [
-        "nei"
-      ],
-      "type": "line",
-      "description": "Sett til «nei» for å slå av all henting fra Wikidata i denne boksen.",
-      "label": "Wikidata"
-    },
-    "språk": {
-      "suggestedvalues": [
-        "uten"
-      ],
-      "type": "line",
-      "description": "Språk (hentes fra Wikidata P407 hvis tom; skriv «uten» for å skjule).",
-      "label": "Språk"
-    },
-    "blokker": {
-      "suggestedvalues": [
-        "politiker",
-        "forfatter"
-      ],
-      "type": "line",
-      "description": "Kommaseparert liste over ekstra roller med egne felt, f.eks. «politiker, forfatter».",
-      "label": "Blokker"
-    },
-    "oversetter": {
-      "suggestedvalues": [
-        "uten"
-      ],
-      "type": "line",
-      "description": "Oversetter (hentes fra Wikidata P655 hvis tom; skriv «uten» for å skjule).",
-      "label": "Oversetter"
-    },
-    "sjanger": {
-      "suggestedvalues": [
-        "uten"
-      ],
-      "type": "line",
-      "description": "Sjanger (hentes fra Wikidata P136 hvis tom; skriv «uten» for å skjule).",
-      "label": "Sjanger"
-    },
-    "kategorier": {
-      "suggestedvalues": [
-        "nei"
-      ],
-      "type": "line",
-      "description": "Sett til «nei» for å slå av automatiske artikkelkategorier fra infoboksen.",
-      "label": "Kategorier"
-    },
-    "uten_ref": {
-      "type": "line",
-      "description": "Kommaseparert liste over feltnavn der automatisk Wikidata-referanse skal skjules.",
-      "label": "Uten_ref"
+      "type": "line"
     },
     "forfatter": {
+      "description": "Forfatter (hentes fra Wikidata P50 hvis tom; skriv «uten» for å skjule).",
+      "label": "Forfatter",
       "suggestedvalues": [
         "uten"
       ],
-      "type": "line",
-      "description": "Forfatter (hentes fra Wikidata P50 hvis tom; skriv «uten» for å skjule).",
-      "label": "Forfatter"
+      "type": "line"
     },
-    "alt": {
-      "type": "line",
-      "description": "Alternativ tekst som beskriver bildet for skjermlesere.",
-      "label": "Alt-tekst"
-    },
-    "referanser": {
+    "kategorier": {
+      "description": "Sett til «nei» for å slå av automatiske artikkelkategorier fra infoboksen.",
+      "label": "Kategorier",
       "suggestedvalues": [
         "nei"
       ],
-      "type": "line",
-      "description": "Sett til «nei» for å skjule automatiske Wikidata-referanser i denne boksen.",
-      "label": "Referanser"
-    },
-    "utgitt": {
-      "suggestedvalues": [
-        "uten"
-      ],
-      "type": "line",
-      "description": "Utgitt (hentes fra Wikidata P577 hvis tom; skriv «uten» for å skjule).",
-      "label": "Utgitt"
+      "type": "line"
     },
     "kun_kildebelagt": {
+      "description": "Sett til «ja» for å bare vise Wikidata-opplysninger som har en ekstern kilde.",
+      "label": "Kun_kildebelagt",
       "suggestedvalues": [
         "ja"
       ],
-      "type": "line",
-      "description": "Sett til «ja» for å bare vise Wikidata-opplysninger som har en ekstern kilde.",
-      "label": "Kun_kildebelagt"
+      "type": "line"
     },
-    "qid": {
-      "type": "string",
-      "description": "Overstyr Wikidata-element (f.eks. Q41406) for boksen.",
-      "label": "Qid"
+    "navn": {
+      "description": "Overskrift i infoboksen; hentes fra sidetittelen eller Wikidata hvis tom.",
+      "label": "Navn",
+      "type": "line"
     },
-    "bildestørrelse": {
-      "type": "line",
-      "description": "Bildebredde, f.eks. «250» eller «250px» (standard 220px).",
-      "label": "Bildestørrelse"
-    },
-    "bilde": {
+    "oversetter": {
+      "description": "Oversetter (hentes fra Wikidata P655 hvis tom; skriv «uten» for å skjule).",
+      "label": "Oversetter",
       "suggestedvalues": [
         "uten"
       ],
-      "type": "wiki-file-name",
-      "description": "Filnavn for bilde, med eller uten «Fil:»; hentes fra Wikidata (P18) hvis tom. Skriv «uten» for å skjule.",
-      "label": "Bilde"
+      "type": "line"
+    },
+    "qid": {
+      "description": "Overstyr Wikidata-element (f.eks. Q41406) for boksen.",
+      "label": "Qid",
+      "type": "string"
+    },
+    "referanser": {
+      "description": "Sett til «nei» for å skjule automatiske Wikidata-referanser i denne boksen.",
+      "label": "Referanser",
+      "suggestedvalues": [
+        "nei"
+      ],
+      "type": "line"
+    },
+    "sjanger": {
+      "description": "Sjanger (hentes fra Wikidata P136 hvis tom; skriv «uten» for å skjule).",
+      "label": "Sjanger",
+      "suggestedvalues": [
+        "uten"
+      ],
+      "type": "line"
+    },
+    "språk": {
+      "description": "Språk (hentes fra Wikidata P407 hvis tom; skriv «uten» for å skjule).",
+      "label": "Språk",
+      "suggestedvalues": [
+        "uten"
+      ],
+      "type": "line"
+    },
+    "uten_ref": {
+      "description": "Kommaseparert liste over feltnavn der automatisk Wikidata-referanse skal skjules.",
+      "label": "Uten_ref",
+      "type": "line"
+    },
+    "utgitt": {
+      "description": "Utgitt (hentes fra Wikidata P577 hvis tom; skriv «uten» for å skjule).",
+      "label": "Utgitt",
+      "suggestedvalues": [
+        "uten"
+      ],
+      "type": "line"
+    },
+    "verk": {
+      "description": "Utgave av (hentes fra Wikidata P629 hvis tom; skriv «uten» for å skjule).",
+      "label": "Utgave av",
+      "suggestedvalues": [
+        "uten"
+      ],
+      "type": "line"
+    },
+    "wikidata": {
+      "description": "Sett til «nei» for å slå av all henting fra Wikidata i denne boksen.",
+      "label": "Wikidata",
+      "suggestedvalues": [
+        "nei"
+      ],
+      "type": "line"
     }
   }
 }

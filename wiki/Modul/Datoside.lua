@@ -77,16 +77,13 @@ end
 
 local valueOf = kjerne.snakVerdi
 
-local function best(qid, prop)
-	local s = kjerne.hentBesteUtsagn(qid, prop)[1]
-	return s and valueOf(s.mainsnak)
-end
+local utvalg = require('Modul:WikidataKjerne/utvalg')
 
-local function bestIds(qid, prop)
+local function bestIds(qid, prop, krev)
 	local out = {}
 	for _, st in ipairs(kjerne.hentBesteUtsagn(qid, prop)) do
 		local v = valueOf(st.mainsnak)
-		if type(v) == 'table' and v.id then out[#out + 1] = v.id end
+		if type(v) == 'table' and v.id and (not krev or kilde.harGyldigKilde(st)) then out[#out + 1] = v.id end
 	end
 	return out
 end
@@ -323,7 +320,9 @@ function p.side(frame)
 	local dataPage = args.data
 	if dataPage and not dataPage:find(':') then dataPage = DATA_PREFIX .. dataPage end
 	dataPage = dataPage or (DATA_PREFIX .. iso)
-	local items, order = indeks.les(dataPage, 'Datoside/radmal')
+	local sider = {}
+	for side in dataPage:gmatch('[^,]+') do table.insert(sider, trim(side)) end
+	local items, order = indeks.les(sider, 'Datoside/radmal')
 	if not items then
 		out[#out + 1] = '<span class="error">Datoside: ' .. kjerne.rensTekst(order) .. '.</span>'
 		items, order = {}, {}
@@ -385,9 +384,15 @@ function p.side(frame)
 	local ctx = {
 		frame = frame, args = args, iso = iso, year = y, month = m, day = d,
 		dateText = dateText, months = MONTHS, maksNavn = config.maksNavn,
-		label = label, linked = linked, best = best, bestIds = bestIds,
+		label = label, linked = linked,
 		valueOf = valueOf, fmtDate = fmtDate,
 	}
+	local krev = args.kun_kildebelagt == 'ja'
+	function ctx.best(qid, prop)
+		local st = utvalg.foerste(qid, prop, krev)
+		return st and valueOf(st.mainsnak)
+	end
+	function ctx.bestIds(qid, prop) return bestIds(qid, prop, krev) end
 	function ctx.name(e, bold)
 		local info = e.item
 		local text = info.sitelink and ('[[' .. info.sitelink .. '|' .. info.label .. ']]') or info.label
@@ -409,6 +414,7 @@ function p.side(frame)
 		})
 	end
 	function ctx.description(qid)
+		if krev then return nil end
 		local desc = kjerne.beskrivelse(qid)
 		if not desc then cats[config.kategorier.utenBeskrivelse] = true end
 		return kjerne.rensTekst(desc)
@@ -424,13 +430,13 @@ function p.side(frame)
 	end
 	-- Koordinater for et element, eventuelt via sted (P276).
 	function ctx.coords(qid, viaProps)
-		local v = best(qid, 'P625')
+		local v = ctx.best(qid, 'P625')
 		if type(v) == 'table' and v.latitude and (not v.globe or v.globe:match('Q2$')) then
 			return v.latitude, v.longitude
 		end
 		for _, prop in ipairs(viaProps or {}) do
-			for _, place in ipairs(bestIds(qid, prop)) do
-				local pv = best(place, 'P625')
+			for _, place in ipairs(ctx.bestIds(qid, prop)) do
+				local pv = ctx.best(place, 'P625')
 				if type(pv) == 'table' and pv.latitude and (not pv.globe or pv.globe:match('Q2$')) then
 					return pv.latitude, pv.longitude, place
 				end
