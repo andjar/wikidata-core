@@ -35,7 +35,7 @@ end
 
 --- Henter beste utsagn (C.Px) med per-parse memoisering.
 function p.hentBesteUtsagn(qid, pid)
-	if not p.erGyldigId(qid) or not p.erGyldigId(pid) then
+	if not p.erGyldigId(qid) or not p.erGyldigId(pid) or not pid:match('^P[1-9]%d*$') then
 		return {}
 	end
 	local k = qid .. ':' .. pid
@@ -49,7 +49,7 @@ end
 -- @param opt table|nil { medForeldet = true } tar også med utsagn med foreldet rang. Bare for oppslag der
 --   verdien brukes som teknisk nøkkel (f.eks. landkode til flagg), aldri for opplysninger som vises.
 function p.hentAlleUtsagn(qid, pid, opt)
-	if not p.erGyldigId(qid) or not p.erGyldigId(pid) then
+	if not p.erGyldigId(qid) or not p.erGyldigId(pid) or not pid:match('^P[1-9]%d*$') then
 		return {}
 	end
 	local k = qid .. ':' .. pid

@@ -68,7 +68,7 @@ function p.finnElement(frame, args, opt)
 	end
 	if oppgitt and oppgitt ~= '' then
 		oppgitt = mw.text.trim(oppgitt)
-		if kjerne.erGyldigId(oppgitt) then
+		if oppgitt:match('^Q[1-9]%d*$') and kjerne.erGyldigId(oppgitt) then
 			info.egendefinert = (sidensQid ~= nil and oppgitt ~= sidensQid)
 			return oppgitt, info
 		end

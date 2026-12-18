@@ -72,7 +72,7 @@ end
 
 local function tabell(a, motor)
 	local sam = samlinger[a.grunnlag]
-	local skjema, domene
+	local skjema
 	if sam then
 		sjekk(not a.datakilde or a.datakilde == sam[3], 'Forventet datakilde ' .. sam[3])
 		skjema = {
@@ -81,7 +81,7 @@ local function tabell(a, motor)
 		}
 	else
 		sjekk(tabeller[a.grunnlag], 'Ukjent tabellgrunnlag «' .. a.grunnlag .. '»')
-		skjema, domene = motor.lastDefinisjon(tabeller[a.grunnlag])
+		skjema = motor.lastDefinisjon(tabeller[a.grunnlag])
 	end
 	if a.tittel then skjema.tittel = a.tittel end
 	local valg = numre(a, 'kolonne', sam and sam[2])
@@ -94,6 +94,7 @@ local function tabell(a, motor)
 		for _, kol in ipairs(skjema.kolonner) do maler[kol.id] = kol end
 		maler.plassering, maler.rekord = maler.plass, maler.merknad
 		local sett = {}
+		if maler.kilde and not maler.kilde.verdi then maler.kilde = maler.kilder end
 		skjema.kolonner = {}
 		for _, felt in ipairs(valg) do
 			local id, n = felt.id, felt.n
@@ -116,12 +117,25 @@ local function tabell(a, motor)
 			if id == 'rekord' then kol.kilder = nil end
 			table.insert(skjema.kolonner, kol)
 		end
-		if not sett.plass then skjema.radstil = nil end
-		if type(skjema.sorter) == 'string' and not sett[skjema.sorter] then skjema.sorter = nil end
+		if sett.kilder then
+			-- Når en egen kildekolonne er valgt, fjern fotnoter fra merknadskolonnen.
+			for _, kol in ipairs(skjema.kolonner) do
+				if kol.id ~= 'kilder' then kol.kilder = nil end
+			end
+		end
+		if skjema.radstil and not sett[skjema.radstil.kolonne] then skjema.radstil = nil end
+		local standard = skjema.sorter
+		if type(standard) == 'table' then standard = standard.kolonne end
+		if standard and not sett[standard] then skjema.sorter = nil end
 	end
 	if a.synkende then sjekk(a.sorter and (a.synkende == 'ja' or a.synkende == 'nei'), 'Angi sorter og synkende=ja eller nei') end
 	if a.sorter then
-		skjema.sorter = { kolonne = a.sorter == 'plassering' and 'plass' or a.sorter, synkende = a.synkende == 'ja' }
+		local id = a.sorter == 'plassering' and 'plass' or a.sorter
+		local sorter = { kolonne = id, synkende = a.synkende == 'ja' }
+		for _, kol in ipairs(skjema.kolonner) do
+			if kol.id == id and (kol.format == 'dato' or kol.format == 'år') then sorter.tall = false end
+		end
+		skjema.sorter = sorter
 	end
 	local _, _, problemer = motor.lastDefinisjon(skjema)
 	sjekk(#problemer == 0, table.concat(problemer, ' • '))

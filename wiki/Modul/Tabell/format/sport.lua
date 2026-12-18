@@ -91,7 +91,6 @@ end
 
 -- Målinger ---------------------------------------------------------------------------------------
 
-local SEKUND = 'Q11574'
 
 --- Sekunder -> «10,09» eller «3:09,62» (alltid to desimaler, som resultatlister).
 function M.tid(sn, opt)
@@ -105,13 +104,13 @@ function M.lengde(sn, opt)
 	return formater.formaterSnak(sn, 'tall', { desimaler = opt.desimaler })
 end
 
---- Tid eller lengde etter enheten. «Ingen verdi» er X for lengder (P2043); for tider overlates den
+--- Tid eller lengde etter egenskapen. «Ingen verdi» er X for lengder (P2043); for tider overlates den
 -- til reserven (DNF/DNS-merke).
 function M.maaling(sn, opt)
 	if sn and sn.snaktype == 'novalue' then
 		return sn.property == 'P2043' and 'X' or nil
 	end
-	if kjerne.snakEnhet(sn) == SEKUND then return M.tid(sn, opt) end
+	if sn and sn.property == 'P2781' then return M.tid(sn, opt) end
 	return M.lengde(sn, opt)
 end
 M['måling'] = M.maaling

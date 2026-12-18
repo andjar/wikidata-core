@@ -180,3 +180,54 @@ def test_unverified_heat_class_cannot_mix_in_other_rounds():
     env = ScribuntoEnv(store=store)
     out = env.invoke("Modul:Tabell/motor", "vis", args={1: "innledende_heat"})
     assert "Finalist" not in out and env.warnings
+
+
+@pytest.mark.parametrize("base,column", [("verv", "verv"), ("befolkning", "folketall")])
+def test_removing_default_sort_column_does_not_invalidate_recipe(base, column):
+    env = ScribuntoEnv()
+    out = env.invoke("Modul:WikidataOppskrift", "tabell",
+                     args={"grunnlag": base, "kolonne1": column, "visning": "dok"})
+    assert "wikitable" in out and not env.warnings
+
+
+def test_recipe_date_sorting_and_missing_values_last():
+    store = WikibaseStore(current_qid="Q1")
+    store.add_entity("Q1", claims={"P39": [
+        item("P39", "Q2"), item("P39", "Q3", qualifiers={"P580": sn("P580", "time", "+2020-01-01")}),
+        item("P39", "Q4", qualifiers={"P580": sn("P580", "time", "+2010-01-01")})]})
+    for i in range(2, 5):
+        store.add_entity(f"Q{i}", labels={"nb": f"Rolle{i}"})
+    env = ScribuntoEnv(store=store)
+    out = env.invoke("Modul:WikidataOppskrift", "tabell", args={"grunnlag": "verv", "sorter": "fra"})
+    assert out.index("Rolle4") < out.index("Rolle3") < out.index("Rolle2")
+
+
+@pytest.mark.parametrize("unit,amount", [("Q723733", "75000"), ("Q7727", "1.25"), ("1", "75")])
+def test_same_duration_format_in_heat_and_final(unit, amount):
+    store = WikibaseStore(current_qid="Q1")
+    store.add_entity("Q1", claims={"P527": [item("P527", "Q2")]})
+    store.add_entity("Q2", claims={"P710": [item("P710", "Q3", qualifiers={
+        "P2781": sn("P2781", "quantity", amount, unit=unit if unit == "1" else "http://www.wikidata.org/entity/" + unit)
+    })]})
+    env = ScribuntoEnv(store=store)
+    heat = env.invoke("Modul:Tabell/motor", "vis", args={1: "heat"})
+    final = env.invoke("Modul:Tabell/motor", "vis", args={1: "løp", "qid": "Q2"})
+    assert "1:15,00" in heat and "1:15,00" in final
+
+
+def test_a_property_id_is_not_a_valid_article_item():
+    store = WikibaseStore(current_qid="Q1")
+    store.add_entity("P50", labels={"nb": "Forfatteregenskap"})
+    env = ScribuntoEnv(store=store)
+    result = box(env, qid="P50")
+    assert "Forfatteregenskap" not in result and env.warnings
+    assert all(entity != "P50" for entity, _ in store.entity_usage)
+
+
+def test_repeated_source_columns_do_not_repeat_notes():
+    store = WikibaseStore(current_qid="Q1")
+    store.add_entity("Q1", claims={"P710": [item("P710", "Q2", references=[web()])]})
+    env = ScribuntoEnv(store=store)
+    out = env.invoke("Modul:WikidataOppskrift", "tabell", args={
+        "grunnlag": "individuell_tid", "kolonne1": "utøver", "kolonne2": "merknad", "kolonne3": "kilder"})
+    assert out.count("UNIQ--ref") == 1
