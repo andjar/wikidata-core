@@ -1,13 +1,8 @@
 -- Modul:WikidataKjerne/formater
--- Delt register av verdiformatere. Henter etiketter og forkortelser direkte fra Wikidata.
---
--- En formater får én snak (hovedverdi eller kvalifikator) og opsjoner, og returnerer
--- { tekst = wikitekst, noekkel = sammenligningsnøkkel, sortering = nøkkel for sorterbare tabeller (valgfri) }
--- eller nil:
---   F[navn] = function(snak, opt) ... end
--- opt.utsagn er utsagnet snaken hører til; formatere som viser periode, år eller usikkerhet leser
--- kvalifikatorene der. Domenemoduler (f.eks. Modul:Tabell/format/sport) lager egne formatere med
--- samme signatur og sender dem inn som opt.formatere; de går foran registeret her.
+-- Infobokser og tabeller bruker de samme funksjonene for å vise verdier.
+-- Et eget format, for eksempel for en løpstid, tar argumentene (snak, opt).
+-- Det kan gi en tabell med tekst, noekkel og sortering, eller nil når verdien
+-- ikke kan vises. Send slike funksjoner med i opt.formatere.
 --   formater.formaterSnak(snak, 'tall', { desimaler = 2 })      -- én verdi, f.eks. en kvalifikator
 --   formater.formaterUtsagn(utsagn, 'lenke', { frame = frame }) -- hovedverdien i et utsagn
 local kjerne = require('Modul:WikidataKjerne')
@@ -54,7 +49,7 @@ end
 
 local F = {}
 
---- Ren tekst-verdi (streng, ekstern ID eller enspråklig tekst) som trygg wikitekst.
+--- Viser en streng, en ekstern ID eller en enspråklig tekst uten å tolke den som wikitekst.
 local function tekstVerdi(v)
 	local raa
 	if type(v) == 'table' then
@@ -124,7 +119,7 @@ F['lenke med år'] = function(sn, opt)
 	return base
 end
 
---- Tall med norske skilletegn. Wikidatas siffer beholdes; opt.desimaler gir fast antall desimaler.
+--- Viser tallet med lokale skilletegn. Bruk opt.desimaler for et fast antall desimaler.
 F.tall = function(sn, opt)
 	local sv = kjerne.lesSnakVerdi(sn)
 	if sv.snaktype ~= 'value' then return nil end
@@ -295,7 +290,8 @@ F['rødliste'] = function(sn, opt)
 	return require('Modul:WikidataKjerne/rodliste').vis(sn, opt)
 end
 
---- Finner formateren `navn`: først i opt.formatere (domenemodul), så i registeret. nil hvis ukjent.
+--- Leter først etter funksjonen i formatere, deretter blant fellesformatene.
+-- Et ukjent navn gir nil. Uten navn brukes lenke.
 function p.finn(formatNavn, formatere)
 	if formatNavn == nil then return F.lenke end
 	local fn = formatere and formatere[formatNavn]
@@ -303,11 +299,12 @@ function p.finn(formatNavn, formatere)
 	return F[formatNavn]
 end
 
---- Formaterer én snak (hovedverdi eller kvalifikator).
--- @param sn table snak
--- @param formatNavn string|nil (standard 'lenke'; ukjent navn faller tilbake til 'lenke')
+--- Lager wikitekst av en hovedverdi eller en kvalifikator. Legg ved hele utsagnet
+-- i opt.utsagn hvis teksten også skal inneholde årstall, periode eller usikkerhet.
+-- @param sn table Verdien slik den står i utsagnet.
+-- @param formatNavn string|nil Manglende eller ukjent format gir «lenke».
 -- @param opt table|nil { utsagn, frame, desimaler, formatere, datoLenke, navnPaa, … }
--- @return { tekst, noekkel } | nil
+-- @return table|nil Resultatet har feltet tekst og kan ha en sorteringsnøkkel. Tom tekst gir nil.
 function p.formaterSnak(sn, formatNavn, opt)
 	local fn = p.finn(formatNavn, opt and opt.formatere) or F.lenke
 	local res = fn(sn, opt or {})
@@ -318,7 +315,8 @@ function p.formaterSnak(sn, formatNavn, opt)
 	return res
 end
 
---- Formaterer hovedverdien i ett utsagn med navngitt formater (standard: 'lenke').
+--- Formaterer hovedverdien. Resultatet fra formaterSnak får også med det opprinnelige
+-- utsagnet, en nøkkel for datosortering og en opplysning om rang. Tom tekst gir nil.
 function p.formaterUtsagn(s, formatNavn, opt)
 	local o = {}
 	for k, v in pairs(opt or {}) do o[k] = v end
@@ -333,6 +331,7 @@ function p.formaterUtsagn(s, formatNavn, opt)
 	return res
 end
 
+--- Gir tabellen med fellesformater. Legg egne formater i opt.formatere.
 function p.hentRegistry()
 	return F
 end

@@ -1,6 +1,6 @@
 -- Modul:WikidataKjerne/navn
--- Historiske steds- og institusjonsnavn (P1448 med P580-P582) på en gitt referansedato.
--- Lekker aldri referanser fra steds-elementet til artikkelens referanseliste.
+-- Finner navnet et sted eller en institusjon hadde på et bestemt tidspunkt.
+-- Kildene til selve navnet tas ikke med i artikkelens referanseliste.
 local dato = require('Modul:WikidataKjerne/dato')
 local snak = require('Modul:WikidataKjerne/snak')
 
@@ -41,12 +41,12 @@ local function kvalTid(s, pid)
 	return v and tidTilIntervall(v) or nil
 end
 
---- Finner referansedato fra første kilde i listen ('utsagn' eller egenskap på artikkelQid).
--- @param kilder table e.g. { 'utsagn', 'P569' }
+--- Finner datoen vi skal bruke når vi slår opp et historisk navn. Prøver kildene i oppgitt rekkefølge.
+-- @param kilder table for eksempel { 'utsagn', 'P569' }
 -- @param utsagn table|nil
 -- @param artikkelQid string|nil
--- @param kjerne table|nil Modul:WikidataKjerne (sendes inn for å unngå sirkulær require)
--- @param overstyrTidVerdi table|nil eksplisitt Wikibase tid-verdi (f.eks. fra valgt eller lokal dato)
+-- @param kjerne table|nil Modul:WikidataKjerne (sendes inn for å unngå at modulene laster hverandre)
+-- @param overstyrTidVerdi table|nil dato i Wikidata-format, for eksempel fra et felt i artikkelen
 function p.referansedato(kilder, utsagn, artikkelQid, kjerne, overstyrTidVerdi, krav)
 	for _, k in ipairs(kilder or {}) do
 		if type(k) == 'table' and k.tid then
@@ -84,7 +84,7 @@ end
 
 --- Finner historisk navn på `stedQid` som gjaldt på `refDato`.
 -- @return string|nil historisk navn (nil = bruk dagens etikett)
--- @return boolean true hvis årspresisjon overlapper et navneskifte (tvetydig)
+-- @return boolean true hvis vi bare kjenner året og navnet ble endret i løpet av det året
 function p.navnPaa(stedQid, refDato, kjerne, krav)
 	if not stedQid or not refDato then
 		return nil, false

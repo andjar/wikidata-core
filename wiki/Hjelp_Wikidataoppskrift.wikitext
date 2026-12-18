@@ -1,13 +1,15 @@
-Denne veiledningen gjelder prøvemalene. Alt gjøres i vanlig wikitekst – du trenger ikke kunne Lua. Begynn i en sandkasse.
+Du kan lage en infoboks eller en resultatliste med vanlig wikitekst. Begynn i en sandkasse på en wiki der prøvemalene er installert.
 
-== Jeg vil bruke en mal ==
-Prøv en finale med data fra OL i Paris.
+== Prøv en ferdig mal ==
+Lim inn disse to linjene og velg «Forhåndsvisning».
 <pre>{{Svømming finale|qid=Q117156561}}
 {{Referanser}}</pre>
-Uten <code>qid</code> hentes opplysninger om elementet som er koblet til siden du står på. Bruk <code><nowiki>{{Svømming stafett}}</nowiki></code> for lag. Er nasjon tom, mangler Wikidata tilhørigheten for akkurat dette løpet.
+Du skal få resultatene fra en svømmefinale i Paris. Tallet etter Q forteller hvilken finale du vil vise. I en artikkel som allerede er knyttet til riktig element på Wikidata, kan du sløyfe <code>qid</code>.
 
-== Jeg vil lage en egen infoboks ==
-Opprett en prøvemal, for eksempel «Mal:Infoboks bibliotek/sandkasse». Lim inn dette i malen.
+Prøv også <code><nowiki>{{Svømming stafett|qid=Q117156585}}</nowiki></code>. Da får hvert lag sin egen rad. Hvis feltet for nasjon er tomt, sjekk om det står på Wikidata hvem laget representerte i akkurat denne konkurransen.
+
+== Lag en infoboks for biblioteker ==
+Opprett siden «Mal:Infoboks bibliotek/sandkasse». Lim inn oppskriften og lagre malen.
 <pre>{{#invoke:WikidataOppskrift|infoboks
 |grunnlag=bygning
 |felt1=bilde
@@ -16,18 +18,21 @@ Opprett en prøvemal, for eksempel «Mal:Infoboks bibliotek/sandkasse». Lim inn
 |felt3=byggeår
 |felt4=kommune
 }}</pre>
-Forhåndsvis så denne teksten på en annen sandkasseside.
+Gå til en annen sandkasseside. Der kan du prøve malen med Deichman Bjørvika som eksempel.
 <pre>{{Infoboks bibliotek/sandkasse
 |qid=Q81027761
-|arkitekt=Lokalt navn
+|arkitekt=Eksempelnavn
 |bilde=uten
 }}</pre>
-Q81027761 er Deichman Bjørvika, men du kan bruke et hvilket som helst bibliotek. «Lokalt navn» skal nå stå ved «Tegnet av». Fjern arkitektlinjen for å se om Wikidata har et navn, og fjern bildelinjen for å få bildet tilbake.
+I forhåndsvisningen skal det nå stå «Eksempelnavn» ved «Tegnet av». Fjern linjen med <code>arkitekt</code> og se hvilket navn malen finner på Wikidata. Fjern deretter linjen med <code>bilde</code> for å se om det finnes et bilde.
 
-Du endrer rekkefølgen ved å bytte nummer. Så snart du oppgir minst ett felt, bestemmer du hele feltlisten selv. Uten feltliste får du alle standardfeltene for <code>bygning</code>, <code>historisk_bygning</code> eller <code>bok</code>. Bruk <code>grunnlag=tom</code> for å starte uten standardfelt.
+=== Velg felt og rekkefølge ===
+Tallet 2 i <code>etikett2</code> betyr at «Tegnet av» hører til <code>felt2</code>. Flytter du arkitekten til et annet nummer, må du også endre nummeret på etiketten.
 
-== Jeg vil lage en resultatliste ==
-Prøv denne i en ny prøvemal.
+Uten nummererte felt får du alle standardfeltene for <code>bygning</code>, <code>historisk_bygning</code> eller <code>bok</code>. Så snart du oppgir ett nummerert felt, må du selv ta med alle feltene du vil vise. Med <code>grunnlag=tom</code> velger du alltid feltene selv.
+
+== Lag en resultatliste ==
+Opprett «Mal:Min finale/sandkasse» og lagre denne oppskriften.
 <pre>{{#invoke:WikidataOppskrift|tabell
 |grunnlag=individuell_tid
 |kolonne1=plassering
@@ -35,14 +40,30 @@ Prøv denne i en ny prøvemal.
 |kolonne3=tid
 |kolonne4=kilder
 }}</pre>
-Legg til <code>|kolonne5=rekord</code> og forhåndsvis på nytt. Bruk <code>stafett</code> for lag og <code>innledende_heat</code> for deler merket som innledende heat. Bruk <code>heat</code> bare hvis alle aktuelle deler er heat.
+Prøv <code><nowiki>{{Min finale/sandkasse|qid=Q117156561}}</nowiki></code> på en annen side. Legg til <code>|kolonne5=rekord</code> i oppskriften og forhåndsvis resultatlisten på nytt.
 
-== Jeg vil rette én opplysning ==
-* Skriv en lokal verdi med kilde. Skriv <code>uten</code> i et infoboksfelt for å skjule det.
-* <code>kun_kildebelagt=ja</code> krever kilde til automatiske opplysninger. Skjulte fotnoter opphever ikke kravet. Kontroller selv at kilden dokumenterer verdien.
-* Prøv <code><nowiki>{{#invoke:WikidataKjerne|forklar|felt=befolkning|qid=Q585}}</nowiki></code> i sandkassen. Du får se hvilke utsagn som ble valgt.
-* På en datoside kan <code>erstatning=eksplisitt</code> og <code>utelat_hendelse=Q475557@P730</code> skjule én type hendelse uten å skjule andre hendelser om skipet. Bruk utsagns-ID for å skjule bare ett av flere treff.
-* Mangler datasiden, må en vedlikeholder kontrollere boten. Ikke skriv rettelser mellom start- og sluttmerket for botlisten – de blir overskrevet ved neste kjøring.
+Bruk <code>stafett</code> for lag og <code>innledende_heat</code> for innledende heat. Velger du <code>heat</code>, kan du også få med semifinaler og finaler.
 
-== Jeg vil dokumentere den nye malen ==
-Legg til <code>|visning=dok</code> i en kopi av oppskriften på dokumentasjonssiden. Bruk <code>|visning=templatedata</code> i forhåndsvisningen og kopier den viste teksten med begge taggene inn på dokumentasjonssiden. Fjern visningsvalget i selve malen.
+== Rett en opplysning ==
+* Skriv inn opplysningen og kilden i infoboksen. Skriv <code>uten</code> i feltet hvis du vil skjule det.
+* Med <code>kun_kildebelagt=ja</code> må opplysningene fra Wikidata ha kilde, også når du har skjult fotnotene. Sjekk selv om kilden dekker det som står i artikkelen.
+* Lurer du på hvorfor malen valgte akkurat dette folketallet for Oslo? Prøv <code><nowiki>{{#invoke:WikidataKjerne|forklar|felt=befolkning|qid=Q585}}</nowiki></code> i sandkassen.
+
+=== Rett én hendelse på en datoside ===
+En datoside handler om én dag. Listen over mulige hendelser ligger på en egen dataside som en bot oppdaterer. Skriv rettelsen i malen på datosiden. Endringer i selve listen kan forsvinne neste gang boten kjører.
+
+<pre>{{Datoside
+|dato=1940-04-08
+|erstatning=eksplisitt
+|utelat_hendelse=Q475557@P730
+|hendelser=
+* Skriv din egen omtale av forliset her og legg ved en kilde.
+}}</pre>
+Her skjuler vi treffene på P730 for skipet med nummer Q475557. Du kan fortsatt lenke til artikkelen om skipet uten å skjule andre hendelser. Bruk ID-en til et enkelt utsagn hvis du bare vil skjule ett av flere treff.
+
+== Skriv hjelpetekst til malen ==
+# Kopier oppskriften til dokumentasjonssiden og legg til <code>|visning=dok</code> i kopien. Da får du en oversikt over feltene.
+# Forhåndsvis en ny kopi med <code>|visning=templatedata</code>. Da får du hjelpeteksten som brukes i det visuelle redigeringsverktøyet.
+# Kopier alt fra og med <code>&lt;templatedata&gt;</code> til og med <code>&lt;/templatedata&gt;</code> til dokumentasjonssiden. Oppdater denne teksten når du endrer feltene.
+
+La selve malen stå uten <code>visning</code>.

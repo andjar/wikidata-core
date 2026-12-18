@@ -5,25 +5,30 @@
 |visning=dok}}
 <templatedata>
 {
-  "description": "bibliografi",
+  "description": "Viser verk av en forfatter. Listen bygger på en egen dataside.",
   "params": {
     "data": {
+      "description": "Oppgi hele sidetittelen, også navnerommet. Skill flere titler med komma.",
       "label": "Dataside",
       "type": "wiki-page-name"
     },
     "kun_kildebelagt": {
+      "description": "Skriv «ja» for å kreve kilde til opplysninger fra Wikidata.",
       "label": "Krev kilder",
       "type": "line"
     },
     "qid": {
+      "description": "Oppgi en Q-ID for å vise en annen tabell enn den som hører til siden.",
       "label": "Wikidata-element",
       "type": "string"
     },
     "rediger": {
+      "description": "Skriv «nei» for å skjule lenkene til redigering på Wikidata.",
       "label": "Vis redigeringslenker",
       "type": "line"
     },
     "tittel": {
+      "description": "Skriv «nei» for å skjule tittelen.",
       "label": "Vis tittel",
       "type": "line"
     }

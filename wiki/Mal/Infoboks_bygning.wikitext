@@ -5,7 +5,7 @@
 |visning=dok}}
 <templatedata>
 {
-  "description": "bygning med automatisk Wikidata-henting og kildeintegrering.",
+  "description": "Viser opplysninger om en bygning. Malen henter opplysninger fra Wikidata for felt du lar stå tomme.",
   "format": "block",
   "maps": {
     "wikidata": {
@@ -40,12 +40,12 @@
   ],
   "params": {
     "alt": {
-      "description": "Alternativ tekst som beskriver bildet for skjermlesere.",
+      "description": "Beskriv det viktigste i bildet for lesere som ikke ser det.",
       "label": "Alt-tekst",
       "type": "line"
     },
     "arkitekt": {
-      "description": "Arkitekt (hentes fra Wikidata P84 hvis tom; skriv «uten» for å skjule).",
+      "description": "La feltet stå tomt for å hente opplysningen fra Wikidata (P84). Skriv «uten» for å skjule feltet.",
       "label": "Arkitekt",
       "suggestedvalues": [
         "uten"
@@ -53,7 +53,7 @@
       "type": "line"
     },
     "bilde": {
-      "description": "Filnavn for bilde, med eller uten «Fil:»; hentes fra Wikidata (P18) hvis tom. Skriv «uten» for å skjule.",
+      "description": "Skriv filnavnet med eller uten «Fil:». La feltet stå tomt for å bruke bildet fra Wikidata (P18), eller skriv «uten» for å skjule bildet.",
       "label": "Bilde",
       "suggestedvalues": [
         "uten"
@@ -61,18 +61,18 @@
       "type": "wiki-file-name"
     },
     "bildestørrelse": {
-      "description": "Bildebredde, f.eks. «250» eller «250px» (standard 220px).",
+      "description": "Oppgi bredden i piksler, for eksempel 250. Vanlig bredde er 220 piksler.",
       "label": "Bildestørrelse",
       "type": "line"
     },
     "bildetekst": {
-      "description": "Bildetekst under hovedbildet.",
+      "description": "Skriv teksten som skal stå under bildet.",
       "label": "Bildetekst",
       "type": "content"
     },
     "bredde": {
-      "description": "Bredere boks: «bred» eller «ekstrabred».",
-      "label": "Bredde",
+      "description": "Skriv «bred» eller «ekstrabred» hvis du trenger mer plass.",
+      "label": "Bredde på infoboksen",
       "suggestedvalues": [
         "bred",
         "ekstrabred"
@@ -80,7 +80,7 @@
       "type": "line"
     },
     "byggeår": {
-      "description": "Oppført (hentes fra Wikidata P571 hvis tom; skriv «uten» for å skjule).",
+      "description": "La feltet stå tomt for å hente opplysningen fra Wikidata (P571). Skriv «uten» for å skjule feltet.",
       "label": "Oppført",
       "suggestedvalues": [
         "uten"
@@ -88,7 +88,7 @@
       "type": "line"
     },
     "høyde": {
-      "description": "Høyde (hentes fra Wikidata P2048 hvis tom; skriv «uten» for å skjule).",
+      "description": "La feltet stå tomt for å hente opplysningen fra Wikidata (P2048). Skriv «uten» for å skjule feltet.",
       "label": "Høyde",
       "suggestedvalues": [
         "uten"
@@ -96,15 +96,15 @@
       "type": "line"
     },
     "kategorier": {
-      "description": "Sett til «nei» for å slå av automatiske artikkelkategorier fra infoboksen.",
-      "label": "Kategorier",
+      "description": "Skriv «nei» hvis infoboksen ikke skal legge artikkelen i kategorier automatisk.",
+      "label": "Legg til kategorier",
       "suggestedvalues": [
         "nei"
       ],
       "type": "line"
     },
     "kommune": {
-      "description": "Kommune (hentes fra Wikidata P131 hvis tom; skriv «uten» for å skjule).",
+      "description": "La feltet stå tomt for å hente opplysningen fra Wikidata (P131). Skriv «uten» for å skjule feltet.",
       "label": "Kommune",
       "suggestedvalues": [
         "uten"
@@ -112,15 +112,15 @@
       "type": "line"
     },
     "kun_kildebelagt": {
-      "description": "Sett til «ja» for å bare vise Wikidata-opplysninger som har en ekstern kilde.",
-      "label": "Kun_kildebelagt",
+      "description": "Skriv «ja» for å utelate opplysninger fra Wikidata som mangler en brukbar kilde.",
+      "label": "Krev kilde",
       "suggestedvalues": [
         "ja"
       ],
       "type": "line"
     },
     "land": {
-      "description": "Land (hentes fra Wikidata P17 hvis tom; skriv «uten» for å skjule).",
+      "description": "La feltet stå tomt for å hente opplysningen fra Wikidata (P17). Skriv «uten» for å skjule feltet.",
       "label": "Land",
       "suggestedvalues": [
         "uten"
@@ -128,12 +128,12 @@
       "type": "line"
     },
     "navn": {
-      "description": "Overskrift i infoboksen; hentes fra sidetittelen eller Wikidata hvis tom.",
+      "description": "Skriv en overskrift hvis du vil bruke et annet navn enn det malen foreslår.",
       "label": "Navn",
       "type": "line"
     },
     "nettsted": {
-      "description": "Nettsted (hentes fra Wikidata P856 hvis tom; skriv «uten» for å skjule).",
+      "description": "La feltet stå tomt for å hente opplysningen fra Wikidata (P856). Skriv «uten» for å skjule feltet.",
       "label": "Nettsted",
       "suggestedvalues": [
         "uten"
@@ -141,26 +141,26 @@
       "type": "line"
     },
     "qid": {
-      "description": "Overstyr Wikidata-element (f.eks. Q41406) for boksen.",
-      "label": "Qid",
+      "description": "La feltet stå tomt for å bruke elementet som er knyttet til siden. Du kan også oppgi en Q-ID, for eksempel Q585 for Oslo.",
+      "label": "Wikidata-element",
       "type": "string"
     },
     "referanser": {
-      "description": "Sett til «nei» for å skjule automatiske Wikidata-referanser i denne boksen.",
-      "label": "Referanser",
+      "description": "Skriv «nei» for å skjule fotnoter fra Wikidata. Krav om kilde gjelder fortsatt.",
+      "label": "Vis fotnoter fra Wikidata",
       "suggestedvalues": [
         "nei"
       ],
       "type": "line"
     },
     "uten_ref": {
-      "description": "Kommaseparert liste over feltnavn der automatisk Wikidata-referanse skal skjules.",
-      "label": "Uten_ref",
+      "description": "Oppgi hvilke felt som skal vises uten fotnoter fra Wikidata. Skill navnene med komma.",
+      "label": "Felt uten fotnoter",
       "type": "line"
     },
     "wikidata": {
-      "description": "Sett til «nei» for å slå av all henting fra Wikidata i denne boksen.",
-      "label": "Wikidata",
+      "description": "Skriv «nei» hvis du vil fylle ut infoboksen selv.",
+      "label": "Hent opplysninger fra Wikidata",
       "suggestedvalues": [
         "nei"
       ],

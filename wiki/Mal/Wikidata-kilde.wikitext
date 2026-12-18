@@ -4,18 +4,18 @@
 <!-- Mal:Wikidata-kilde/dok -->
 <templatedata>
 {
-	"description": "Setter inn synkronisert <ref>-fotnote fra Wikidata for en gitt egenskap (f.eks. etter punktum i brødtekst).",
+	"description": "Setter inn en fotnote fra Wikidata. Bruk malen hvis du vil plassere henvisningen etter punktum.",
 	"format": "inline",
 	"params": {
 		"1": {
 			"label": "Egenskap",
-			"description": "Wikidata-egenskap (f.eks. P1082).",
+			"description": "Oppgi egenskapens P-nummer, for eksempel P1082 for folketall.",
 			"type": "string",
 			"required": true
 		},
 		"qid": {
 			"label": "Wikidata-ID",
-			"description": "Valgfri Q-ID; bruker sidens eget element hvis tom.",
+			"description": "Oppgi en Q-ID bare hvis kilden gjelder et annet element enn det som er knyttet til siden.",
 			"type": "string"
 		}
 	},

@@ -2,96 +2,118 @@
 Se [[Hjelp:Wikidataoppskrift]].
 <templatedata>
 {
-  "description": "Hendelser på en dato, med plass til manuelle tillegg.",
+  "description": "Viser hva som skjedde på en bestemt dato. Du kan legge til egne opplysninger i hver del av siden.",
   "format": "block",
   "params": {
     "dato": {
-      "label": "Dato i formatet ÅÅÅÅ-MM-DD",
-      "type": "line"
+      "label": "Dato",
+      "type": "line",
+      "description": "Skriv for eksempel 1940-04-08 eller 8. april 1940. Uten dato bruker malen sidetittelen."
     },
     "data": {
-      "label": "Dataside eller kommaseparerte sidetitler",
-      "type": "line"
+      "label": "Dataside",
+      "type": "line",
+      "description": "Oppgi hele sidetittelen hvis listen ligger et annet sted enn på Mal:Datoside/data/ÅÅÅÅ-MM-DD. Skill flere titler med komma."
     },
     "uke": {
-      "label": "Vis ukenummer (ja)",
-      "type": "line"
+      "label": "Vis ukenummer",
+      "type": "line",
+      "description": "Skriv «ja» for å ta med ukenummeret."
     },
     "ramme": {
-      "label": "Vis innledning og referanseliste (nei for å skjule)",
-      "type": "line"
+      "label": "Vis hele siden",
+      "type": "line",
+      "description": "Skriv «nei» for å vise bare de enkelte avsnittene, uten blant annet innledning og referanseliste."
     },
     "navigasjon": {
-      "label": "Vis navigasjon (nei for å skjule)",
-      "type": "line"
+      "label": "Lenker til andre datoer",
+      "type": "line",
+      "description": "Skriv «nei» for å skjule lenkene til dagen før og dagen etter."
     },
     "kart": {
-      "label": "Vis kart (nei for å skjule)",
-      "type": "line"
+      "label": "Kart over hendelser",
+      "type": "line",
+      "description": "Skriv «nei» for å skjule kartet."
     },
     "fødekart": {
-      "label": "Vis føde- og dødssteder på kart (ja)",
-      "type": "line"
+      "label": "Kart over fødesteder og dødssteder",
+      "type": "line",
+      "description": "Skriv «ja» for å vise kartet."
     },
     "rediger": {
-      "label": "Vis redigeringslenker (ja)",
-      "type": "line"
+      "label": "Redigeringslenker",
+      "type": "line",
+      "description": "Skriv «ja» for å vise lenker til redigering på Wikidata."
     },
     "utelat": {
-      "label": "Utelat hele elementer (Q-ID-er)",
-      "type": "line"
+      "label": "Skjul hele elementer",
+      "type": "line",
+      "description": "Oppgi Q-ID for hvert element du vil utelate fra den automatiske listen."
     },
     "utelat_hendelse": {
-      "label": "Utelat nøkkel eller utsagns-ID",
-      "type": "line"
+      "label": "Skjul bestemte hendelser",
+      "type": "line",
+      "description": "Oppgi for eksempel Q475557@P730 for å skjule alle treff på denne egenskapen for skipet. Bruk ID-en til utsagnet for å skjule bare ett treff."
     },
     "erstatning": {
-      "label": "Bruk eksplisitt for å beholde hendelser ved manuelle lenker",
-      "type": "line"
+      "label": "Behold andre hendelser",
+      "type": "line",
+      "description": "Skriv «eksplisitt» hvis en lenke i din egen tekst ikke skal skjule andre treff om samme emne. Velg da selv hva du vil skjule med utelat_hendelse."
     },
     "kun_kildebelagt": {
-      "label": "Krev godkjent kilde (ja)",
-      "type": "line"
+      "label": "Krev kilde",
+      "type": "line",
+      "description": "Skriv «ja» for å utelate opplysninger fra Wikidata som mangler en brukbar kilde."
     },
     "feilsøk": {
-      "label": "Vis klassifisering (ja)",
-      "type": "line"
+      "label": "Vis hvordan hendelsene er sortert",
+      "type": "line",
+      "description": "Skriv «ja» for å se hvilken type hendelse malen har valgt for hvert treff."
     },
     "hendelser": {
-      "label": "Manuelt innhold i seksjonen «Hendelser»",
-      "type": "content"
+      "label": "Hendelser",
+      "type": "content",
+      "description": "Det du skriver her, vises først under «Hendelser». Bruk en stjerne foran hvert punkt."
     },
     "fødsler": {
-      "label": "Manuelt innhold i seksjonen «Fødsler»",
-      "type": "content"
+      "label": "Fødsler",
+      "type": "content",
+      "description": "Det du skriver her, vises først under «Fødsler». Bruk en stjerne foran hvert punkt."
     },
     "dødsfall": {
-      "label": "Manuelt innhold i seksjonen «Dødsfall»",
-      "type": "content"
+      "label": "Dødsfall",
+      "type": "content",
+      "description": "Det du skriver her, vises først under «Dødsfall». Bruk en stjerne foran hvert punkt."
     },
     "tiltredelser": {
-      "label": "Manuelt innhold i seksjonen «Tiltredelser»",
-      "type": "content"
+      "label": "Tiltredelser",
+      "type": "content",
+      "description": "Det du skriver her, vises først under «Tiltredelser». Bruk en stjerne foran hvert punkt."
     },
     "priser": {
-      "label": "Manuelt innhold i seksjonen «Priser»",
-      "type": "content"
+      "label": "Priser",
+      "type": "content",
+      "description": "Det du skriver her, vises først under «Priser». Bruk en stjerne foran hvert punkt."
     },
     "opprettet": {
-      "label": "Manuelt innhold i seksjonen «Opprettet»",
-      "type": "content"
+      "label": "Opprettet",
+      "type": "content",
+      "description": "Det du skriver her, vises først under «Opprettet». Bruk en stjerne foran hvert punkt."
     },
     "verk": {
-      "label": "Manuelt innhold i seksjonen «Verk»",
-      "type": "content"
+      "label": "Verk",
+      "type": "content",
+      "description": "Det du skriver her, vises først under «Verk». Bruk en stjerne foran hvert punkt."
     },
     "milepæler": {
-      "label": "Manuelt innhold i seksjonen «Milepæler»",
-      "type": "content"
+      "label": "Milepæler",
+      "type": "content",
+      "description": "Det du skriver her, vises først under «Milepæler». Bruk en stjerne foran hvert punkt."
     },
     "annet": {
-      "label": "Manuelt innhold i seksjonen «Annet»",
-      "type": "content"
+      "label": "Annet",
+      "type": "content",
+      "description": "Det du skriver her, vises først under «Annet». Bruk en stjerne foran hvert punkt."
     }
   }
 }

@@ -21,7 +21,11 @@
 --   kart      = nei for å skjule kartet over hendelser
 --   fødekart  = ja for å vise kart over fødesteder og dødssteder
 --   rediger   = ja for å vise redigeringslenkene til Wikidata
---   feilsøk   = ja for å vise hvordan klassene ble klassifisert
+--   feilsøk   = ja for å se hvilken type hendelse modulen valgte for hvert treff
+--   uke       = ja for å vise ukenummer
+--   erstatning = eksplisitt for å beholde automatiske treff selv om teksten lenker til samme artikkel
+--   utelat_hendelse = nøkkelen til en hendelse (Q…@P…) eller ID-en til ett bestemt utsagn
+--   kun_kildebelagt = ja for å kreve kilde til hendelser fra Wikidata
 
 local p = {}
 
@@ -264,6 +268,8 @@ end
 
 -- Hovedfunksjon ----------------------------------------------------------------------
 
+--- Bygger siden for datoen i parameteren dato eller i sidetittelen. Leser listen fra
+-- datasiden, sjekker datoene på Wikidata og legger inn manuell tekst først i hver del.
 function p.side(frame)
 	local args = getArgs(frame)
 	local title = mw.title.getCurrentTitle()

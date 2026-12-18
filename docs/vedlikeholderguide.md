@@ -1,105 +1,79 @@
-# Vedlikeholderguide: Felles infoboksplattform og `Modul:WikidataKjerne`
+# Vedlikehold av maler og moduler
 
-> Begynn med [oppskrifter uten Lua](oppskrifter.md). Se også [prøvedrift og tilbakeføring](pilot.md) og [teknisk oversikt](architecture.md).
+Skal du lage en mal med felt som allerede finnes? Begynn med [oppskriftene](oppskrifter.md). Her ser vi på hva du kan gjøre når du må endre et felt, en regel eller selve modulen.
 
-Denne guiden forklarer hvordan infoboks- og Wikidata-plattformen for norsk Wikipedia er bygd opp, og hvordan du bruker den til å lage og vedlikeholde infobokser, tabeller og brødtekstmaler. Pilotversjonen dekker biografi, forfatter, person med verv, norsk kommune, bygning og bok. Motoren er laget for å kunne ta imot flere familier (film, organisasjon, art osv.), men disse er ikke prøvd ennå.
+## Hvor skal jeg gjøre endringen?
 
-Guiden er delt i **tre nivåer** etter hvor mye du trenger å kunne:
+| Jeg vil … | Begynn her |
+| --- | --- |
+| endre en melding, en kategori eller måten datoer lenkes på | [i18n.json](../wiki/Modul/WikidataKjerne/data/i18n.json) |
+| endre hvilke kilder som prioriteres | [kildescore.json](../wiki/Modul/WikidataKjerne/data/kildescore.json) |
+| legge til et felt som flere maler kan bruke | [egenskaper.lua](../wiki/Modul/WikidataKjerne/egenskaper.lua) |
+| endre radene i én infoboks | Skjemaet for [biografier](../wiki/Modul/Infoboks/biografi.lua), [kommuner](../wiki/Modul/Infoboks/norsk_kommune.lua) eller en annen mal i samme mappe |
+| endre en rad som flere infobokser bruker | [person.lua](../wiki/Modul/Infoboks/felles/person.lua), [sted.lua](../wiki/Modul/Infoboks/felles/sted.lua) og [filtre.lua](../wiki/Modul/Infoboks/felles/filtre.lua) |
+| endre rekkefølgen på kolonnene i en tabell | Tabelldefinisjonen, for eksempel [verv.lua](../wiki/Modul/Tabell/verv.lua) |
+| finne ut hvorfor et utsagn ble valgt | [utvalg.lua](../wiki/Modul/WikidataKjerne/utvalg.lua) og [kilde.lua](../wiki/Modul/WikidataKjerne/kilde.lua) |
+| prøve en ny versjon av en mal eller gå tilbake til den gamle | [Prøvedrift og tilbakeføring](pilot.md) |
+| tilpasse modulene til en annen språkutgave | [Den engelske veiledningen](architecture.md) og [sprak.json](../wiki/Modul/WikidataKjerne/data/sprak.json) |
 
-| Nivå | For hvem | Du endrer |
-| :--- | :--- | :--- |
-| 1 | Redaktører som vil justere praksis | JSON-filer (tekst, kategorier, kilderangering) – ingen Lua |
-| 2 | Malvedlikeholdere | Skjemaer for infobokser og tabeller – enkel, deklarativ Lua |
-| 3 | Modulutviklere | Selve kjernen og motorene |
+## Følg et folketall fra Wikidata til artikkelen
 
-Vil du bare lage en mal, holder det med [oppskriftene](oppskrifter.md).
+Hvorfor viser infoboksen bare ett folketall når Wikidata har mange? Prøv dette i forhåndsvisningen.
 
----
+```wikitext
+{{#invoke:WikidataKjerne|forklar|felt=befolkning|qid=Q585}}
+```
 
-## Slik henger hele plattformen sammen
+Q585 er Oslo. Hvert *utsagn* om folketall (P1082) kan ha et tidspunkt (P585) og opplysninger om hvilken del av kommunen tallet gjelder (P518). Slike tilleggsopplysninger kalles *kvalifikatorer*. Kildene hører til det enkelte utsagnet.
 
-Enten en mal handler om en kommune, en bygning, en film eller en person, følger alle den samme enkle flyten – med **ett `#invoke`-kall per infoboks**:
+1. Feltet `befolkning` i [feltlisten](../wiki/Modul/WikidataKjerne/egenskaper.lua) utelater tall som gjelder en del av området. Mangler det et tall for hele kommunen, blir feltet tomt.
+2. [Kommuneinfoboksen](../wiki/Modul/Infoboks/felles/sted.lua) og [Befolkning](../wiki/Modul/Befolkning.lua) bruker `hentBefolkning` for å velge ett tall med kilde. Funksjonen tar hensyn til både rang og tidspunkt.
+3. [Befolkningstabellen](../wiki/Modul/Tabell/befolkning.lua) bruker den samme regelen om delområder. Den viser utviklingen over tid og kan derfor ha mange rader.
 
-1. **Malen** (f.eks. `Mal:Infoboks biografi` eller `Mal:Infoboks norsk kommune`) er bare én linje, `{{#invoke:Infoboks/motor|vis|biografi}}`, som ber motoren tegne riktig skjema.
-2. **Skjemaet** (under `Modul:Infoboks/<navn>`) er en enkel, deklarativ liste over hvilke rader og seksjoner boksen består av, hva feltene heter lokalt, og hvordan manglende felt eventuelt hentes fra Wikidata.
-3. **Fellesmotoren** ([motor.lua](../wiki/Modul/Infoboks/motor.lua)) leser artikkelparametrene i én gjennomgang, lar lokale verdier gå foran Wikidata, advarer mot ukjente parameternavn, kobler inn stilarket ([styles.css](../wiki/Modul/Infoboks/styles.css)) og bygger én ryddig HTML-tabell (Parsoid-ren, uten wikitekst-hacks).
-4. **Wikidata-kjernen** (`Modul:WikidataKjerne/*`) utfører smale Wikidata-oppslag, formaterer tall/datoer/stedsnavn, løser konflikter mellom motstridende påstander, genererer kategorier og lager sammenslåtte CS1-referanser for `== Referanser ==`.
-5. **Policyfilene** (`Modul:WikidataKjerne/data/*.json`) samler norsk språkdrakt, kilderangering, datolenking og på/av-brytere på ett sted.
+`forklar` viser utvalget fra Wikidata. Hvis artikkelen viser noe annet, se også etter en verdi i selve malkallet. Prøv å bytte ut `felt=befolkning` med `egenskap=P1082`. Da ser du hva som skjer uten særreglene for folketall.
 
-### Oversikt over filene
+## Endre felles innstillinger
 
-| Område | Fil / plassering | Ansvar |
-| :--- | :--- | :--- |
-| Redaksjonell policy og språk | [i18n.json](../wiki/Modul/WikidataKjerne/data/i18n.json), [kildescore.json](../wiki/Modul/WikidataKjerne/data/kildescore.json) | Norsk tekst, kategoribrytere, datolenking og kilderangering |
-| Infoboksmotor og visning | [motor.lua](../wiki/Modul/Infoboks/motor.lua), [liste.lua](../wiki/Modul/Infoboks/liste.lua), [styles.css](../wiki/Modul/Infoboks/styles.css) | Felles rendring, overstyring, lister, mørk modus og mobilvisning |
-| Infoboksskjemaer | `wiki/Modul/Infoboks/*.lua` (f.eks. [biografi.lua](../wiki/Modul/Infoboks/biografi.lua), [norsk_kommune.lua](../wiki/Modul/Infoboks/norsk_kommune.lua)) | Radoppsett for hver enkelt infoboksfamilie |
-| Delte feltgrupper | [person.lua](../wiki/Modul/Infoboks/felles/person.lua), [sted.lua](../wiki/Modul/Infoboks/felles/sted.lua), [filtre.lua](../wiki/Modul/Infoboks/felles/filtre.lua) | Gjenbrukbare byggesteiner (fødsel/død, folketall, filtre m.m.) |
-| Wikidata-kjernen | [WikidataKjerne.lua](../wiki/Modul/WikidataKjerne.lua), [utvalg.lua](../wiki/Modul/WikidataKjerne/utvalg.lua), [kilde.lua](../wiki/Modul/WikidataKjerne/kilde.lua), [dato.lua](../wiki/Modul/WikidataKjerne/dato.lua), [navn.lua](../wiki/Modul/WikidataKjerne/navn.lua), [kategori.lua](../wiki/Modul/WikidataKjerne/kategori.lua), [formater.lua](../wiki/Modul/WikidataKjerne/formater.lua), [snak.lua](../wiki/Modul/WikidataKjerne/snak.lua), [definisjon.lua](../wiki/Modul/WikidataKjerne/definisjon.lua) | Spørremotor, konfliktløsning, kildesyntese, datoer, historiske navn, kategorier, verdiformatering, kvalifikatorlesing og felles lasting/kontroll av definisjoner |
-| Tabellmotor | [Tabell/motor.lua](../wiki/Modul/Tabell/motor.lua), [Tabell/format/sport.lua](../wiki/Modul/Tabell/format/sport.lua), definisjoner i `wiki/Modul/Tabell/*.lua` | Deklarative Wikidata-tabeller (se [sports/README.md](../sports/README.md)) |
-| Frittstående brødtekst/overgangsmaler | [Befolkning.lua](../wiki/Modul/Befolkning.lua), [Rodliste_Wikidata.lua](../wiki/Modul/Rodliste_Wikidata.lua) | `{{Befolkning}}`, `{{Wikidata-kilde}}` og domeneeksempel (rødliste i taksoboks) |
+### Datoer og kategorier
 
----
+I [i18n.json](../wiki/Modul/WikidataKjerne/data/i18n.json) velger du hvordan infoboksene skal lenke datoer. Endre `lenking` under `dato`. Datoer i fotnoter, som besøksdato og arkivdato, får ingen lenke.
 
-## Nivå 1: Redaksjonelle innstillinger (kun JSON – ingen Lua)
+| Verdi | Når det finnes en artikkel om datoen | Når det ikke finnes en artikkel om datoen |
+| --- | --- | --- |
+| `ingen` (standard) | `22. juli 2011` | `12. desember 1863` |
+| `spesifikk_hvis_finnes` | `[[22. juli 2011]]` | `12. desember 1863` |
+| `spesifikk` | `[[22. juli 2011]]` | `[[12. desember 1863]]` |
+| `dag_og_aar` | `[[22. juli]] [[2011]]` | `[[12. desember]] [[1863]]` |
 
-Faktadata som tidligere måtte vedlikeholdes i store manuelle tabeller – nettadresser til oppslagsverk (`P1630`), tilknyttet kildeverk (`P9073`), utgiver (`P123`), språknavn (`mw.language.fetchLanguageName`) og forkortelser (`P1813`) – hentes i hovedsak fra Wikidata og MediaWiki.
+Under `kategorier` står kategorinavnene uten «Kategori:». Du kan for eksempel endre navnet på vedlikeholdskategorien `motstridendeWikidata` eller skrive `""` for å utelate den. Avklar endringer i kategorinavn med dem som følger opp artiklene.
 
-JSON-filene under `Modul:WikidataKjerne/data/` inneholder derfor først og fremst redaksjonell praksis og norsk brukergrensesnitt. Unntaket er en liten hurtigtabell (`vanligeAutoriteter` i `kildescore.json`) med URL-mønstre for de mest brukte ID-egenskapene. Den sparer oppslag, men går foran det som står på Wikidata. Kontroller mønstrene mot P1630 når du oppdaterer filen.
+Under `automatiskeKategorier` velger du hvilke regler som skal gjelde. I prøveversjonen er `foedslerOgDoedsfall` slått på. Reglene for lærested (`almaMater`), parti, embete og takson er slått av. Når en regel er slått av, hopper modulen over oppslagene for denne regelen.
 
-### 1.1 `i18n.json` – tekst, kategorier og policybrytere
+### Hvilken kilde får fotnoten?
 
-I [i18n.json](../wiki/Modul/WikidataKjerne/data/i18n.json) styrer du:
+I [kildescore.json](../wiki/Modul/WikidataKjerne/data/kildescore.json) betyr lavere poengsum høyere prioritet. Poengene brukes til å velge mellom kilder. En bidragsyter må fortsatt sjekke om kilden er pålitelig og dekker opplysningen.
 
-* **Navn på sporings- og artikkelkategorier (`"kategorier"`):**
-  Endre kategorinavnet direkte (uten prefikset `Kategori:`), eller sett verdien til `""` for å slå av en kategori over hele wikien – inkludert `"motstridendeWikidata"` (`Artikler med motstridende opplysninger på Wikidata`).
-* **Datolenking i infobokser (`"dato.lenking"`):**
+* `domeneScore`, `enhetScore` og `spraakScore` gir poeng etter nettsted, verk eller utgiver og språk.
+* `ekskluderEgenskaper`, `ekskluderDomener` og `ekskluderEnheter` utelukker blant annet henvisninger tilbake til Wikipedia.
+* `maksKilder` angir hvor mange kilder som normalt skal vises per utsagn. Noen maler setter en egen grense. `Befolkning` ber for eksempel om én kilde.
+* `vanligeAutoriteter` inneholder lenkemønstre for noen vanlige eksterne ID-er. Disse går foran mønsteret på Wikidata. Sammenlign med P1630 når du endrer dem.
 
-| Verdi for `"dato.lenking"` | Dato som har egen artikkel (22. juli 2011) | Dato uten egen artikkel (12. desember 1863) |
-| :--- | :--- | :--- |
-| `"ingen"` *(standard)* | `22. juli 2011` | `12. desember 1863` |
-| `"spesifikk_hvis_finnes"` | `[[22. juli 2011]]` | `12. desember 1863` *(unngår rødlenker)* |
-| `"spesifikk"` | `[[22. juli 2011]]` | `[[12. desember 1863]]` |
-| `"dag_og_aar"` | `[[22. juli]] [[2011]]` | `[[12. desember]] [[1863]]` |
+For andre ID-er kan [kildemodulen](../wiki/Modul/WikidataKjerne/kilde.lua) slå opp lenkemønsteret og det tilhørende oppslagsverket på Wikidata. Den kan også lage en henvisning fra en nettadresse (P854) eller et verk (P248). En henvisning til et verk alene hjelper lite hvis modulen ikke finner tittelen. Da kan den velge en annen kilde.
 
-  *Merk:* Datoer i referanselisten (`Besøkt ...`, `Arkivert ...`) berøres aldri – de forblir alltid rene og ulenkede.
+### Hvilken verdi blir vist når kildene er uenige?
 
-* **Automatiske artikkelkategorier (`"automatiskeKategorier"`):**
-  ```json
-  "automatiskeKategorier": {
-  	"foedslerOgDoedsfall": true,
-  	"almaMater": false,
-  	"parti": false,
-  	"embete": false,
-  	"takson": false
-  }
-  ```
-  Når en bryter står som `false`, hoppes regelen over *før* det gjøres et eneste Wikidata-oppslag (null ytelseskostnad mens den er avslått).
+Tenk deg at to utsagn gir ulike folketall for samme dato. Slik går [utvalgsmodulen](../wiki/Modul/WikidataKjerne/utvalg.lua) fram når feltet skal vise én verdi.
 
-### 1.2 `kildescore.json` – prioritering og konflikthåndtering av kilder
+1. Den utelater foreldede utsagn og sjekker vilkårene for feltet.
+2. Den prøver utsagn med foretrukket rang før utsagn med normal rang. Innenfor samme rang velger den dato etter regelen for feltet. Et nyere tall med normal rang går derfor ikke automatisk foran et eldre tall med foretrukket rang.
+3. Krever feltet kilde, faller utsagn uten brukbar kilde bort. Hvis ingen på dette nivået oppfyller kravet, prøver modulen neste dato eller rang blant utsagnene den har hentet.
+4. Står flere verdier likt, får et utsagn med kilde forrang. Deretter teller kildens poengsum. To ulike verdier på samme nivå regnes som en konflikt. Flere kilder til samme verdi gir ingen konflikt.
 
-I [kildescore.json](../wiki/Modul/WikidataKjerne/data/kildescore.json) betyr **lavere tall høyere prioritet**:
+Med `rang = 'beste'` henter modulen bare den høyeste rangen som finnes. Den kan da ikke gå videre til normal rang hvis alle foretrukne utsagn mangler kilde. Bruk `rang = 'alle'` når begge rangene skal vurderes.
 
-* `"maksKilder"` / `"maksKilderProsa"`: Antall kilder per påstand i infobokser og i brødtekst (standard `1`).
-* `"domeneScore"`: Poeng per domene eller TLD (`ssb.no: 1`, `snl.no: 2`, generiske `.com`: `16`).
-* `"enhetScore"`: Poeng per kildeverk/utgiver på Wikidata (`Q2367019` SSB: `1`, `Q36578` GND: `35`).
-* `"spraakScore"`: Poeng per kildespråk (`nb`/`nn`: `1`, `da`/`sv`: `5`, `en`: `10`).
-* `"ekskluderEgenskaper"`, `"ekskluderDomener"`, `"ekskluderEnheter"`: Blokkerer sirkulære eller uønskede kilder (`P143` «importert fra Wikipedia», Wikipedia-adresser og meta-kataloger som VIAF `Q54919`).
+## Lag eller endre en infoboks
 
-#### Hvordan løses motstridende verdier på Wikidata?
-
-Når samme egenskap har flere *ulike* verdier med forskjellig kilde:
-
-1. **Wikidata-rang går først:** `preferred` slår alltid `normal` (og `deprecated` ignoreres alltid).
-2. **Best kilde vinner innenfor samme rang og dato:** En påstand *med* gyldig kilde slår alltid en ukildebelagt påstand; står flere kildebelagte påstander mot hverandre, vinner den med lavest poengsum fra `kildescore.json`.
-3. **Konflikter flagges automatisk:** Dersom ≥ 2 *ulike* verdier konkurrerer på samme øverste rang/dato, settes vedlikeholdskategorien `"motstridendeWikidata"`. Hvis flere kilder bare bekrefter *samme* verdi, brukes beste kilde uten konfliktflagg.
-
----
-
-## Nivå 2: Lage nye infobokser, endre felt og styre kategorier
-
-### 2.1 Bygge en helt ny infoboksfamilie (f.eks. bygning, film, organisasjon)
-
-En ny infoboksfamilie trenger bare én linje i `Mal:<Navn>` (`{{#invoke:Infoboks/motor|vis|bygning}}`) og et kort skjema i `Modul:Infoboks/bygning`. Trenger du ingen egne byggesteiner, kan du i stedet bruke [`Modul:WikidataOppskrift`](oppskrifter.md) direkte i malen, uten Lua. Slik kan et fullstendig skjema for bygninger se ut:
+Med et eget skjema kan du dele inn boksen i seksjoner og bruke ferdige rader fra andre infobokser. Legg skjemaet under «Modul:Infoboks/bygning» på en testwiki. I selve malen holder det å skrive `{{#invoke:Infoboks/motor|vis|bygning}}`.
 
 ```lua
 -- Modul:Infoboks/bygning
@@ -118,7 +92,7 @@ return {
 		{ overskrift = 'Beliggenhet', id = 'hode_sted' },
 		{
 			id = 'kommune',
-			label = 'Kommune',
+			label = 'Område',
 			param = { 'kommune', 'sted' },
 			wikidata = { property = 'P131', velg = 'beste', format = 'lenke', kilde = 'vis' },
 		},
@@ -135,7 +109,7 @@ return {
 				liste = { unik = true, vis = 5 },
 			},
 		},
-		sted.grunnlagt(), -- gjenbruker Opprettet/Innviet (P571)
+		sted.grunnlagt(), -- Bruk raden for opprettelsesdato (P571).
 		{
 			id = 'hoyde',
 			label = 'Høyde',
@@ -144,93 +118,102 @@ return {
 		},
 		sted.nettsted(),
 	},
-	-- Valgfrie skjema-overgripende kategoriregler:
+	-- Denne kategoriregelen gjelder hele infoboksen.
 	kategorier = {
 		{ regel = 'bygningSted', property = 'P131', kart = { Q585 = 'Bygninger i Oslo' } },
 	},
 }
 ```
 
-### 2.2 Viktige innstillinger på hver rad
+### Hva betyr innstillingene på raden?
 
-* `id`, `label` / `flertall`, `param`: Internt navn (brukes ved arv og `|uten_ref=`), etikett i tabellen, og lokale artikkelparametre (første navn er hovedparameter i TemplateData, resten blir aliasser).
-* `wikidata.velg`: `'beste'`, `'alle'`, antall (`3`), eller `{ nyeste = 'P585' }` / `{ eldste = 'P580' }`.
-  Antallet gjelder per gruppe. Med `velg = 0` blir ingen utsagn vist.
-* `wikidata.konflikt` *(valgfri strategi ved uenige kilder på enkeltverdier)*:
-  * `'beste_kilde'` *(standard)* — Viser verdien fra den høyest rangerte kilden.
-  * `'vis_alle'` — Viser alle konkurrerende distinkte verdier i en liste med hver sin fotnote.
-  * `'skjul'` — Skjuler feltet hvis uenige kilder gir tvetydig resultat (mens artikkelen likevel spores i `motstridendeWikidata`).
+* `id` gir raden et fast navn. Andre skjemaer kan vise til dette navnet når de arver raden. Det brukes også i `uten_ref`.
+* `label` er teksten leseren ser. Bruk `flertall` hvis teksten skal endres når det er flere verdier.
+* `param` angir hva bidragsyteren kan skrive i malen. I eksemplet er `kommune` hovednavnet og `sted` et alternativt navn. Bruk `rad.felt` når en rad har flere selvstendige felt, som fødselsdato og fødested.
+* `wikidata` beskriver hva modulen skal hente når feltet står tomt. I eksemplet viser vi alle arkitektene, men bare én høyde. Høyden må ha en kilde.
 
-  Ved sammenligning av mengder teller både tall og enhet. To meter og to centimeter er ulike verdier. Motoren omregner ikke enhetene.
-* `wikidata.format`: Standardformaterere som `'lenke'`, `'lenke med periode'`, `'lenke med år'`, `'etikett'`, `'tekst'`, `'tall'`, `'tall med år'`, `'mengde'` (tall med enhet), `'areal'`, `'varighet'` (sekunder som «3:09,62»), `'dato'`, `'år'`, `'monolingual'`, `'url'`, `'bilde'` og `'adjektiv'` – pluss domenespesifikke utvidelser som `'rødliste'` (se [formater.lua](../wiki/Modul/WikidataKjerne/formater.lua) og [Rodliste_Wikidata.lua](../wiki/Modul/Rodliste_Wikidata.lua)).
-* `wikidata.hvor`: Krav til kvalifikatorer før utvalget, f.eks. `{ P582 = false }` (bare gjeldende utsagn). `false` betyr at kvalifikatoren ikke finnes, `true` at den finnes. «Ukjent verdi» regnes som at den finnes – en ukjent sluttdato betyr at perioden er over – mens «ingen verdi» regnes som at den mangler.
-* `wikidata.kilde`: `'krev'` (vises ikke uten gyldig kilde), `'vis'` (vises alltid med evt. kilde), eller `'skjul'` (ingen fotnote).
-* `wikidata.liste`: `{ unik = true, sorter = 'nyeste'|'eldste', foretrukketForst = true, vis = 5 }`.
+| Innstilling under `wikidata` | Hva gjør den? |
+| --- | --- |
+| `property` | Velger egenskapen, for eksempel P84 for arkitekt. |
+| `hvor` | Setter vilkår før utvalget. Med `{ P582 = false }` utelates utsagn med sluttdato. «Ukjent verdi» teller som en oppgitt sluttdato, «ingen verdi» som en manglende sluttdato. |
+| `velg` | Bruk `'beste'`, `'alle'`, et antall eller en datoregel som `{ nyeste = 'P585' }` eller `{ eldste = 'P580' }`. Antallet gjelder per gruppe. Med 0 vises ingen utsagn. |
+| `kilde` | `'vis'` gir fotnote hvis mulig. `'krev'` utelater verdier uten brukbar kilde. `'skjul'` skjuler fotnoten. |
+| `konflikt` | `'beste_kilde'` velger én verdi. `'vis_alle'` viser de ulike verdiene. `'skjul'` skjuler feltet. Konflikten kan fortsatt registreres i en vedlikeholdskategori. |
+| `liste` | Med `{ unik = true, vis = 5 }` fjernes gjentakelser og leseren ser først fem oppføringer. Se [liste.lua](../wiki/Modul/Infoboks/liste.lua) for sortering. |
+| `format` | Velger hvordan verdien skal vises. Prøv `'lenke'` for en arkitekt, `'mengde'` for høyde eller `'dato'` for en åpningsdato. |
 
-* **Skrivefeil fanges opp:** Motoren kontrollerer nøklene i skjemaet mot en beskrivelse av lovlige nøkler (`p.SKJEMA` i motor.lua, via [definisjon.lua](../wiki/Modul/WikidataKjerne/definisjon.lua)). En ukjent nøkkel som `lable` eller en ugyldig verdi som `kilde = 'kanskje'` gir en advarsel i forhåndsvisningen og vises øverst på `/dok`-siden. Rader med `bygger` kan ha egne nøkler.
+To meter og to centimeter er ulike verdier. Modulen sammenligner både tall og enhet uten å regne om mellom enhetene.
 
-### 2.3 Arve og utvide en eksisterende infoboks
+Se [formater.lua](../wiki/Modul/WikidataKjerne/formater.lua) for flere formater, blant annet `lenke med periode`, `lenke med år`, `tall med år`, `areal`, `varighet`, `år`, `tekst`, `url` og `bilde`. [Rødlistestatus](../wiki/Modul/Rodliste_Wikidata.lua) er et eksempel på et format for et bestemt fagområde.
 
-Undermaler trenger ikke å kopiere grunnmalen. De kan arve fra **én** grunnmal (`arver = 'biografi'`; arv i flere ledd er ikke tillatt for infobokser) og bruker `fjern`, `leggTil` (`etter` / `foran`) og `endre` (se [forfatter.lua](../wiki/Modul/Infoboks/forfatter.lua)). Dersom en artikkel kombinerer flere roller (f.eks. en politiker som også er forfatter), legger `|blokker = politiker, forfatter` automatisk til feltene fra de øvrige skjemaene uten dupliserte rader.
+### Gjenbruk et skjema
 
-### 2.4 Automatiske kategoriregler (`Modul:WikidataKjerne/kategori`)
+[Forfatterinfoboksen](../wiki/Modul/Infoboks/forfatter.lua) tar utgangspunkt i `arver = 'biografi'`. Den fjerner raden for embete og legger til blant annet språk etter beskjeftigelse. Bruk `fjern`, `leggTil` med `etter` eller `foran`, og `endre` for å tilpasse radene. Infobokser kan bare arve i ett ledd.
 
-Enhver rad (`rad.kategori = { ... }`) eller ethvert skjema (`skjema.kategorier = { ... }`) kan deklarere generelle kategoriregler som løses av [kategori.lua](../wiki/Modul/WikidataKjerne/kategori.lua):
+Når en person har flere roller, kan artikkelen få med tilleggsfelt fra flere skjemaer med `|blokker=politiker, forfatter`. Rader med samme ID tas bare med én gang.
 
-* **Direkte kategorikobling fra feltverdi:** Følg f.eks. `P3876` (alumni-kategori på lærested), `P6365` (medlem/politiker-kategori) eller `P910` (hovedkategori), gjerne avgrenset med `bareFor = { 'Q...' }`.
-* **Hierarki-klatring (`oppover` + `maksDybde`):** Gå oppover i foreldreledd (f.eks. `P171` for taksonomi eller `P131` for forvaltningsområder) og stopp ved den mest spesifikke eksisterende norske kategorien (`stoppVedForste = true`).
-* **Ingen røde kategorier og full av/på-kontroll:** Bare kategorier som har en sitelink til norsk Wikipedia (`nowiki`) legges til (alternativt via eksplisitt `kart` eller `mal`), bare i artikkelnavnerommet, aldri ved overstyrt `|qid=`, og alltid blokkert hvis artikkelen setter `|kategorier=nei`.
+[Infoboksmodulen](../wiki/Modul/Infoboks/motor.lua) sjekker skjemaet med [definisjon.lua](../wiki/Modul/WikidataKjerne/definisjon.lua). Skriver du `lable` i stedet for `label`, eller `kilde = 'kanskje'`, får du en advarsel i forhåndsvisningen og på dokumentasjonssiden. Rader med `bygger` kan ha egne innstillinger.
 
-### 2.5 Utseende, mørk modus og TemplateData
+### Legg til kategorier
 
-* **CSS ([styles.css](../wiki/Modul/Infoboks/styles.css)):** Bruk kun `.ib-*`-klasser og Codex fargetokens med trygge reserverte farger. Ikke sett hardkodet tekstfarge på `.ib-tittel`, `.ib-label` eller `.ib-data` (de skal arve farge fra `.ib`), unngå `<small>` i infoboksceller, og test alltid med `?vectornightmode=1`, `?minervanightmode=1` og skjermbredde under `640 px`.
-* **TemplateData:** Kjør alltid synkronisering etter endringer i parametre eller skjemaer:
-  ```sh
-  python tools/generate_templatedata.py
-  python tools/generate_templatedata.py --check
-  ```
+Du kan knytte en regel til en rad med `rad.kategori` eller til hele skjemaet med `skjema.kategorier`. [Kategorimodulen](../wiki/Modul/WikidataKjerne/kategori.lua) kan blant annet gjøre følgende.
 
-### 2.6 Tabeller fra Wikidata (`Modul:Tabell/*`)
+* Finne kategorien for tidligere studenter via P3876 på lærestedet, eller hovedkategorien via P910. Bruk `bareFor` for å avgrense regelen til bestemte elementer.
+* Følge P171 til en overordnet taksonomisk gruppe eller P131 til et større geografisk område. Bruk `oppover` og `maksDybde` for å begrense søket. Med `stoppVedForste = true` stopper søket ved første treff.
+* Bruke en kategori du selv har angitt i `kart` eller `mal`. Kontroller at kategorien finnes. Ved oppslag av et kategorielement må det ha en lenke til den lokale wikien.
 
-Tabeller lages på samme måte som infobokser: en definisjon under `Modul:Tabell/<navn>` lister radene (`rader = { egenskap = 'P710' }`) og kolonnene (hva hver henter – hovedverdi eller kvalifikator – og med hvilket format), og `{{#invoke:Tabell/motor|vis|<navn>}}` tegner tabellen. Definisjoner kan arve (`arver`), lage én tabell per del av elementet (`deltabeller`) og én kolonne per del (`dynamisk`, f.eks. forsøk). Formater som er særegne for et fagfelt (medaljer, flagg, rekordmerker) ligger i `Modul:Tabell/format/<fagfelt>`. `{{#invoke:Tabell/motor|dok|<navn>}}` viser hva definisjonen gjør og om den har feil. Se [sports/README.md](../sports/README.md) for eksempler.
+Prøv kategoriene i artikkelnavnerommet med sidens eget element. En annen Q-ID eller `kategorier=nei` kan slå av automatisk kategorisering.
 
-Enkle eksempler å kopiere: [Tabell/verv](../wiki/Modul/Tabell/verv.lua) (en persons verv, P39, nyeste først) og [Tabell/befolkning](../wiki/Modul/Tabell/befolkning.lua) (folketall over tid, P1082). Kolonner med dato, tall eller varighet får `data-sort-value`, så sorterbare tabeller sorterer etter verdien og ikke teksten.
+### Kontroller utseendet
 
-Kolonner kan også hente fra elementet en verdi peker på, eller fra elementet utsagnet står på: `verdi = { element = true, egenskap = 'P18' }` gir bildet til personen i raden, `verdi = { hoved = true, egenskap = 'P17' }` landet til verdien. Når radene ikke står på sidens eget element, kan en domenemodul (`Modul:Tabell/format/<navn>`) levere dem: en *radkilde* sier hvilke elementer og hvilke hovedverdier som gjelder (`rader.kilde`), og en *behandler* kan slå sammen rader og legge inn merknadsrader (`rader.behandle`). [Tabell/ordførere](../wiki/Modul/Tabell/ordforere.lua) med [Tabell/format/embete](../wiki/Modul/Tabell/format/embete.lua) erstatter `Modul:Ordførerliste` på denne måten; for å bytte, sett `Mal:Ordførerliste` til `{{#invoke:Tabell/motor|vis|ordførere}}` (parametrene `kommune`, `data`, `rediger` og `tittel` virker som før).
+Bruk klassene som begynner med `.ib-` i [styles.css](../wiki/Modul/Infoboks/styles.css). La overskrifter og celler arve tekstfargen fra `.ib`. Bruk fargene fra Codex og angi en reservefarge. Unngå `<small>` i cellene. Prøv en skjermbredde under 640 piksler og mørk modus med `?vectornightmode=1` og `?minervanightmode=1`.
 
-For å teste en ny tabell på ekte data: kjør [hent_wikidata_utdrag.js](../tools/hent_wikidata_utdrag.js) i nettleserkonsollen på wikidata.org, lagre utdraget under `tests/data/` og last det med `harness/wikidata_utdrag.py` (se [test_tabell_eksempler.py](../tests/test_tabell_eksempler.py)).
+## Lag eller endre en tabell
 
----
+Se på [verv.lua](../wiki/Modul/Tabell/verv.lua). Hvert utsagn om et verv (P39) gir en rad. Selve vervet er hovedverdien. Fra- og tildatoene er kvalifikatorer på utsagnet. Kolonnen «Fra» brukes også til å sortere radene med nyeste verv først.
 
-## Nivå 3: Kjøreregler for modulutviklere
+```wikitext
+{{#invoke:Tabell/motor|vis|verv}}
+{{#invoke:Tabell/motor|dok|verv}}
+```
 
-1. **Aldri bruk `mw.wikibase.getEntity()` (eller `getEntityObject()`):**
-   Å laste hele Wikidata-objektet gir bred `X`-sporing i `wbc_entity_usage`, fyller Scribuntos lille hurtigbuffer for entiteter og fører til at artikkelen bygges på nytt ved enhver endring på elementet. Bruk alltid smale funksjoner i [WikidataKjerne.lua](../wiki/Modul/WikidataKjerne.lua) (`hentBesteUtsagn`, `hentAlleUtsagn`, `hentEtikettMedSpraak`, `hentSitelink`, `sjekkInstansAv`).
-2. **Aldri bruk `os.date()` direkte til alders- eller foreldelseslogikk utenfor kjernen:**
-   Kjernen i [dato.lua](../wiki/Modul/WikidataKjerne/dato.lua) bruker `os.date('!*t')` på ett sted (Scribunto har ikke noe `mw.date`-bibliotek). Den har en fast grense på 115 år for levende personer og viser alder bare når personen regnes som levende. Alder regnes om fra juliansk til gregoriansk kalender når fødsel og død er oppgitt i ulike kalendere. Merk at bruk av `os.date` gjør at siden mellomlagres kortere.
-3. **Les og formater verdier gjennom kjernen:**
-   Kvalifikatorer leses med `kjerne.kvalifikatorer(utsagn, pid | {pid, …})`, `kvalifikator`, `kvalifikatorVerdi` og `kvalifikatorIder`, og snaks med `snakVerdi`, `snakId`, `snakTall`, `snakBelop` og `snakEnhet` (definert i [snak.lua](../wiki/Modul/WikidataKjerne/snak.lua)), som også `dato` og `navn` bruker). Skriv ikke egne `s.qualifiers[pid]`-løkker. En formater har signaturen `F(snak, opt)` og fungerer dermed både for hovedverdier og kvalifikatorer; `opt.utsagn` er utsagnet. Formatere for ett fagfelt legges i en egen modul og sendes inn som `opt.formatere`; de trenger ikke registreres i kjernen. Tekst fra Wikidata escapes med `kjerne.rensTekst` i wikitekst og `kjerne.rensAttributt` i HTML-attributter. Nettadresser fra Wikidata settes inn med `kjerne.tryggUrl` før de brukes i `[url tekst]` – særlig viktig i fotnoter, der innholdet utvides på nytt. Tall formateres med `kjerne.formaterTall` (beholder Wikidatas siffer).
-4. **Lua 5.1 og Parsoid-sikkerhet:**
-   Bruk `local` på alt, `\127` (ikke `\x7f`), parenteser rundt `:gsub(...)` inn i funksjoner med flere argumenter, og hold all tabellbygging inne i én `mw.html`-struktur (der `TemplateStyles` og kategorier løftes ut av `<table>`).
+Det første kallet viser tabellen. Det andre forklarer hvor opplysningene kommer fra, og viser eventuelle feil i definisjonen. Se [Tabell/motor.lua](../wiki/Modul/Tabell/motor.lua) for alle innstillingene.
 
-### Lokal testing og side-ved-side-sammenligning
+| Hva vil du hente? | Innstilling i kolonnen |
+| --- | --- |
+| Selve vervet | `verdi = { hoved = true }` |
+| Datoen da personen tiltrådte | `verdi = { kvalifikator = 'P580' }` |
+| Bilde av personen som utsagnet står på | `verdi = { element = true, egenskap = 'P18' }` |
+| Landet som er oppgitt på elementet for vervet | `verdi = { hoved = true, egenskap = 'P17' }` |
 
-Følg [oppsettet i README](../README.md#quickstart) først. Kjør kommandoene fra prosjektroten med det virtuelle miljøet aktivert.
+Tabeller kan arve fra andre definisjoner med `arver`. Med `deltabeller` kan du lage én tabell per heat. Med `dynamisk` kan du lage én kolonne per forsøk. Se [idrettseksemplene](../sports/README.md) og [funksjonene for idrett](../wiki/Modul/Tabell/format/sport.lua). Bruk `data-sort-value` for at leseren skal kunne sortere datoer, tall og tider etter verdien som ligger bak teksten.
 
-* Kjør hele testsuiten (inkludert `Extension:Cite` og `wbc_entity_usage`-kontroll):
-  ```sh
-  python -m pytest -v
-  ```
-* Sammenlign mot ekte artikler og Wikidata på nett (eller bruk `--offline-demo` uten nett):
-  ```sh
-  python tools/compare_nowiki.py --articles "Henrik Ibsen" "Edvard Munch" "Jens Stoltenberg" "Oslo" "Fjellrev" --out reports/live.html
-  ```
-* Etter endringer i `wiki/` må InfoboksV2-pakken under `export/` oppdateres, ellers feiler testene:
-  ```sh
-  python tools/export_nowiki_demo.py
-  ```
-* Se hvorfor et felt viser det det viser, rett i forhåndsvisningen:
-  ```wikitext
-  {{#invoke:WikidataKjerne|forklar|felt=befolkning|qid=Q585}}
-  ```
-  Verktøyet lister alle utsagn på egenskapen og om de ble valgt, utelatt (rang, kvalifikator, manglende kilde) eller mangler verdi.
+### Når radene må hentes fra flere elementer
+
+En ordførerliste står gjerne i artikkelen om kommunen, mens opplysningene om vervene ligger på personene. I [ordførertabellen](../wiki/Modul/Tabell/ordforere.lua) finner `rader.kilde` personene og vervene. Deretter kan `rader.behandle` slå sammen perioder og legge til merknader. Begge funksjonene ligger i [embete.lua](../wiki/Modul/Tabell/format/embete.lua).
+
+Prøv `{{#invoke:Tabell/motor|vis|ordførere}}` i en kopi av «Mal:Ordførerliste». Sjekk parametrene `kommune`, `data`, `rediger` og `tittel`. For bibliografier, utgaver og bygninger brukes [samling.lua](../wiki/Modul/Tabell/format/samling.lua) og [datasidene](pilot.md) i stedet.
+
+## Når du endrer Lua-koden
+
+* **Hent bare det du trenger.** Bruk [WikidataKjerne](../wiki/Modul/WikidataKjerne.lua) og [oppslag](../wiki/Modul/WikidataKjerne/oppslag.lua). Velg `hentBesteUtsagn` for beste rang, `hentAlleUtsagn` for historikk og `hentEtikettMedSpraak` for tekst og språk. Med `mw.wikibase.getEntity()` eller `getEntityObject()` registrerer Wikibase bruk av hele elementet. Da kan selv en uvedkommende endring føre til at siden bygges på nytt.
+* **Behold utsagnet til fotnoten er laget.** [snak.lua](../wiki/Modul/WikidataKjerne/snak.lua) leser verdier som allerede er hentet. Bruk `kjerne.snakBelop` for å bevare desimalene i en mengde og `kjerne.snakTall` for å regne med tallet. `kjerne.kvalifikatorVerdi(utsagn, 'P585')` leser første tidspunkt. Bruk `kjerne.kvalifikatorer` hvis flere kan være aktuelle.
+* **Skill tekst fra wikikode.** Bruk `rensTekst` for tekst i wikitekst, `rensAttributt` for HTML-attributter og `tryggUrl` for adressen i en ekstern lenke. Dette gjelder også i fotnoter. `tryggUrl` koder tegn som ellers kan bryte lenken. Du må selv vurdere adressen.
+* **Bruk felles datoregler.** [dato.lua](../wiki/Modul/WikidataKjerne/dato.lua) henter dagens dato i UTC og tar hensyn til kalender og presisjon. `beregnAlder` trenger full dato. `erLevendePerson` bruker blant annet en grense på 115 år. Se [navn.lua](../wiki/Modul/WikidataKjerne/navn.lua) for stedsnavn som har endret seg over tid.
+* **Legg nye formater i modulen for fagområdet.** En funksjon med argumentene `(snak, opt)` kan brukes både på hovedverdien og på en kvalifikator. Hele utsagnet ligger i `opt.utsagn`. Send funksjonene med i `opt.formatere`.
+* **Sjekk at koden virker i Lua 5.1.** Bruk lokale variabler, skriv `\127` i stedet for `\x7f`, og bruk parenteser rundt `s:gsub(...)` når bare første returverdi skal sendes videre. Bygg tabellen med `mw.html`. Hold TemplateStyles og kategorilenker utenfor tabellen.
+
+## Sjekk endringene lokalt
+
+Følg [oppsettet i README](../README.md#quickstart) først. Kjør kommandoene fra prosjektmappen. De tre første oppdaterer henholdsvis malene med oppskrifter, dokumentasjonen for de øvrige malene og demopakken. Se gjennom endringene med `git diff`.
+
+```sh
+python tools/recipes.py
+python tools/generate_templatedata.py
+python tools/export_nowiki_demo.py
+python tools/generate_templatedata.py --check
+python -m pytest -v
+python tools/compare_nowiki.py --offline-demo --out reports/offline.html
+```
+
+Med nettilgang kan du bytte ut `--offline-demo` med `--articles "Henrik Ibsen" "Edvard Munch" "Oslo"` og lagre rapporten som `reports/live.html`. For en ny tabell kan du lagre et eget [utdrag fra Wikidata](../tools/hent_wikidata_utdrag.js) under `tests/data/`. Se [test_tabell_eksempler.py](../tests/test_tabell_eksempler.py) for hvordan du leser det inn.

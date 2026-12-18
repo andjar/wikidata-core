@@ -7,7 +7,7 @@
 
 <templatedata>
 {
-	"description": "Infoboks norsk kommune med automatisk Wikidata-henting og kildeintegrering.",
+	"description": "Infoboks norsk kommune. Malen henter opplysninger fra Wikidata for felt du lar stå tomme.",
 	"paramOrder": [
 		"navn",
 		"bilde",
@@ -66,7 +66,7 @@
 	"params": {
 		"navn": {
 			"type": "line",
-			"description": "Overskrift i infoboksen; hentes fra sidetittelen eller Wikidata hvis tom.",
+			"description": "Skriv en overskrift hvis du vil bruke et annet navn enn det malen foreslår.",
 			"label": "Navn"
 		},
 		"bilde": {
@@ -74,27 +74,27 @@
 				"uten"
 			],
 			"type": "wiki-file-name",
-			"description": "Filnavn for bilde, med eller uten «Fil:»; hentes fra Wikidata (P18) hvis tom. Skriv «uten» for å skjule.",
+			"description": "Skriv filnavnet med eller uten «Fil:». La feltet stå tomt for å bruke bildet fra Wikidata (P18), eller skriv «uten» for å skjule bildet.",
 			"label": "Bilde"
 		},
 		"bildetekst": {
 			"type": "content",
-			"description": "Bildetekst under hovedbildet.",
+			"description": "Skriv teksten som skal stå under bildet.",
 			"label": "Bildetekst"
 		},
 		"bildestørrelse": {
 			"type": "line",
-			"description": "Bildebredde, f.eks. «250» eller «250px» (standard 220px).",
+			"description": "Oppgi bredden i piksler, for eksempel 250. Vanlig bredde er 220 piksler.",
 			"label": "Bildestørrelse"
 		},
 		"alt": {
 			"type": "line",
-			"description": "Alternativ tekst som beskriver bildet for skjermlesere.",
+			"description": "Beskriv det viktigste i bildet for lesere som ikke ser det.",
 			"label": "Alt-tekst"
 		},
 		"offisielt navn": {
 			"type": "line",
-			"description": "Offisielt navn (hentes fra Wikidata P1448 hvis tom; skriv «uten» for å skjule).",
+			"description": "La feltet stå tomt for å hente opplysningen fra Wikidata (P1448). Skriv «uten» for å skjule feltet.",
 			"label": "Offisielt navn",
 			"suggestedvalues": [
 				"uten"
@@ -105,7 +105,7 @@
 		},
 		"nummer": {
 			"type": "line",
-			"description": "Kommunenummer (hentes fra Wikidata P2504 hvis tom; skriv «uten» for å skjule).",
+			"description": "La feltet stå tomt for å hente opplysningen fra Wikidata (P2504). Skriv «uten» for å skjule feltet.",
 			"label": "Kommunenummer",
 			"suggestedvalues": [
 				"uten"
@@ -119,12 +119,12 @@
 				"uten"
 			],
 			"type": "line",
-			"description": "Fylke (hentes fra Wikidata P131 hvis tom; skriv «uten» for å skjule).",
+			"description": "La feltet stå tomt for å hente opplysningen fra Wikidata (P131). Skriv «uten» for å skjule feltet.",
 			"label": "Fylke"
 		},
 		"adm. senter": {
 			"type": "line",
-			"description": "Adm. senter (hentes fra Wikidata P36 hvis tom; skriv «uten» for å skjule).",
+			"description": "La feltet stå tomt for å hente opplysningen fra Wikidata (P36). Skriv «uten» for å skjule feltet.",
 			"label": "Adm. senter",
 			"suggestedvalues": [
 				"uten"
@@ -136,7 +136,7 @@
 		},
 		"opprettet": {
 			"type": "line",
-			"description": "Opprettet (hentes fra Wikidata P571 hvis tom; skriv «uten» for å skjule).",
+			"description": "La feltet stå tomt for å hente opplysningen fra Wikidata (P571). Skriv «uten» for å skjule feltet.",
 			"label": "Opprettet",
 			"suggestedvalues": [
 				"uten"
@@ -148,7 +148,7 @@
 		},
 		"ordfører": {
 			"type": "line",
-			"description": "Ordfører (hentes fra Wikidata P6 hvis tom; skriv «uten» for å skjule).",
+			"description": "La feltet stå tomt for å hente opplysningen fra Wikidata (P6). Skriv «uten» for å skjule feltet.",
 			"label": "Ordfører",
 			"suggestedvalues": [
 				"uten"
@@ -159,12 +159,12 @@
 		},
 		"ordførerparti": {
 			"type": "line",
-			"description": "Ordførerparti (kun lokal verdi).",
+			"description": "Fyll ut feltet i artikkelen. Malen henter ikke denne opplysningen fra Wikidata.",
 			"label": "Ordførerparti"
 		},
 		"ordførerår": {
 			"type": "line",
-			"description": "Ordførerår (kun lokal verdi).",
+			"description": "Fyll ut feltet i artikkelen. Malen henter ikke denne opplysningen fra Wikidata.",
 			"label": "Ordførerår"
 		},
 		"varaordfører": {
@@ -172,17 +172,17 @@
 				"varaordførernavn"
 			],
 			"type": "line",
-			"description": "Varaordfører (kun lokal verdi).",
+			"description": "Fyll ut feltet i artikkelen. Malen henter ikke denne opplysningen fra Wikidata.",
 			"label": "Varaordfører"
 		},
 		"varaordførerparti": {
 			"type": "line",
-			"description": "Varaordførerparti (kun lokal verdi).",
+			"description": "Fyll ut feltet i artikkelen. Malen henter ikke denne opplysningen fra Wikidata.",
 			"label": "Varaordførerparti"
 		},
 		"varaordførerår": {
 			"type": "line",
-			"description": "Varaordførerår (kun lokal verdi).",
+			"description": "Fyll ut feltet i artikkelen. Malen henter ikke denne opplysningen fra Wikidata.",
 			"label": "Varaordførerår"
 		},
 		"byrådsleder": {
@@ -190,27 +190,27 @@
 				"byrådsledernavn"
 			],
 			"type": "line",
-			"description": "Byrådsleder (kun lokal verdi).",
+			"description": "Fyll ut feltet i artikkelen. Malen henter ikke denne opplysningen fra Wikidata.",
 			"label": "Byrådsleder"
 		},
 		"byrådslederparti": {
 			"type": "line",
-			"description": "Byrådslederparti (kun lokal verdi).",
+			"description": "Fyll ut feltet i artikkelen. Malen henter ikke denne opplysningen fra Wikidata.",
 			"label": "Byrådslederparti"
 		},
 		"byrådslederår": {
 			"type": "line",
-			"description": "Byrådslederår (kun lokal verdi).",
+			"description": "Fyll ut feltet i artikkelen. Malen henter ikke denne opplysningen fra Wikidata.",
 			"label": "Byrådslederår"
 		},
 		"byrådspartier": {
 			"type": "line",
-			"description": "Byrådspartier (kun lokal verdi).",
+			"description": "Fyll ut feltet i artikkelen. Malen henter ikke denne opplysningen fra Wikidata.",
 			"label": "Byrådspartier"
 		},
 		"innbyggere": {
 			"type": "line",
-			"description": "Innbyggere (hentes fra Wikidata P1082 hvis tom; skriv «uten» for å skjule).",
+			"description": "La feltet stå tomt for å hente opplysningen fra Wikidata (P1082). Skriv «uten» for å skjule feltet.",
 			"label": "Innbyggere",
 			"suggestedvalues": [
 				"uten"
@@ -222,7 +222,7 @@
 		},
 		"innbyggernavn": {
 			"type": "line",
-			"description": "Innbyggernavn (kun lokal verdi).",
+			"description": "Fyll ut feltet i artikkelen. Malen henter ikke denne opplysningen fra Wikidata.",
 			"label": "Innbyggernavn"
 		},
 		"areal": {
@@ -230,12 +230,12 @@
 				"uten"
 			],
 			"type": "line",
-			"description": "Areal (hentes fra Wikidata P2046 hvis tom; skriv «uten» for å skjule).",
+			"description": "La feltet stå tomt for å hente opplysningen fra Wikidata (P2046). Skriv «uten» for å skjule feltet.",
 			"label": "Areal"
 		},
 		"høyeste_topp": {
 			"type": "line",
-			"description": "Høyeste punkt (hentes fra Wikidata P610 hvis tom; skriv «uten» for å skjule).",
+			"description": "La feltet stå tomt for å hente opplysningen fra Wikidata (P610). Skriv «uten» for å skjule feltet.",
 			"label": "Høyeste punkt",
 			"suggestedvalues": [
 				"uten"
@@ -246,17 +246,17 @@
 		},
 		"målform": {
 			"type": "line",
-			"description": "Målform (kun lokal verdi).",
+			"description": "Fyll ut feltet i artikkelen. Malen henter ikke denne opplysningen fra Wikidata.",
 			"label": "Målform"
 		},
 		"kommuneblomst": {
 			"type": "line",
-			"description": "Kommuneblomst (kun lokal verdi).",
+			"description": "Fyll ut feltet i artikkelen. Malen henter ikke denne opplysningen fra Wikidata.",
 			"label": "Kommuneblomst"
 		},
 		"nettsted": {
 			"type": "line",
-			"description": "Nettsted (hentes fra Wikidata P856 hvis tom; skriv «uten» for å skjule).",
+			"description": "La feltet stå tomt for å hente opplysningen fra Wikidata (P856). Skriv «uten» for å skjule feltet.",
 			"label": "Nettsted",
 			"suggestedvalues": [
 				"uten"
@@ -268,7 +268,7 @@
 		},
 		"våpen": {
 			"type": "line",
-			"description": "Kommunevåpen (hentes fra Wikidata P94 hvis tom; skriv «uten» for å skjule).",
+			"description": "La feltet stå tomt for å hente opplysningen fra Wikidata (P94). Skriv «uten» for å skjule feltet.",
 			"label": "Kommunevåpen",
 			"suggestedvalues": [
 				"uten"
@@ -283,8 +283,8 @@
 				"forfatter"
 			],
 			"type": "line",
-			"description": "Kommaseparert liste over ekstra roller med egne felt, f.eks. «politiker, forfatter».",
-			"label": "Blokker"
+			"description": "Legg til felt for flere roller. Skill rollene med komma, for eksempel «politiker, forfatter».",
+			"label": "Flere roller"
 		},
 		"bredde": {
 			"suggestedvalues": [
@@ -292,50 +292,50 @@
 				"ekstrabred"
 			],
 			"type": "line",
-			"description": "Bredere boks: «bred» eller «ekstrabred».",
-			"label": "Bredde"
+			"description": "Skriv «bred» eller «ekstrabred» hvis du trenger mer plass.",
+			"label": "Bredde på infoboksen"
 		},
 		"wikidata": {
 			"suggestedvalues": [
 				"nei"
 			],
 			"type": "line",
-			"description": "Sett til «nei» for å slå av all henting fra Wikidata i denne boksen.",
-			"label": "Wikidata"
+			"description": "Skriv «nei» hvis du vil fylle ut infoboksen selv.",
+			"label": "Hent opplysninger fra Wikidata"
 		},
 		"kun_kildebelagt": {
 			"suggestedvalues": [
 				"ja"
 			],
 			"type": "line",
-			"description": "Sett til «ja» for å bare vise Wikidata-opplysninger som har en ekstern kilde.",
-			"label": "Kun_kildebelagt"
+			"description": "Skriv «ja» for å utelate opplysninger fra Wikidata som mangler en brukbar kilde.",
+			"label": "Krev kilde"
 		},
 		"referanser": {
 			"suggestedvalues": [
 				"nei"
 			],
 			"type": "line",
-			"description": "Sett til «nei» for å skjule automatiske Wikidata-referanser i denne boksen.",
-			"label": "Referanser"
+			"description": "Skriv «nei» for å skjule fotnoter fra Wikidata. Krav om kilde gjelder fortsatt.",
+			"label": "Vis fotnoter fra Wikidata"
 		},
 		"uten_ref": {
 			"type": "line",
-			"description": "Kommaseparert liste over feltnavn der automatisk Wikidata-referanse skal skjules.",
-			"label": "Uten_ref"
+			"description": "Oppgi hvilke felt som skal vises uten fotnoter fra Wikidata. Skill navnene med komma.",
+			"label": "Felt uten fotnoter"
 		},
 		"kategorier": {
 			"suggestedvalues": [
 				"nei"
 			],
 			"type": "line",
-			"description": "Sett til «nei» for å slå av automatiske artikkelkategorier fra infoboksen.",
-			"label": "Kategorier"
+			"description": "Skriv «nei» hvis infoboksen ikke skal legge artikkelen i kategorier automatisk.",
+			"label": "Legg til kategorier"
 		},
 		"qid": {
 			"type": "string",
-			"description": "Overstyr Wikidata-element (f.eks. Q41406) for boksen.",
-			"label": "Qid"
+			"description": "La feltet stå tomt for å bruke elementet som er knyttet til siden. Du kan også oppgi en Q-ID, for eksempel Q585 for Oslo.",
+			"label": "Wikidata-element"
 		}
 	}
 }

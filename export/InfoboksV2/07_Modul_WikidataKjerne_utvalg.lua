@@ -1,6 +1,6 @@
 -- Modul:WikidataKjerne/utvalg
--- Deklarativ 5-trinns spørremotor for Wikidata-utsagn:
--- 1. Hent  2. Filtrer (hvor først, deretter kilde)  3. Grupper  4. Velg (lat evaluering av kildescore)  5. Returner grupper.
+-- Velg hvilke utsagn malen skal vise. Vi sjekker kildene først når vi vet
+-- hvilke utsagn som passer til feltet og kan bli aktuelle i hver gruppe.
 local kjerne = require('Modul:WikidataKjerne')
 local kilde = require('Modul:WikidataKjerne/kilde')
 local dato = require('Modul:WikidataKjerne/dato')
@@ -8,6 +8,10 @@ local dato = require('Modul:WikidataKjerne/dato')
 local p = {}
 local snak = require('Modul:WikidataKjerne/snak')
 
+--- Samler verdien, datoen og det opprinnelige utsagnet slik at vi kan vise riktig kilde.
+-- Oppgi datoPid for å lese datoen fra en kvalifikator. Med vurder = true får du vite
+-- om kilden kan brukes (ok), er avvist eller mangler (ukildebelagt). Ellers er
+-- kildestatus «ikke_vurdert».
 function p.fakta(qid, pid, st, datoPid, vurder)
 	local tid = datoPid and snak.kvalifikatorVerdi(st, datoPid)
 	local status = 'ikke_vurdert'
@@ -22,7 +26,8 @@ function p.fakta(qid, pid, st, datoPid, vurder)
 	}
 end
 
--- For mediefelt som ikke skriver fotnoter gjelder kildekravet likevel.
+--- Gir det første utsagnet med kjent verdi blant dem med best rang. Sett krev til true
+-- for å kreve kilde også når feltet ikke viser fotnoter, for eksempel for et bilde.
 function p.foerste(qid, pid, krev)
 	for _, st in ipairs(kjerne.hentBesteUtsagn(qid, pid)) do
 		if snak.verdi(st.mainsnak) ~= nil and (not krev or kilde.harGyldigKilde(st)) then return st end
@@ -264,7 +269,7 @@ local function velgFra(liste, velg, opt)
 	return {}
 end
 
---- Sorterer en liste utsagn etter en kvalifikator (stabilt; utsagn uten verdi havner sist).
+--- Sorterer etter en kvalifikator. Like verdier beholder rekkefølgen. Manglende verdier kommer sist.
 -- @param spec table { kvalifikator = 'P1352' | { … }, tall = true, synkende = false }
 local function sorterEtterKvalifikator(liste, spec)
 	local rader = {}
@@ -297,17 +302,19 @@ local function sorterEtterKvalifikator(liste, spec)
 end
 p.sorterEtterKvalifikator = sorterEtterKvalifikator
 
---- Returnerer { { gruppe = 'Q...'|nil, utsagn = { ... } }, ... }.
--- @param qid string|nil
--- @param spec table { property, hvor, grupper, gruppeRekkefolge, velg, kilde, konflikt, sporing,
---   rang, sorter }
---   hvor = { P582 = false, verdi = { 'Q…', … }, språk = { … } }: kvalifikatorkrav, og med `verdi` krav til
---     hovedverdien (ett av elementene)
---   rang = 'beste' henter bare beste rang (getBestStatements) også når velg/hvor/grupper ellers ville
---     hentet alle; 'alle' henter alltid alle ikke-foreldede. Uten rang velges som før.
---   sorter = { kvalifikator = 'P1352', tall = true, synkende = false } sorterer de valgte utsagnene i
---     hver gruppe (stabilt, uten verdi sist), f.eks. rader i en resultattabell.
--- @param injiserteUtsagn table|nil for offline enhetstesting uten Wikidata-kall
+--- Velger utsagn for én egenskap. For å hente siste kjente folketall for hele området
+-- kan du bruke utvalg('Q585', egenskaper.felt('befolkning').wikidata).
+-- @param qid string|nil Elementet opplysningene gjelder.
+-- @param spec table Regler for feltet. property angir egenskapen.
+--   rang = 'beste' begrenser søket til beste rang. Med 'alle' tar vi også med normal
+--   rang selv om det finnes foretrukne utsagn. Foreldede utsagn tas aldri med.
+--   hvor = { P582 = false } utelater utsagn med sluttdato. grupper angir hvilken
+--   kvalifikator vi grupperer etter. velg og kilde gjelder innenfor hver gruppe.
+--   sorter = { kvalifikator = 'P1352', tall = true } sorterer de valgte utsagnene
+--   etter plassering. Utsagn uten plassering kommer sist.
+-- @param injiserteUtsagn table|nil Bruk disse utsagnene i stedet for å slå dem opp.
+-- @return table Liste over grupper med feltene gruppe, utsagn og konflikt. Grupper
+--   uten valgte utsagn er utelatt. Uten gruppering er gruppe lik nil.
 function p.utvalg(qid, spec, injiserteUtsagn)
 	local utsagn = injiserteUtsagn
 	if not utsagn then

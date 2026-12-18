@@ -1,4 +1,4 @@
--- Prøvedrift av en eksisterende infoboks. Velg motor før noe skrives til Cite.
+-- Velg gammel eller ny infoboks før vi setter inn den første fotnoten.
 local p = {}
 local function velg(a, lokale)
 	if a.aktiv ~= 'ja' or not a.skjema then return end
@@ -22,6 +22,9 @@ local function velg(a, lokale)
 	return skjema
 end
 
+--- Bruker den gamle malen med mindre forsøket er aktivt og alle utfylte parametre
+-- er tillatt i det nye skjemaet. Etter at vi har begynt å bygge den nye boksen,
+-- kan vi ikke lenger gå tilbake uten fare for doble fotnoter.
 function p.vis(frame)
 	local a = frame.args
 	if not a.gammel or mw.text.trim(a.gammel) == '' then

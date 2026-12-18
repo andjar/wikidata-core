@@ -3,16 +3,54 @@ Eksempel med reserveverdi og krav om kilde
 <pre>{{Wikidatatekst|felt=arkitekt|kun_kildebelagt=ja|reserve=ukjent}}</pre>
 <templatedata>
 {
-  "description": "Vis et felt fra Wikidata i løpende tekst.",
+  "description": "Setter inn en opplysning fra Wikidata i en setning.",
   "format": "inline",
   "params": {
-    "felt": {"label":"Feltnavn","type":"string","required":true},
-    "qid": {"label":"Annet element","type":"string"},
-    "verdi": {"label":"Lokal verdi eller «uten»","type":"content"},
-    "reserve": {"label":"Tekst ved manglende verdi","type":"content"},
-    "kun_kildebelagt": {"label":"Krev kilde","type":"line","suggestedvalues":["ja"]},
-    "referanser": {"label":"Vis fotnoter","type":"line","suggestedvalues":["nei"]},
-    "wikidata": {"label":"Hent automatisk","type":"line","suggestedvalues":["nei"]}
+    "felt": {
+      "label": "Felt",
+      "type": "string",
+      "required": true,
+      "description": "Skriv navnet på et felt i oppskriften, for eksempel «arkitekt»."
+    },
+    "qid": {
+      "label": "Wikidata-element",
+      "type": "string",
+      "description": "Oppgi en Q-ID hvis opplysningen gjelder et annet element enn det som er knyttet til siden."
+    },
+    "verdi": {
+      "label": "Egen tekst",
+      "type": "content",
+      "description": "Teksten du skriver her, går foran Wikidata. Skriv «uten» for å skjule opplysningen."
+    },
+    "reserve": {
+      "label": "Tekst når opplysningen mangler",
+      "type": "content",
+      "description": "Velg en tekst som passer inn i setningen, for eksempel «ukjent»."
+    },
+    "kun_kildebelagt": {
+      "label": "Krev kilde",
+      "type": "line",
+      "suggestedvalues": [
+        "ja"
+      ],
+      "description": "Skriv «ja» for å utelate opplysninger fra Wikidata som mangler en brukbar kilde."
+    },
+    "referanser": {
+      "label": "Vis fotnoter",
+      "type": "line",
+      "suggestedvalues": [
+        "nei"
+      ],
+      "description": "Skriv «nei» for å skjule fotnotene. Krav om kilde gjelder fortsatt."
+    },
+    "wikidata": {
+      "label": "Hent fra Wikidata",
+      "type": "line",
+      "suggestedvalues": [
+        "nei"
+      ],
+      "description": "Skriv «nei» for å bruke bare egen tekst eller teksten du har valgt i reserve."
+    }
   }
 }
 </templatedata>

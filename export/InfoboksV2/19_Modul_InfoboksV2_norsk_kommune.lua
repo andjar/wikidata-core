@@ -1,6 +1,6 @@
 -- Modul:InfoboksV2/norsk_kommune
 -- Deklarativ radkonfigurasjon for Mal:Infoboks norsk kommune.
--- Deler folketallshåndtering og <ref>-deduplisering med {{Befolkning}}.
+-- Bruker samme funksjon som {{Befolkning}} for å velge folketall og fotnote.
 local filtre = require('Modul:InfoboksV2/felles/filtre')
 local sted = require('Modul:InfoboksV2/felles/sted')
 

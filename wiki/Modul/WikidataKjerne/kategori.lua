@@ -1,6 +1,6 @@
 -- Modul:WikidataKjerne/kategori
--- Generell deklarativ kategorimotor for alle artikkeltyper (personer, taksa, steder m.m.).
--- Null oppslag når regelens bryter i i18n.json er false; bruker kun hentBesteUtsagn/hentSitelink (aldri getEntity).
+-- Finner kategorier for blant annet personer, arter og steder. Når en regel er
+-- slått av i i18n.json, hopper vi over oppslagene som hører til den.
 local kjerne = require('Modul:WikidataKjerne')
 local utvalg = require('Modul:WikidataKjerne/utvalg')
 local i18n = mw.loadJsonData('Modul:WikidataKjerne/data/i18n.json')
@@ -29,7 +29,7 @@ local function trekkUtQid(snak)
 	return nil
 end
 
---- Returnerer true dersom en navngitt kategoriregel er aktivert i policy (eller uten regelnavn).
+--- Sjekker om regelen er slått på i innstillingene. Regler uten navn er alltid aktive.
 function p.erRegelAktiv(regelNavn, policyOverstyring)
 	if not regelNavn or regelNavn == '' then
 		return true
@@ -40,7 +40,7 @@ function p.erRegelAktiv(regelNavn, policyOverstyring)
 	return (i18n.automatiskeKategorier and i18n.automatiskeKategorier[regelNavn] == true) or false
 end
 
---- Løser kategorinavn (uten «Kategori:»-prefiks) for ett mål-element (f.eks. lærested, parti, takson).
+--- Finner kategorinavn uten «Kategori:» for et element, for eksempel et lærested.
 function p.fraMalElement(maalQid, spec)
 	if not maalQid or maalQid == '' or not spec then
 		return {}
@@ -117,7 +117,7 @@ function p.fraMalElement(maalQid, spec)
 	return ut
 end
 
---- Løser kategorinavn fra en liste med allerede hentede Wikibase-utsagn.
+--- Finner kategorier ut fra utsagn vi allerede har hentet.
 function p.losFraUtsagn(utsagnListe, spec, policyOverstyring)
 	if not spec or not p.erRegelAktiv(spec.regel, policyOverstyring) then
 		return {}
@@ -156,7 +156,7 @@ function p.losFraUtsagn(utsagnListe, spec, policyOverstyring)
 	return ut
 end
 
---- Slår opp og løser en frittstående kategoriregel på et objekt.
+--- Henter utsagnene som regelen gjelder, og finner kategoriene for elementet.
 function p.losRegel(qid, spec, policyOverstyring)
 	if not kjerne.erGyldigId(qid) or not spec or not spec.property or not p.erRegelAktiv(spec.regel, policyOverstyring) then
 		return {}

@@ -1,24 +1,24 @@
 __NOTOC__
-Denne siden demonstrerer den nye felles infoboksplattformen (<code>Modul:InfoboksV2/*</code> og <code>Modul:WikidataKjerne/*</code>) med ekte data og automatiske CS1-referanser rett fra Wikidata.
+Her kan du sammenligne fire infobokser som henter opplysninger fra Wikidata. Prøv å følge en fotnote fra infoboksen til kilden i referanselisten.
 
 == Biografi (Edvard Munch) ==
 {{#invoke:InfoboksV2/motor|vis|biografi|qid=Q41406}}
-'''Edvard Munch''' (test av historisk fødsels-/dødssted, dødsårsak og sammenslåtte kilder fra Wikidata).
+'''Edvard Munch''' – sjekk navnene på fødestedet og dødsstedet. Er dødsårsaken oppgitt? Se etter opplysninger som viser til samme fotnote.
 <br style="clear:both;" />
 
 == Forfatter (Henrik Ibsen) ==
 {{#invoke:InfoboksV2/motor|vis|forfatter|qid=Q36661}}
-'''Henrik Ibsen''' (test av 1-nivå arv fra biografi, kollapset liste over viktige verk uten skjulte fotnoter, og historisk dødssted ''Kristiania'').
+'''Henrik Ibsen''' – åpne listen over verk og sjekk fotnotene. Står det «Kristiania» ved dødsstedet?
 <br style="clear:both;" />
 
 == Person med verv (Jens Stoltenberg) ==
 {{#invoke:InfoboksV2/motor|vis|person_med_verv|qid=Q57665}}
-'''Jens Stoltenberg''' (test av politiske verv og blokk-komposisjon).
+'''Jens Stoltenberg''' – se hvordan politiske verv og andre opplysninger om personen vises i samme boks.
 <br style="clear:both;" />
 
 == Norsk kommune + brødtekst (Oslo) ==
 {{#invoke:InfoboksV2/motor|vis|norsk_kommune|qid=Q585}}
-'''Oslo''' har {{#invoke:Befolkning|vis|qid=Q585}} innbyggere. Legg merke til at både infoboksen og folketallet i denne setningen deler nøyaktig samme SSB-fotnote (<code>^ a b</code>) i referanselisten nedenfor.
+'''Oslo''' har {{#invoke:Befolkning|vis|qid=Q585}} innbyggere. Sammenlign med folketallet i infoboksen. Viser begge til samme fotnote?
 <br style="clear:both;" />
 
 == Norsk rødliste (Fjellrev) ==

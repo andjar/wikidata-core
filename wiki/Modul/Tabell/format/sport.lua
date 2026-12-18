@@ -1,8 +1,7 @@
 -- Modul:Tabell/format/sport
--- Domeneformatere for idrettsresultater, brukt av definisjoner med formater = 'sport'.
--- Samme signatur som Modul:WikidataKjerne/formater: f(snak, opt) -> tekst | { tekst, noekkel } | nil,
--- der opt.utsagn er utsagnet og opt.frame rammen. Generelle ting (tall, varighet, lenker, escaping)
--- kommer fra kjernen; her ligger bare det som er særegent for idrett.
+-- Bruk formater = 'sport' for å vise blant annet plasseringer, medaljer og rekorder.
+-- Funksjonene tar de samme argumentene som i WikidataKjerne/formater. Hele utsagnet
+-- ligger i opt.utsagn. Vi bruker fellesfunksjonene for tall, tider og lenker.
 
 local M = {}
 

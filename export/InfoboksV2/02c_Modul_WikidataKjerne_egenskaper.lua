@@ -28,6 +28,8 @@ local katalog = {
 }
 
 local p = {}
+--- Gir en egen kopi av feltet, slik at en mal kan endre kildekravet uten å påvirke
+-- andre maler. Eksempelvis gir felt('arkitekt').wikidata.property verdien P84. Ukjent navn gir nil.
 function p.felt(navn)
 	local f = katalog[navn]
 	if not f then return nil end

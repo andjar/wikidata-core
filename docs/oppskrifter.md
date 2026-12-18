@@ -1,38 +1,47 @@
-# Lag en mal uten å skrive Lua
+# Lag en mal med opplysninger fra Wikidata
 
-Denne veiledningen viser hvordan du lager infobokser og tabeller fra Wikidata med ferdige oppskrifter – uten å skrive Lua. Du trenger en testwiki der modulpakken er installert (se [prøveplanen](pilot.md)). En [kortversjon](../wiki/Hjelp_Wikidataoppskrift.wikitext) kan kopieres til en hjelpeside på wikien.
+Vil du vise hvem som tegnet en bygning? Her lager vi først en infoboks som viser navnet på arkitekten. Så bruker vi den samme opplysningen i en setning. Du trenger bare å kunne redigere wikitekst.
 
-> **Merk:** Malnavnene her er prøvenavn. Avklar navn og bruk med malvedlikeholderne før noe publiseres.
+Eksemplene forutsetter at noen har [installert prøvemalene](pilot.md) på wikien. Bruk en sandkasse. Malene kan ha andre navn på Wikipedia.
 
-## Prøv en ferdig mal
+## Prøv en infoboks i sandkassen
 
-Kopier et av eksemplene til en sandkasse og legg `{{Referanser}}` under, så ser du fotnotene. Manuelle verdier med egne kilder kan stå side om side med verdiene fra Wikidata.
+Lim inn dette og velg «Forhåndsvisning».
 
-| Du vil vise | Lim inn | Dette skal du se |
-|---|---|---|
-| En historisk bygning | `{{Infoboks historisk bygning|qid=Q43280}}` | Operahuset i Oslo, tegnet av Snøhetta |
-| Et verk | `{{Infoboks bok|qid=Q669694}}` | Henrik Ibsen og utgivelsen i 1879 |
-| En verdi i en setning | `Arkitekt var {{Wikidatatekst|qid=Q43280|felt=arkitekt|reserve=ukjent}}.` | Samme arkitekt som i infoboksen |
-| Individuell finale | `{{Svømming finale|qid=Q117156561}}` | Pan Zhanle med 46,40 i det lagrede eksemplet |
-| Stafett | `{{Svømming stafett|qid=Q117156585}}` | Én rad per lag, med flere navn på hver rad |
-| Medaljer for ett land | `{{Medaljeliste|qid=Q140779254}}` | Bare Italias medaljer |
-| Alle pallplasser | `{{Medaljeoversikt|qid=Q113553536}}` | Én rad per øvelse |
-| Samlet medaljestatistikk | `{{Medaljestatistikk|qid=Q113553536}}` | En stafettseier teller som ett gull |
+```wikitext
+{{Infoboks historisk bygning
+|qid=Q43280
+|bilde=uten
+}}
+{{Referanser}}
+```
 
-Uten `qid` bruker malen elementet som er koblet til siden. Wikidata kan ha endret seg siden eksemplene ble hentet, så det du ser, kan avvike litt.
+Du bør få en infoboks om Operahuset i Oslo, med Snøhetta som arkitekt. Prøv å fjerne linjen med `bilde=uten`. Nå kan malen vise bildet fra Wikidata.
 
-**Slik overstyrer du:**
+`Q43280` er nummeret til [Operahuset på Wikidata](https://www.wikidata.org/wiki/Q43280). I en artikkel som allerede er knyttet til riktig element, kan du sløyfe hele linjen med `qid`. I sandkassen trenger du den for å fortelle malen hvilken bygning du vil se.
 
-* **Ett felt i en infoboks:** Skriv en lokal verdi (`|arkitekt=…`), eller `uten` for å skjule feltet. Fjern parameteren for å hente fra Wikidata igjen.
-* **Hele infoboksen:** `wikidata=nei` slår av alt automatisk innhold.
-* **I løpende tekst:** `verdi=` gir en lokal verdi, og `reserve=` er teksten som vises hvis Wikidata mangler verdien.
+### Skriv inn en opplysning selv
 
-## Lag en infoboks
+Legg til `|arkitekt=[[Snøhetta (arkitektfirma)|Snøhetta]]` i malen. Da bruker infoboksen teksten din. Legg ved en kilde som dekker det du skriver. Hvis du fjerner linjen, henter malen navnet fra Wikidata igjen.
 
-1. Opprett en prøvemal på testwikien, for eksempel «Mal:Infoboks operahus/sandkasse».
-2. Lim inn oppskriften nedenfor og lagre.
-3. Forhåndsvis `{{Infoboks operahus/sandkasse|qid=Q43280|bilde=uten}}` på en annen side. Bildet skal være borte, og raden «Tegnet av» skal vises.
-4. Prøv `|arkitekt=Snøhetta med lokal kilde` for å se en lokal overstyring. Fjern verdien igjen etterpå.
+* Skriv `|arkitekt=uten` for å skjule hele raden.
+* Skriv `|wikidata=nei` for å fylle ut infoboksen selv.
+* Skriv `|kun_kildebelagt=ja` for å utelate opplysninger fra Wikidata som mangler en brukbar kilde. Åpne kilden og sjekk at den faktisk sier det som står i infoboksen.
+* Skriv `|referanser=nei` for å skjule fotnotene fra Wikidata. Et eventuelt krav om kilde gjelder fortsatt.
+
+### Bruk arkitektens navn i en setning
+
+```wikitext
+Arkitekt var {{Wikidatatekst|qid=Q43280|felt=arkitekt|reserve=ukjent}}.
+```
+
+Hvis malen ikke finner noe navn, blir setningen «Arkitekt var ukjent.» Les alltid gjennom setningen med og uten opplysningen. Prøv også med flere arkitekter. Du kan skrive din egen tekst i `verdi=`.
+
+## Lag en ny infoboks
+
+Tenk deg at du vil lage en mal for operahus. Du vil ha en rad med overskriften «Tegnet av», og du vil selv velge hvilke andre opplysninger som skal være med.
+
+**På malsiden** oppretter du «Mal:Infoboks operahus/sandkasse». Lim inn oppskriften og lagre siden.
 
 ```wikitext
 {{#invoke:WikidataOppskrift|infoboks
@@ -45,39 +54,47 @@ Uten `qid` bruker malen elementet som er koblet til siden. Wikidata kan ha endre
 }}
 ```
 
-**Slik virker oppskriften:**
+**På en annen side** forhåndsviser du den nye malen.
 
-* `grunnlag` velger et sett med standardfelt (se tabellen under). Uten nummererte felt får du hele settet.
-* Med `felt1`, `felt2` … bestemmer du selv hvilke felt som tas med, og i hvilken rekkefølge. Nummeret knytter innstillinger som `etikett2` til riktig felt. Du kan hoppe over numre (1–100).
-* `etikett` endrer bare teksten leseren ser. Malparameteren heter fortsatt `arkitekt`.
+```wikitext
+{{Infoboks operahus/sandkasse|qid=Q43280|bilde=uten}}
+```
 
-| Grunnlag | Standardfelt |
-|---|---|
+Nå skal det stå «Tegnet av» ved navnet på arkitekten. Parameteren i artikkelen heter fortsatt `arkitekt`. Tallet 2 i `etikett2` forteller at teksten hører til `felt2`. Flytter du feltet, må du gi etiketten samme nummer.
+
+### Velg hvilke felt som skal være med
+
+Hvis du bare oppgir `grunnlag`, får du alle feltene i den tilsvarende raden nedenfor. Så snart du skriver `felt1` eller et annet nummerert felt, **erstatter listen din hele standardlisten**. Bruk tall fra 1 til 100. Du kan hoppe over numre.
+
+| Grunnlag | Felt som følger med |
+| --- | --- |
 | `bygning` | bilde, land, kommune, arkitekt, byggeår, høyde, nettsted |
 | `historisk_bygning` | bilde, land, kommune, arkitekt, byggeår, vern, nettsted |
 | `bok` | bilde, forfatter, utgitt, språk, sjanger, oversetter, verk |
-| `tom` | Ingen – velg minst ett felt i tillegg til eventuelt bilde |
+| `tom` | Velg selv minst ett felt i tillegg til et eventuelt bilde. |
 
-**Sjekk hva Wikidata faktisk beskriver.** `kommune` viser direkte administrativ tilhørighet (P131), og det kan like gjerne være en bydel. `byggeår` bruker etableringstidspunkt (P571); er byggeår og etablering forskjellige, bruker du en lokal verdi. Et verk og en bestemt utgave av det kan ha ulikt språk og utgivelsesår.
+Sjekk hva opplysningene gjelder. Feltet `kommune` viser det administrative området bygningen tilhører (P131). Det kan være en bydel. Feltet `byggeår` bruker datoen da noe ble opprettet (P571). Et teater kan ha blitt grunnlagt lenge før dagens teaterbygning ble reist.
 
-### Flere felt og egne egenskaper
+Du kan også bruke `befolkning`, `areal`, `født`, `død`, `yrke`, `statsborgerskap` og `grunnlagt`. Se [alle feltnavnene](../wiki/Modul/WikidataKjerne/egenskaper.lua).
 
-Andre ferdige felt er blant annet `befolkning`, `areal`, `født`, `død`, `yrke`, `statsborgerskap` og `grunnlagt` – se hele [feltlisten](../wiki/Modul/WikidataKjerne/egenskaper.lua).
+### Legg til åpningsdato
 
-Du kan også bruke en Wikidata-egenskap direkte. Da må du oppgi format:
+På Wikidata har hver egenskap et P-nummer. [P1619](https://www.wikidata.org/wiki/Property:P1619) er datoen for den offisielle åpningen. Legg disse linjene rett før de to siste klammeparentesene i oppskriften.
 
 ```wikitext
-|felt5=P1619|etikett5=Åpnet|format5=dato|kilde5=krev
+|felt5=P1619
+|etikett5=Åpnet
+|format5=dato
+|kilde5=krev
 ```
 
-| Innstilling | Verdier |
-|---|---|
-| `format` | `lenke` for elementer, `dato` eller `år` for tidspunkt, `mengde` for tall med enhet, `tekst` for ren tekst |
-| `kilde` | `vis` viser fotnote når det finnes en godkjent kilde · `skjul` viser aldri fotnote · `krev` utelater verdier uten godkjent kilde |
+Med et P-nummer må du også velge format. Bruk `lenke` for et Wikidata-element, `dato` eller `år` for et tidspunkt, `mengde` for tall med enhet og `tekst` for vanlig tekst.
 
-## Gjenbruk en resultatliste i en annen idrett
+Her vil raden «Åpnet» bare vises hvis åpningsdatoen har en kilde som malen kan bruke. Med `kilde5=vis` vises datoen også uten kilde, og med `kilde5=skjul` skjules fotnoten.
 
-Lag «Mal:Min finale/sandkasse» og prøv oppskriften med `qid=Q117156561` og `qid=Q140885764`. Begge konkurransene har deltakere (P710) med tid (P2781) og plassering (P1352).
+## Lag en resultatliste som passer til flere idretter
+
+Opprett «Mal:Min finale/sandkasse» med denne oppskriften.
 
 ```wikitext
 {{#invoke:WikidataOppskrift|tabell
@@ -90,29 +107,84 @@ Lag «Mal:Min finale/sandkasse» og prøv oppskriften med `qid=Q117156561` og `q
 }}
 ```
 
-* **Nasjon:** Legg til `|kolonne6=nasjon` bare når tilhørighet for konkurransen er registrert (P1268). Statsborgerskap er ingen erstatning.
-* **Stafetter:** Velg `grunnlag=stafett` med kolonnene `nasjon` og `utøvere` (flertall). Laget (P1923) har utøverne i P527.
-* **Heat og semifinaler:** `innledende_heat` og `semifinaler` viser delkonkurranser med riktig klasse, mens `heat` viser alle deler med deltakere. Bruk kolonnen `resultat`. Kontroller at P1545 virkelig betyr bane før du tar med `bane`.
-* **Andre tabelltyper:** `teknisk` passer for hopp og kast, og `verv` og `befolkning` gir helt andre tabeller. Begynn gjerne med bare grunnlaget.
-* **Sortering:** `|sorter=plassering` sorterer etter numerisk plassering. `|synkende=ja` snur rekkefølgen og krever `sorter`. Egne kvalifikatorer som kolonner krever P-ID og format.
-* **Medaljelister:** krever en kjent medalje (P166). `bruk_plassering=ja` er et tillegg for kontrollerte finaledata – unngå det for innledende runder. Mangler delegasjon, blir landstallene ufullstendige. `klasse=Q…` avgrenser til en konkurranseklasse (P2094).
+Prøv begge løpene på en annen side.
 
-## Lister fra datasider
+```wikitext
+{{Min finale/sandkasse|qid=Q117156561}}
+{{Min finale/sandkasse|qid=Q140885764}}
+{{Referanser}}
+```
 
-Noen lister henter kandidater fra en *dataside* som en bot (ListeriaBot) oppdaterer. Be en vedlikeholder sette opp boten etter [prøveplanen](pilot.md). For en rask test kan du i stedet lage en vanlig sandkasseside med én av radene nedenfor. Bruk hele sidetittelen i `data=`. Eksemplene er korte utdrag.
+I det lagrede eksemplet fra svømmefinalen står Pan Zhanle med tiden 46,40. Oppskriften virker også for friidrettsløpet fordi resultatene er registrert på samme måte. Finn en deltaker (P710) på Wikidata. Under navnet står tiden (P2781) og plasseringen (P1352). Slike tilleggsopplysninger kalles *kvalifikatorer*.
 
-| Malkall | Innhold på testsiden |
-|---|---|
-| `{{Bygninger i kommune|qid=Q5245991|data=Bruker:Eksempel/Bygg}}` | `{{Wikidataindeks/rad|gruppe=Q5245991|antall=1|liste=Q43280@P131}}` |
-| `{{Bibliografi|qid=Q36661|data=Bruker:Eksempel/Verk}}` | `{{Wikidataindeks/rad|gruppe=Q36661|antall=1|liste=Q669694@P50}}` |
-| `{{Utgivelser etter år|qid=Q669694|data=Bruker:Eksempel/Utgaver}}` | `{{Wikidataindeks/rad|gruppe=Q669694|antall=2|liste=Q50249887@P629 Q59994201@P629}}` |
+**Før du bruker malen i en ny konkurranse**, sjekk hvor resultatene står. Her er noen vanlige varianter.
 
-Vil du lage en egen tabell, velger du `grunnlag=bygninger`, `bibliografi` eller `utgivelser`, for eksempel med `kolonne1=tittel|kolonne2=utgivelsesår|kolonne3=språk|kolonne4=kilder`.
+| Hva vil du vise? | Hva må du sjekke? |
+| --- | --- |
+| Land | Legg til `kolonne6=nasjon` når det står hvem utøveren representerte i konkurransen (P1268). Statsborgerskapet kan være et annet. |
+| Stafett | Velg `grunnlag=stafett`. Bruk `nasjon` og `utøvere` i flertall. Deltakerne på laget (P1923) må stå under P527. |
+| Heat eller semifinaler | Velg `innledende_heat` eller `semifinaler` og bruk kolonnen `resultat`. Valget `heat` tar med alle deler som har deltakere, også en eventuell finale. |
+| Bane | Bruk `bane` bare når rekkefølgen i P1545 faktisk angir banenummeret. |
+| Hopp eller kast | Prøv `grunnlag=teknisk` uten å angi kolonner. Sjekk at hvert forsøk har fått sin egen kolonne. |
 
-* Verk som selv er en utgave av et annet verk (har P629), tas ikke med i bibliografien.
-* Utgaver sorteres etter publiseringsdato (P577), med manglende dato sist. Har en utgave flere publiseringsdatoer, bør du kontrollere hvilken som vises.
+For å sortere etter plassering skriver du `|sorter=plassering`. Legg til `|synkende=ja` for å snu rekkefølgen. Du kan bruke andre kvalifikatorer som kolonner ved å oppgi P-nummer og format.
 
-## Rett en datoside uten å miste andre hendelser
+Prøv gjerne `{{Svømming stafett|qid=Q117156585}}` for å se en ferdig tabell med én rad per lag. For helt andre emner kan du starte med `{{#invoke:WikidataOppskrift|tabell|grunnlag=verv}}` eller bytte ut `verv` med `befolkning`.
+
+### Vis medaljer
+
+* `{{Medaljeliste|qid=Q140779254}}` viser Italias medaljer. Her bruker du nummeret til delegasjonen.
+* `{{Medaljeoversikt|qid=Q113553536}}` viser hvem som tok medalje i hver øvelse. Her bruker du nummeret til mesterskapet.
+* `{{Medaljestatistikk|qid=Q113553536}}` teller medaljene for hver delegasjon. En stafettseier gir ett gull.
+
+Malene ser etter medaljer i P166. Hvis du har kontrollert at alle resultatene gjelder finaler, kan du også la plasseringene telle med ved å skrive `bruk_plassering=ja`. Bruk `klasse=Q…` for å velge konkurranseklasse (P2094). Medaljer uten kjent delegasjon kan mangle i landets samlede resultat.
+
+## Lag en bibliografi med en dataside
+
+Prøv først `{{Infoboks bok|qid=Q669694}}`. Her ser du forfatteren av *Et dukkehjem*. Hvordan går du motsatt vei og finner verkene til Henrik Ibsen?
+
+Til det trenger malen en **dataside**, en side med en liste over verk den skal undersøke. Vanligvis oppdaterer ListeriaBot listen. Du kan prøve med ett verk uten å vente på boten.
+
+1. Lag en sandkasseside, for eksempel «Bruker:Eksempel/Verk». Bytt ut «Eksempel» med brukernavnet ditt.
+2. Lagre denne ene linjen på siden.
+
+```wikitext
+{{Wikidataindeks/rad|gruppe=Q36661|antall=1|liste=Q669694@P50}}
+```
+
+3. Forhåndsvis bibliografien på en annen side. Husk å endre brukernavnet her også.
+
+```wikitext
+{{Bibliografi|qid=Q36661|data=Bruker:Eksempel/Verk}}
+```
+
+Malen slår opp *Et dukkehjem* (Q669694) og sjekker om Henrik Ibsen (Q36661) står som forfatter (P50). I eksemplet får du ett verk, utgitt i 1879. Enkeltutgaver med P629 hører hjemme i en egen utgaveliste.
+
+### Prøv andre lister
+
+For å vise **utgaver av et verk** kan du lagre denne raden på «Bruker:Eksempel/Utgaver».
+
+```wikitext
+{{Wikidataindeks/rad|gruppe=Q669694|antall=2|liste=Q50249887@P629 Q59994201@P629}}
+```
+
+Prøv `{{Utgivelser etter år|qid=Q669694|data=Bruker:Eksempel/Utgaver}}`. Utgaver uten utgivelsesdato (P577) kommer sist. Har en utgave flere datoer, bør du sjekke hvilken som vises.
+
+For å vise **bygninger i et område** kan du lagre denne raden på «Bruker:Eksempel/Bygg».
+
+```wikitext
+{{Wikidataindeks/rad|gruppe=Q5245991|antall=1|liste=Q43280@P131}}
+```
+
+Prøv `{{Bygninger i kommune|qid=Q5245991|data=Bruker:Eksempel/Bygg}}`.
+
+Vil du velge kolonnene selv? Bruk `grunnlag=bibliografi`, `utgivelser` eller `bygninger`. Til en utgaveliste kan du velge `kolonne1=tittel|kolonne2=utgivelsesår|kolonne3=språk|kolonne4=kilder`. Se [prøveplanen](pilot.md) for å få boten til å oppdatere listen.
+
+## Rett én hendelse på en datoside
+
+En *datoside* handler om en bestemt dag. Den henter listen over mulige hendelser fra en *dataside*. Skriv rettelsen på datosiden. Hvis du retter i listen som boten lager, forsvinner endringen neste gang boten oppdaterer den.
+
+Tenk deg at du vil skrive din egen omtale av et skipsforlis 8. april 1940. Du vil beholde andre hendelser som gjelder samme skip.
 
 ```wikitext
 {{Datoside
@@ -125,24 +197,27 @@ Vil du lage en egen tabell, velger du `grunnlag=bygninger`, `bibliografi` eller 
 }}
 ```
 
-* Med `erstatning=eksplisitt` fjerner ikke en manuell lenke alene andre automatiske treff om samme element. Du sier selv fra hva som skal bort.
-* `utelat_hendelse=Q…@P…` skjuler alle treff på samme sti. Skal bare ett treff bort, bruker du utsagns-ID-en.
-* `utelat=Q475557` skjuler hele elementet.
-* Uten `erstatning=eksplisitt` gjelder den gamle regelen: en manuell lenke fjerner automatiske treff om samme element.
-* `feilsøk=ja` viser hvordan hvert treff er klassifisert.
+Bytt ut eksempelteksten med din egen omtale og kilde. Med `erstatning=eksplisitt` kan du lenke til artikkelen om skipet uten å skjule andre hendelser. Uten denne innstillingen kan lenken alene fjerne alle automatiske treff om skipet.
 
-Skriv manuell tekst i `hendelser`, `fødsler`, `dødsfall`, `tiltredelser`, `priser`, `opprettet`, `verk`, `milepæler` eller `annet`. Ikke rediger radene som boten skriver.
+* `utelat_hendelse=Q475557@P730` skjuler alle treff på P730 for dette skipet. Bruk ID-en til ett bestemt utsagn hvis bare det ene treffet skal bort.
+* `utelat=Q475557` skjuler alle automatiske treff om skipet.
+* `feilsøk=ja` viser hvordan malen har fordelt treffene.
+
+Du kan skrive egne punkter i `hendelser`, `fødsler`, `dødsfall`, `tiltredelser`, `priser`, `opprettet`, `verk`, `milepæler` og `annet`.
 
 ## Før du deler malen
 
-* **Test tre tilfeller:** vanlig visning, tomt felt og lokal overstyring. Husk at `kun_kildebelagt=ja` krever godkjente kilder også på felt der fotnoten er skjult, og at det er skribenten som må vurdere om kilden faktisk dekker opplysningen.
-* **Se hva Wikidata gir:** `{{#invoke:WikidataKjerne|forklar|felt=befolkning|qid=Q585}}` lister alle utsagn og forteller hvilke som ble valgt og hvorfor. Lokale overstyringer må du kontrollere i selve artikkelen.
-* **Dokumentasjon og TemplateData:** Legg en kopi av oppskriften med `|visning=dok` på dokumentasjonssiden. Forhåndsvis også med `|visning=templatedata`, og kopier hele den viste blokken – med taggene – til dokumentasjonssiden. Oppdater den når feltene endres. Bruk bare ett sett TemplateData per mal.
-* **Feilsøking:**
+Prøv malen med en opplysning som finnes på Wikidata, en som mangler, og en du har skrevet inn selv. Sjekk også at fotnotene står ved riktig opplysning. Wikidata kan ha endret seg siden eksemplene ble laget.
 
-| Melding eller symptom | Kontroller |
-|---|---|
-| «Ukjent felt», «Ukjent innstilling» o.l. | Stavemåte, nummer og at grunnlaget passer til feltet |
-| «Fant ikke datasiden» | Sidetittelen i `data=` |
-| «Feil antall» | Sammenlign med siste fullførte botkjøring |
-| Tom rad eller manglende verdi | Wikidata, kildekravet og om feltet er skjult lokalt |
+**Lag en hjelpeside for malen.** Kopier oppskriften til malens dokumentasjonsside og legg til `|visning=dok` i kopien. Da får du en oversikt over feltene. Forhåndsvis deretter en kopi med `|visning=templatedata`. Kopier hele teksten fra og med `<templatedata>` til og med `</templatedata>` til dokumentasjonssiden. Det er denne teksten det visuelle redigeringsverktøyet bruker. Ha bare én slik blokk per mal, og oppdater den når feltene endres.
+
+### Hvis noe mangler
+
+| Hva ser du? | Hva kan du gjøre? |
+| --- | --- |
+| «Ukjent felt» eller «Ukjent innstilling» | Sjekk stavemåten og om nummeret er det samme for feltet og etiketten. |
+| «Fant ikke datasiden» | Sjekk at hele sidetittelen står i `data=`, også «Bruker:» eller «Mal:». |
+| «Feil antall» | Tell ulike Q-ID-er i raden. Sjekk når boten sist oppdaterte listen. |
+| En opplysning mangler | Se etter `uten` i malen. Sjekk deretter hva som står på Wikidata, og om malen krever kilde. |
+
+Lurer du på hvorfor akkurat dette folketallet ble valgt for Oslo? Prøv `{{#invoke:WikidataKjerne|forklar|felt=befolkning|qid=Q585}}` i sandkassen. Du får se hvilke utsagn malen valgte fra Wikidata. Verdier som er skrevet inn i artikkelen, må du sjekke der.

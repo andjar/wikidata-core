@@ -1,10 +1,11 @@
--- Listeria leverer kandidater, aldri ferdig verifiserte fakta.
+-- Listeria finner elementer som kan passe. Malen må sjekke utsagnene på Wikidata på nytt.
 local p = {}
 local function varsel(tekst)
 	if mw.addWarning then mw.addWarning('Wikidataindeks: ' .. tekst) end
 end
 
--- Avgrenset radformat med navngitte, flate parametre. Ikke en wikitekstparser.
+--- Leser alle kall til radmalen på én side. Bruk navngitte parametre uten andre malkall
+-- inni. Ved feil får du nil og en forklaring. Den eldre /radmal kan hoppe over ugyldige rader.
 function p.rader(side, mal)
 	local t = mw.title.new(side)
 	local tekst = t and t:getContent()
@@ -45,6 +46,8 @@ local function idListe(s)
 	return ut
 end
 
+--- Leser den gamle ordførerlisten for kommunen kid. Gir en liste over personer og
+-- et filter for vervene deres, eller nil hvis kommunen mangler.
 function p.embeter(side, kid)
 	local rader, feil = p.rader(side, '/radmal')
 	if not rader then return nil, feil end
@@ -64,13 +67,17 @@ function p.embeter(side, kid)
 	return funnet
 end
 
+--- Deler for eksempel Q333@P39:P580 i Q333 og P39:P580. En Q-ID kan stå alene.
+-- En ugyldig nøkkel gir nil.
 function p.nokkel(s)
 	local q, sti = s:match('^(Q[1-9]%d*)@(.+)$')
 	if not q then return s:match('^Q[1-9]%d*$') end
 	if sti:match('^P[1-9]%d*$') or sti:match('^P[1-9]%d*:P[1-9]%d*$') then return q, sti end
 end
 
--- Slå sammen partisjoner og klasser uten å miste egenskaper eller rekkefølge.
+--- Leser én dataside eller en liste med sidetitler. Gir en tabell med Q-ID som nøkkel
+-- og en liste med ID-ene i den rekkefølgen de først dukket opp. Sjekk grupper[gruppe]
+-- for å se hvilke egenskaper som gjelder akkurat der. Ved feil får du nil og en forklaring.
 function p.les(sider, mal)
 	local elementer, orden = {}, {}
 	if type(sider) == 'string' then sider = { sider } end
