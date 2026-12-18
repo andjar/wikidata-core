@@ -69,6 +69,17 @@ function p.rensAttributt(s)
 	return mw.text.encode(tostring(s))
 end
 
+--- Gjør en nettadresse fra Wikidata trygg som mål i en ekstern lenke «[url tekst]».
+-- Wikibase godtar adresser med tegn som avslutter lenken eller tolkes som wikitekst. Inne i <ref> blir
+-- innholdet utvidet på nytt, så «]», «{{», «|» og «''» kan ellers lekke maler, kategorier eller formatering.
+-- Tegnene prosentkodes; adressen peker fortsatt til samme ressurs.
+function p.tryggUrl(url)
+	if url == nil then return nil end
+	return (tostring(url):gsub('[%s%[%]{}|<>"\']', function(c)
+		return string.format('%%%02X', string.byte(c))
+	end))
+end
+
 --- Formaterer et tall med innholdsspråkets skilletegn (desimalkomma, tusenskille fra fem siffer).
 -- Tar beløpet som streng når det finnes, slik at Wikidatas siffer beholdes («20.30» -> «20,30»,
 -- ikke «20,3»). Med opt.desimaler rundes det til fast antall desimaler.

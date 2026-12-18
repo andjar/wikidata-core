@@ -1,14 +1,16 @@
 # Forslag til Torget / Tinget: Én felles infoboksplattform og ryddige Wikidata-referanser
 
+> **Utkast til diskusjon.** Tallene i bakgrunnsdelen må kontrolleres og oppdateres med kilde (for eksempel fra Special:MostTranscludedPages og NewPP-rapporten) før forslaget legges fram.
+
 ## Bakgrunn: Over 850 infobokser som trenger et enklere fundament
 
 På norsk Wikipedia har vi i dag over **850 infoboksmaler** brukt i mer enn **500 000 artikler** – alt fra biografier, forfattere og politikere til kommuner, bygninger, filmer, selskaper, idrett og arter. Over tid har mange av disse malene vokst seg svært komplekse, med store mengder kopiert wikitekst, utdaterte hjelpeskjemaer og fem ulike måter å hente opplysninger fra Wikidata på.
 
-Bare `{{Infoboks biografi}}` alene (brukt i rundt 218 000 artikler) består i dag av over 100 KB wikitekst, kaller hele 46 separate Lua-moduler per artikkel og har 450 kopierte ekstrarad-parametre (`høyre1..150`, `venstre1..150`, `dobbel1..150`, `4rad1..150`). Det gjør malene både trege (1,2–2,5 sekunder bare for infoboksen på kjente biografier, mot under 1 sekund for *hele* artikler på svensk og fransk Wikipedia) og vanskelige for nye vedlikeholdere å endre uten å ødelegge noe.
+Bare `{{Infoboks biografi}}` alene (brukt i rundt 218 000 artikler) består i dag av over 100 KB wikitekst, kaller hele 46 separate Lua-moduler per artikkel og har 600 kopierte ekstrarad-parametre (`høyre1..150`, `venstre1..150`, `dobbel1..150` og `4rad1..150`). Det gjør malene både trege (målt til 1,2–2,5 sekunder bare for infoboksen på kjente biografier, mot under 1 sekund for *hele* artikler på svensk og fransk Wikipedia – må måles på nytt) og vanskelige for nye vedlikeholdere å endre uten å ødelegge noe.
 
 **Det vi foreslår er én felles, fleksibel infoboksplattform som gradvis kan erstatte hele spekteret av infobokser på norsk Wikipedia** – inspirert av den deklarative modellen på fransk Wikipedia. I første pilotfase viser vi hvordan den driver fire ulike typer maler (biografier, forfattere, politikere/verv og norske kommuner), samt brødtekstmaler (`{{Befolkning}}`) og enkeltstående felt som norsk rødlistestatus i taksobokser.
 
-**Viktigst av alt:** Ingen eksisterende artikler må skrives om. Moderniseringen skjer bak eksisterende malnavn, og gamle felt og utvidelsesspor fortsetter å fungere.
+**Viktigst av alt:** Ingen eksisterende artikler trenger å skrives om. Moderniseringen skjer bak eksisterende malnavn, og gamle felt og utvidelsesspor fortsetter å fungere.
 
 ---
 
@@ -20,7 +22,7 @@ Bare `{{Infoboks biografi}}` alene (brukt i rundt 218 000 artikler) består i da
    Spesialiserte infobokser (for eksempel *forfatter*, *kommune*, *film* eller *bygning*) trenger verken å kopiere grunnmalen eller bruke kryptiske nummererte spor (`venstre5`/`høyre5`). En boks kan startes helt fra bunnen av på noen få linjer, eller arve en grunnboks og sette inn nye felt ved navn – og én artikkel kan til og med kombinere flere roller via `|blokker = politiker, forfatter`.
 3. **Konkrete feil rettes fra dag én:**
    * **Feilsortering under «Q» i dødskategorier:** I dag sorteres biografier feil i `[[Kategori:Dødsfall <dag>]]` fordi `|qv=` ved et uhell havnet inne i kategorilenken. Det rettes.
-   * **Kategorier fra feil objekt:** Når `|qid=` overstyres i en artikkel, undertrykkes automatiske sidekategorier.
+   * **Kategorier fra feil element:** Når `|qid=` overstyres i en artikkel, legges det ikke til automatiske kategorier.
    * **Tryggere redigering:** VisualEditor-skjemaer (TemplateData) holdes automatisk i takt med koden, og skrivefeil i parameternavn (f.eks. `fødested=` i stedet for `fsted=`) varsles tydelig i forhåndsvisning og spores i vedlikeholdskategori.
    * **Historiske navn og moderne visning:** Stedsnavn og institusjonsnavn kan automatisk bruke riktig historisk navn på tidspunktet for hendelsen (som *Kristiania* lenket til [[Oslo]] før 1925), og stilarket gir full støtte for mørk modus (Vector 2022 og Minerva), mobilskjermer og ikonbasert visning (som norske rødlistediagrammer).
 
@@ -39,9 +41,9 @@ Tidligere diskusjoner på *Tinget* (januar 2024) og *Torget* (november 2025) vis
 3. **Den beste kilden velges (standard maks én per påstand):**
    Norske og nordiske fagkilder (SSB, Store norske leksikon, Norsk biografisk leksikon, Artsdatabanken, Stortinget, Kartverket) prioriteres foran internasjonale registre. Lenkemønstre, utgivere og språknavn leses dynamisk fra Wikidata og MediaWiki, så nye kilder fungerer automatisk.
 4. **Ryddige norske fotnoter i `== Referanser ==`:**
-   Kilder vises som vanlige norske litteraturhenvisninger (samme stil som `{{Kilde www}}` og `{{Kilde bok}}`), med en diskret lenke til Wikidata kun for innloggede brukere som slår på redigeringsvisning (`.showwd`).
+   Kilder vises som vanlige norske litteraturhenvisninger (samme stil som `{{Kilde www}}` og `{{Kilde bok}}`). En diskret lenke til Wikidata vises bare for brukere som har slått på visning av Wikidata-lenker (klassen `.showwd`).
 5. **Sammenslåing (`^ a b`) både innad i boksen og mot brødtekst:**
-   Når samme kilde dekker flere felt (for eksempel fødsel og død fra samme leksikonartikkel) – eller både en infoboks og en brødtekstmal som `{{Befolkning}}` – slås fotnotene sammen til én felles oppføring i `== Referanser ==`. Små forskjeller i besøksdato på samme nettadresse samles også.
+   Når samme kilde dekker flere felt (for eksempel fødsel og død fra samme leksikonartikkel), slås fotnotene sammen til én felles oppføring i `== Referanser ==`. Innenfor samme boks samles også fotnoter til samme nettadresse med ulik besøksdato. Mellom infoboks og brødtekstmal (som `{{Befolkning}}`) slås fotnotene sammen når kildeteksten er helt lik, noe den er når begge viser samme utsagn.
 6. **Lange lister oversvømmer ikke referanselisten:**
    For felt med mange verdier (verv, utmerkelser, verk, medlemskap osv.) vises de 5 høyest prioriterte/nyeste verdiene åpent, mens resten legges under «og N til» uten ekstra fotnoter i referanselisten.
 

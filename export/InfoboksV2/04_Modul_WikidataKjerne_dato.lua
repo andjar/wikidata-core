@@ -72,8 +72,28 @@ function p.parsTid(tidVerdi)
 		fKr = fKr,
 		sortTall = sortTall,
 		aarsPresisjon = (presisjon == 9),
+		juliansk = juliansk and true or false,
 	}
 end
+
+--- Gjør om en dato i den julianske kalenderen til gregoriansk (via juliansk dagnummer).
+local function julianskTilGregoriansk(y, m, d)
+	local a = math.floor((14 - m) / 12)
+	local y2, m2 = y + 4800 - a, m + 12 * a - 3
+	local jdn = d + math.floor((153 * m2 + 2) / 5) + 365 * y2 + math.floor(y2 / 4) - 32083
+	local b = jdn + 32044
+	local c = math.floor((4 * b + 3) / 146097)
+	b = b - math.floor(146097 * c / 4)
+	local e = math.floor((4 * b + 3) / 1461)
+	b = b - math.floor(1461 * e / 4)
+	local mm = math.floor((5 * b + 2) / 153)
+	return {
+		year = 100 * c + e - 4800 + math.floor(mm / 10),
+		month = mm + 3 - 12 * math.floor(mm / 10),
+		day = b - math.floor((153 * mm + 2) / 5) + 1,
+	}
+end
+p.julianskTilGregoriansk = julianskTilGregoriansk
 
 --- Formaterer et signert astronomisk YYYYMMDD-tall som fast bredde streng (sikker for f.Kr. og 32-bits %d).
 function p.tallTilSorteringsNoekkel(sortTall)
@@ -173,6 +193,7 @@ function p.beregnAlder(foedtVerdi, doedVerdi)
 	if not f or f.fKr or f.presisjon < 11 or not f.maaned or not f.dag then
 		return nil
 	end
+	local start = { year = f.aar, month = f.maaned, day = f.dag }
 	local slutt
 	if doedVerdi then
 		local d = p.parsTid(doedVerdi)
@@ -180,12 +201,19 @@ function p.beregnAlder(foedtVerdi, doedVerdi)
 			return nil
 		end
 		slutt = { year = d.aar, month = d.maaned, day = d.dag }
+		-- Født etter juliansk og død etter gregoriansk kalender (eller omvendt) gir ellers feil alder
+		-- rundt bursdagen, f.eks. for personer født i Russland før 1918.
+		if f.juliansk ~= d.juliansk then
+			if f.juliansk then start = julianskTilGregoriansk(start.year, start.month, start.day) end
+			if d.juliansk then slutt = julianskTilGregoriansk(slutt.year, slutt.month, slutt.day) end
+		end
 	else
 		slutt = dagensDato()
+		if f.juliansk then start = julianskTilGregoriansk(start.year, start.month, start.day) end
 	end
 
-	local aar = slutt.year - f.aar
-	if slutt.month < f.maaned or (slutt.month == f.maaned and slutt.day < f.dag) then
+	local aar = slutt.year - start.year
+	if slutt.month < start.month or (slutt.month == start.month and slutt.day < start.day) then
 		aar = aar - 1
 	end
 	return aar >= 0 and aar or nil

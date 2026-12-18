@@ -1,18 +1,25 @@
 # Prøvedrift og tilbakeføring
 
-**Status for 0.2.0a1** · Koden og prøvedataene finnes i Git. Forsøk på en installert wiki, avtale med botoperatør, redaktørtest og godkjenning på Wikipedia gjenstår. Ingen av målnavnene er reservert.
+**Status for 0.2.0a1:** Koden og prøvedataene ligger i Git. Det som gjenstår, er forsøk på en installert wiki, avtale med botoperatør, test med redaktører og godkjenning på Wikipedia. Ingen av målnavnene er reservert.
 
-## Installer først på en isolert wiki
+Denne planen beskriver tre ting: hvordan du installerer pakken på en isolert wiki, hvordan de kompakte indeksene prøves ut, og hvordan en eksisterende infoboks kan flyttes over kontrollert – med en sikker vei tilbake.
 
-1. Kjør kontrollene i README og `python tools/bundle.py --out reports/pilot.zip`. Pakk ut og les `manifest.json`. Det viser sidetittel, fil, innholdsmodell og SHA-256. Sidetallene er filnavn. Bruk rekkefølgen nedenfor ved installasjon. Bytt ut plassholderne `<QID>` og `<YYYY-MM-DD>` med faktiske verdier.
-2. Kontroller at Scribunto, Wikibase Client, Cite, TemplateStyles og TemplateData finnes. Kart krever Kartographer. Kontroller lokale maler for Referanser, Dokumentasjon, flagg, medaljer og rødliste. Datasideforsøk med bot krever Wikidata list, Wikidata list end og avtalt kjøring av ListeriaBot. Bruk håndskrevne prøverader inntil dette er på plass.
-3. Legg inn JSON med innholdsmodell JSON og stilarket med sanitized-css. Legg deretter inn alle modulene med innholdsmodell Scribunto. Start med WikidataKjerne og undermodulene. Ta så Infoboks, Tabell, Datoside, medaljer og inngangsmoduler. Bruk de nøyaktige navnene i manifestet, også for filer med ø og understrek. Installer alle avhengighetene før du tester.
-4. Legg inn radmaler og eventuelle datasider, deretter vanlige maler, dokumentasjon og hjelpesiden. Kontroller TemplateData med VisualEditor. Bevar kildehistorikk og kreditering ved kopiering, se ATTRIBUTION.md. Avklar lisenser og lokale regler før videre distribusjon.
-5. Prøv [oppskriftene](oppskrifter.md). Kontroller kildelenker, redigeringslenker, sortering, leserekkefølge, smal skjerm, mørk modus og utskrift. Sammenlign med fasiten og åpne kildene. Mål faktiske parsergrenser i forhåndsvisning. Det avgrensede InfoboksV2-uttrekket deler fortsatt kjernenavn med ordinære moduler.
+## 1. Installer først på en isolert wiki
 
-## Prøv kompakte indekser
+1. **Bygg pakken.** Kjør kontrollene i README og deretter `python tools/bundle.py --out reports/pilot.zip`. Pakk ut og les `manifest.json`. Den viser sidetittel, fil, innholdsmodell og SHA-256 for hver side. Tallene foran filnavnene angir installasjonsrekkefølgen. Bytt ut plassholderne `<QID>` og `<YYYY-MM-DD>` med faktiske verdier.
+2. **Kontroller utvidelser og avhengigheter.**
+   * Påkrevd: Scribunto, Wikibase Client, Cite, TemplateStyles og TemplateData. Kart krever i tillegg Kartographer.
+   * Lokale maler som må finnes: Referanser, Dokumentasjon, flagg, medaljer og rødliste.
+   * Datasider med bot krever malene Wikidata list og Wikidata list end og en avtalt kjøring av ListeriaBot. Bruk håndskrevne prøverader til dette er på plass.
+3. **Legg inn modulene.** Begynn med JSON-sidene (innholdsmodell JSON) og stilarket (sanitized-css). Legg deretter inn alle modulene med innholdsmodell Scribunto, i denne rekkefølgen: WikidataKjerne med undermoduler, så Infoboks, Tabell, Datoside, medaljer og inngangsmoduler. Bruk nøyaktig de navnene som står i manifestet, også der de inneholder ø eller understrek. Installer alle avhengigheter før du tester.
+4. **Legg inn malene.** Først radmaler og eventuelle datasider, deretter vanlige maler, dokumentasjon og hjelpesiden. Kontroller TemplateData i VisualEditor. Bevar kildehistorikk og kreditering ved kopiering (se [ATTRIBUTION.md](../ATTRIBUTION.md)), og avklar lisenser og lokale regler før pakken spres videre.
+5. **Prøv.** Gå gjennom [oppskriftene](oppskrifter.md). Kontroller kildelenker, redigeringslenker, sortering, leserekkefølge, smal skjerm, mørk modus og utskrift. Sammenlign med forventet resultat og åpne kildene. Mål de faktiske parsergrensene i forhåndsvisningen.
 
-Bruk dette formatet som kandidat til en senere standard. Behold de eksisterende formatene for Datoside og Ordførerliste under forsøket.
+> **Merk:** Det avgrensede InfoboksV2-uttrekket bruker de samme kjernenavnene som de ordinære modulene. Installer det derfor ikke på en wiki der en annen versjon av `Modul:WikidataKjerne` allerede er i bruk.
+
+## 2. Prøv kompakte indekser
+
+Det kompakte indeksformatet er en kandidat til en senere standard. Behold de eksisterende formatene for Datoside og Ordførerliste mens forsøket pågår.
 
 | Bruksområde | Mal for datasiden | Eksempel på målside |
 |---|---|---|
@@ -21,21 +28,59 @@ Bruk dette formatet som kandidat til en senere standard. Behold de eksisterende 
 | Utgaver | [P629](../wiki/Mal/Wikidataindeks_P629.wikitext) | `Mal:Wikidataindeks/P629/Q669694` |
 | Dato | [Dataside](../wiki/Mal/Datoside_data.wikitext) og [spørring](../wiki/Mal/Datoside_sporring.wikitext) | `Mal:Datoside/data/1940-04-10` |
 
-* Kjør først spørringen med utfylte variabler i Query Service. Kontroller at boten utvider `SUBPAGENAME`, `SERVERNAME` og maler riktig på testwikien. Bruk eksplisitt element, dato og nettsted ved behov. Kontroller at resultatet skrives som flate, navngitte parametre med avtalte radmaler. Frekvensen i eksemplene er sju dager. Faktisk kjøretid må bekreftes med botoperatøren.
-* Kontroller gruppen og antall **ulike elementer per rad** etter to vellykkede kjøringer. Et element kan ha flere stier. Sammenlign også unike nøkler og viste hendelser. En tom liste krever `antall=0`. Manglende side eller manglende rader gir en feil. En feil må undersøkes før publisering.
-* En gammel kandidat kan forsvinne fra visningen når Wikidata leses på nytt. Nye kandidater kommer først inn ved neste oppdatering. Før logg over revisjon, siste vellykkede kjøring, manglende sider og uventede endringer. Valgfri `gyldig_til=ÅÅÅÅ-MM-DD` gir et varsel etter datoen. Eksempelspørringene setter ikke utløpsdato. Følg opp uteblitte botkjøringer separat.
-* Ved store uttrekk, del spørringen i disjunkte deler og bruk `data=Mal:Del A,Mal:Del B`. Oppgi fulle sidetitler og fast gruppe i hver spørring. Deling av datalagringen reduserer ikke antallet elementer som lastes når alle delene vises samtidig. Begrens også selve visningen hvis parsergrensene nærmer seg. Bygningslisten kan gjøre inntil 50 ekstra klasseoppslag per tabell for å kontrollere underklasser. Kontroller varsler om ufullstendig resultat.
-* Prøv 8.–10. april 1940, 19. februar 1983 og 14. oktober 2021. Kontroller hvem som overtok et verv, kilder for begge bidrag, publiseringsland, manuell erstatning, datoer uten treff og en fjernet opplysning. Sammenlign ny og gammel visning etter neste botkjøring. Drøft lenking og relevans separat på [Torget](https://no.wikipedia.org/wiki/Wikipedia:Torget#Datosider).
+### Før første botkjøring
 
-## Flytt en eksisterende infoboks kontrollert
+* Kjør spørringen med utfylte variabler i Query Service først.
+* Kontroller at boten utvider `SUBPAGENAME`, `SERVERNAME` og maler riktig på testwikien. Oppgi element, dato og nettsted eksplisitt ved behov.
+* Kontroller at resultatet skrives som flate, navngitte parametre med de avtalte radmalene.
+* Eksemplene oppdateres hver sjuende dag. Bekreft faktisk kjøretidspunkt med botoperatøren.
 
-Den [skrivebeskyttede gjennomgangen](../reports/parameter-audit.json) av 60 [artikler](../tools/pilot.txt) fant minst ett utfylt parameternavn uten treff i foreslått TemplateData på 48 sider. Alle 30 kommuneartiklene brukte `altkart`, som dagens kommuneskjema ignorerer. Flere biografier benyttet nummererte verv. Utvalget er målrettet. Sammenligningen tar første infoboks på øverste nivå og foreslår skjema etter malnavn. Den sier ingenting om visuell likhet eller om et felt faktisk mangler i gjengivelsen.
+### Etter to vellykkede kjøringer
 
-For å gjenta kartleggingen, installer `python -m pip install "mwparserfromhell>=0.6.6"` og kjør `python tools/audit_templates.py --out reports/live-parameters.json`. Den leser offentlig wikitekst og lagrer navn, antall og endringstid. Kontroller feil og manglende treff. Gjennomgå også aliaser, plassholdere, kategorier, kart og kilder manuelt.
+* Kontroller gruppen og antall **ulike elementer per rad**. Et element kan ha flere stier. Sammenlign også unike nøkler og viste hendelser.
+* En tom liste skal ha `antall=0`. Manglende side eller manglende rader gir feilmelding, og en feil må undersøkes før noe publiseres.
 
-1. Avtal ansvarlig malvedlikeholder og lagre revisjons-ID for alle berørte sider. Lag en separat fungerende kopi av gammel mal med nødvendige avhengigheter. Sjekk at kopien ikke kaller prøvemalen.
-2. Ta utgangspunkt i [prøvemalen](../wiki/Mal/Infoboks_prove.wikitext). `gammel` skal vise til kopien. Behold `aktiv=nei` til lokal sammenligning er gjennomført. Sett bare kontrollerte parameternavn i `tillatt`.
-3. Med `aktiv=ja` bruker kall uten utfylte parametre det nye skjemaet. Alle utfylte parametre må både være tillatt og finnes i skjemaets TemplateData. Ukjente felt, kollisjon mellom aliaser og ugyldige skjemaer gir gammel mal før ny visning starter. Prøv med `altkart`, `verv6`, lokale referanser og tomme verdier. Koden fanger ikke feil som oppstår etter at rendringen har startet.
-4. Sammenlign gammel og ny side for alle 60 artiklene i et testmiljø. Loggfør tapte verdier, endret rekkefølge, kilder, kategorier, kart, Lua-tid og antall elementer. Ingen tap av manuelle opplysninger eller godkjente kilder kan stå uforklart. Ved feil skal `aktiv=nei` bringe tilbake den gamle visningen. Ved feil i delte moduler, gjenopprett også de lagrede modulrevisjonene i omvendt endringsrekkefølge.
-5. La fem redaktører prøve å lage en variant, overstyre et felt og rette en dato uten Lua. Foreslått mål er at fire klarer oppgavene uten hjelp. Registrer hvor de stopper. Revider veiledningen og prøv igjen.
-6. Avtal eventuell publisering lokalt. Begynn med én mal og et lite utvalg. Kontroller etter første døgn, etter neste botkjøring og ukentlig i 30 dager. Stans ved tapte lokale verdier, feil referanser, feil tidspunkt, uventede botresultater eller parserfeil. Velg eventuell ny standard først etter dokumentert sammenligning, tilbakemelding og lokal enighet.
+### Hva du må følge med på
+
+* **Data blir eldre.** Lua leser Wikidata på nytt hver gang siden bygges, så en kandidat som ikke lenger passer, kan forsvinne før neste botkjøring. Nye kandidater kommer derimot først med ved neste botoppdatering.
+* **Logg.** Før logg over revisjon, siste vellykkede kjøring, manglende sider og uventede endringer. Følg opp uteblitte botkjøringer separat.
+* **Utløpsdato.** Med `gyldig_til=ÅÅÅÅ-MM-DD` vises et varsel etter den datoen. Eksempelspørringene setter ingen utløpsdato.
+* **Store uttrekk.** Del spørringen i deler som ikke overlapper, og bruk `data=Mal:Del A,Mal:Del B`. Oppgi fulle sidetitler og fast gruppe i hver spørring. Delingen reduserer ikke antallet elementer som lastes når alle delene vises samtidig, så begrens også selve visningen hvis parsergrensene nærmer seg. Bygningslisten kan gjøre inntil 50 ekstra klasseoppslag per tabell for å kontrollere underklasser – se etter varsler om ufullstendig resultat.
+
+### Datosider å prøve
+
+Prøv 8.–10. april 1940, 19. februar 1983 og 14. oktober 2021. Kontroller:
+
+* hvem som overtok et verv, og at begge bidragene har kilder
+* publiseringsland og manuell erstatning
+* datoer uten treff og en opplysning som er fjernet på Wikidata
+
+Sammenlign ny og gammel visning etter neste botkjøring. Spørsmål om lenking og relevans drøftes separat på [Torget](https://no.wikipedia.org/wiki/Wikipedia:Torget#Datosider).
+
+## 3. Flytt en eksisterende infoboks kontrollert
+
+### Hva kartleggingen viser
+
+En [skrivebeskyttet gjennomgang](../reports/parameter-audit.json) av 60 [artikler](../tools/pilot.txt) fant at 48 sider bruker minst ett utfylt parameternavn som ikke finnes i foreslått TemplateData. Alle de 30 kommuneartiklene bruker `altkart`, som dagens kommuneskjema ignorerer, og flere biografier bruker nummererte verv.
+
+Utvalget er målrettet, ikke tilfeldig. Gjennomgangen ser bare på første infoboks på øverste nivå og velger skjema etter malnavnet. Den sier ingenting om visuell likhet eller om et felt faktisk mangler i den ferdige siden.
+
+Slik gjentar du kartleggingen:
+
+```sh
+python -m pip install "mwparserfromhell>=0.6.6"
+python tools/audit_templates.py --out reports/live-parameters.json
+```
+
+Skriptet leser offentlig wikitekst og lagrer parameternavn, antall og endringstid. Kontroller feil og manglende treff, og gå gjennom aliaser, plassholdere, kategorier, kart og kilder manuelt.
+
+### Fremgangsmåte
+
+1. **Forbered tilbakeføring.** Avtal hvem som er ansvarlig malvedlikeholder, og lagre revisjons-ID for alle berørte sider. Lag en separat, fungerende kopi av den gamle malen med alle avhengigheter. Sjekk at kopien ikke kaller prøvemalen.
+2. **Sett opp prøvemalen.** Ta utgangspunkt i [prøvemalen](../wiki/Mal/Infoboks_prove.wikitext). La `gammel` peke til kopien, og behold `aktiv=nei` til den lokale sammenligningen er gjort. Før bare opp kontrollerte parameternavn i `tillatt`.
+3. **Forstå bryteren.** Med `aktiv=ja` brukes det nye skjemaet når alle utfylte parametre både står i `tillatt` og finnes i skjemaets TemplateData (kall uten utfylte parametre bruker alltid det nye). Ukjente felt, kollisjon mellom aliaser og ugyldige skjemaer sender kallet til den gamle malen før ny visning starter. Prøv med `altkart`, `verv6`, lokale referanser og tomme verdier. Feil som oppstår *etter* at rendringen har startet, fanges ikke.
+4. **Sammenlign alle 60 artiklene** i et testmiljø. Loggfør tapte verdier, endret rekkefølge, kilder, kategorier, kart, Lua-tid og antall lastede elementer. Ingen tap av manuelle opplysninger eller godkjente kilder skal stå uforklart.
+   * Ved feil i malen: sett `aktiv=nei` for å få tilbake den gamle visningen.
+   * Ved feil i delte moduler: gjenopprett også de lagrede modulrevisjonene, i omvendt rekkefølge av endringene.
+5. **Test med redaktører.** La fem redaktører lage en variant, overstyre et felt og rette en dato uten Lua. Et foreslått mål er at fire av fem klarer oppgavene uten hjelp. Noter hvor de stopper, forbedre veiledningen og prøv igjen.
+6. **Publiser forsiktig – hvis det er enighet.** Begynn med én mal og et lite utvalg sider. Kontroller etter første døgn, etter neste botkjøring og deretter ukentlig i 30 dager. Stans ved tapte lokale verdier, feil i referanser eller tidspunkter, uventede botresultater eller parserfeil. En eventuell ny standard velges først etter dokumentert sammenligning, tilbakemeldinger og lokal enighet.

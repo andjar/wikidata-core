@@ -107,13 +107,20 @@ local function passerHvor(s, hvor)
 			if sv.snaktype ~= 'value' or type(sv.verdi) ~= 'table' or not iListe(sv.verdi.language, regel) then
 				return false
 			end
+		elseif regel == false or regel == true then
+			-- Spør om kvalifikatoren finnes. «Ukjent verdi» (somevalue) teller som angitt: en sluttdato som
+			-- er ukjent betyr at perioden er over, så utsagnet er ikke gjeldende. «Ingen verdi» teller ikke.
+			local finnes = false
+			for _, sn in ipairs(kjerne.kvalifikatorer(s, noekkel)) do
+				if sn.snaktype ~= 'novalue' then
+					finnes = true
+					break
+				end
+			end
+			if finnes ~= regel then return false end
 		else
 			local verdier = kvalVerdier(s, noekkel)
-			if regel == false then
-				if #verdier > 0 then return false end
-			elseif regel == true then
-				if #verdier == 0 then return false end
-			elseif type(regel) == 'table' and regel.via then
+			if type(regel) == 'table' and regel.via then
 				local funnet = false
 				for _, v in ipairs(verdier) do
 					if harVia(v, regel.via, regel.er) then

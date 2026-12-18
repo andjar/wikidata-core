@@ -264,7 +264,7 @@ F.url = function(sn)
 		mw.addWarning('Forventet nettadresse for ' .. tostring(sn.property or 'feltet'))
 		return nil
 	end
-	local sikkerUrl = (u:gsub('%s+', '%%20'):gsub('%[', '%%5B'):gsub('%]', '%%5D'))
+	local sikkerUrl = kjerne.tryggUrl(u)
 	local vis = kjerne.rensTekst((u:gsub('^https?://', ''):gsub('/$', '')))
 	return {
 		tekst = '[' .. sikkerUrl .. ' ' .. vis .. ']',

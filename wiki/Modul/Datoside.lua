@@ -548,7 +548,11 @@ function p.side(frame)
 		end
 	end
 	if title.namespace == 0 then
-		for cat in pairs(cats) do out[#out + 1] = '[[Kategori:' .. cat .. ']]' end
+		-- Fast rekkefølge, så samme data alltid gir samme wikitekst (pairs har ingen bestemt rekkefølge)
+		local sortert = {}
+		for cat in pairs(cats) do sortert[#sortert + 1] = cat end
+		table.sort(sortert)
+		for _, cat in ipairs(sortert) do out[#out + 1] = '[[Kategori:' .. cat .. ']]' end
 	end
 
 	return table.concat(out, '\n\n')

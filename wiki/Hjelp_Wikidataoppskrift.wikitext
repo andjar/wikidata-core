@@ -1,10 +1,10 @@
-Denne veiledningen gjelder prøvemalene. Begynn i en sandkasse. Du trenger bare å redigere wikitekst.
+Denne veiledningen gjelder prøvemalene. Alt gjøres i vanlig wikitekst – du trenger ikke kunne Lua. Begynn i en sandkasse.
 
 == Jeg vil bruke en mal ==
 Prøv en finale med data fra OL i Paris.
 <pre>{{Svømming finale|qid=Q117156561}}
 {{Referanser}}</pre>
-Fjern <code>qid</code> for å hente opplysninger om siden du står på. Bruk <code>{{Svømming stafett}}</code> for lag. En tom nasjon betyr at vi mangler opplysningen for dette løpet.
+Uten <code>qid</code> hentes opplysninger om elementet som er koblet til siden du står på. Bruk <code><nowiki>{{Svømming stafett}}</nowiki></code> for lag. Er nasjon tom, mangler Wikidata tilhørigheten for akkurat dette løpet.
 
 == Jeg vil lage en egen infoboks ==
 Opprett en prøvemal, for eksempel «Mal:Infoboks bibliotek/sandkasse». Lim inn dette i malen.
@@ -22,9 +22,9 @@ Forhåndsvis så denne teksten på en annen sandkasseside.
 |arkitekt=Lokalt navn
 |bilde=uten
 }}</pre>
-Q81027761 viser til Deichman Bjørvika. Du kan bytte dette ut med et annet bibliotek. «Lokalt navn» skal stå ved «Tegnet av». Fjern arkitektlinjen og se om Wikidata har et navn. Fjern bildelinjen for å vise bildet igjen.
+Q81027761 er Deichman Bjørvika, men du kan bruke et hvilket som helst bibliotek. «Lokalt navn» skal nå stå ved «Tegnet av». Fjern arkitektlinjen for å se om Wikidata har et navn, og fjern bildelinjen for å få bildet tilbake.
 
-Du kan bytte rekkefølge ved å bytte nummer. Setter du inn minst ett felt, velger du hele feltlisten selv. Uten feltliste får du alle standardfeltene for <code>bygning</code>, <code>historisk_bygning</code> eller <code>bok</code>. Bruk <code>grunnlag=tom</code> for å starte uten standardfelt.
+Du endrer rekkefølgen ved å bytte nummer. Så snart du oppgir minst ett felt, bestemmer du hele feltlisten selv. Uten feltliste får du alle standardfeltene for <code>bygning</code>, <code>historisk_bygning</code> eller <code>bok</code>. Bruk <code>grunnlag=tom</code> for å starte uten standardfelt.
 
 == Jeg vil lage en resultatliste ==
 Prøv denne i en ny prøvemal.
@@ -42,7 +42,7 @@ Legg til <code>|kolonne5=rekord</code> og forhåndsvis på nytt. Bruk <code>staf
 * <code>kun_kildebelagt=ja</code> krever kilde til automatiske opplysninger. Skjulte fotnoter opphever ikke kravet. Kontroller selv at kilden dokumenterer verdien.
 * Prøv <code><nowiki>{{#invoke:WikidataKjerne|forklar|felt=befolkning|qid=Q585}}</nowiki></code> i sandkassen. Du får se hvilke utsagn som ble valgt.
 * På en datoside kan <code>erstatning=eksplisitt</code> og <code>utelat_hendelse=Q475557@P730</code> skjule én type hendelse uten å skjule andre hendelser om skipet. Bruk utsagns-ID for å skjule bare ett av flere treff.
-* Ved manglende dataside må en vedlikeholder kontrollere boten. Unngå å skrive rettelser mellom start og slutt på botlisten.
+* Mangler datasiden, må en vedlikeholder kontrollere boten. Ikke skriv rettelser mellom start- og sluttmerket for botlisten – de blir overskrevet ved neste kjøring.
 
 == Jeg vil dokumentere den nye malen ==
 Legg til <code>|visning=dok</code> i en kopi av oppskriften på dokumentasjonssiden. Bruk <code>|visning=templatedata</code> i forhåndsvisningen og kopier den viste teksten med begge taggene inn på dokumentasjonssiden. Fjern visningsvalget i selve malen.

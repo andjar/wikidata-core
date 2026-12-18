@@ -551,7 +551,7 @@ local function formaterCs1(felt, opt)
 
 	local tittelStr = felt.tittel or felt.verk
 	if felt.url and tittelStr then
-		local renUrl = (felt.url:gsub('%s+', '%%20'))
+		local renUrl = kjerne.tryggUrl(felt.url)
 		leggTilDel(deler, '[' .. renUrl .. ' «' .. tittelStr .. '»]')
 	elseif tittelStr then
 		leggTilDel(deler, "''" .. tittelStr .. "''")
@@ -583,7 +583,7 @@ local function formaterCs1(felt, opt)
 		leggTilDel(deler, kjerne.formaterMal(i18n.kilde.paaSpraak, sn))
 	end
 	if felt.arkivUrl then
-		local renArkUrl = (felt.arkivUrl:gsub('%s+', '%%20'))
+		local renArkUrl = kjerne.tryggUrl(felt.arkivUrl)
 		local arkTekst = felt.arkivDatoVis
 			and kjerne.formaterMal(i18n.kilde.arkivert, felt.arkivDatoVis)
 			or i18n.kilde.arkivertUtenDato
