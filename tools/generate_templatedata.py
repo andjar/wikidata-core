@@ -47,58 +47,58 @@ TEMPLATE_SPECS = [
 
 PROSE_TEMPLATEDATA = {
     "Befolkning": {
-        "description": "Viser oppdatert befolkningstall fra Wikidata (P1082) med årstall og automatisk referanse synkronisert med infoboksen.",
+        "description": "Viser folketallet med årstall og fotnote. Malen velger folketall fra Wikidata på samme måte som kommuneinfoboksen.",
         "format": "inline",
         "params": {
             "qid": {
                 "label": "Wikidata-ID",
-                "description": "Valgfri Q-ID (f.eks. Q585); bruker sidens eget element hvis tom.",
+                "description": "La feltet stå tomt for å bruke sidens eget element. For et annet sted kan du oppgi en Q-ID, for eksempel Q585 for Oslo.",
                 "type": "string",
             },
             "format": {
                 "label": "Format",
-                "description": "Visningsformat: tall_og_år (standard), tall, år, dato eller kilde.",
+                "description": "Vanligvis vises både tall og år. Velg «tall», «år», «dato» eller «kilde» hvis du bare vil vise én av delene.",
                 "type": "line",
                 "suggestedvalues": ["tall_og_år", "tall", "år", "dato", "kilde"],
             },
             "ref": {
                 "label": "Referanse",
-                "description": "Om automatisk kildehenvisning skal inkluderes (ja [standard] eller nei).",
+                "description": "Skriv «nei» for å skjule fotnoten. Folketallet må fortsatt ha en kilde.",
                 "type": "line",
                 "suggestedvalues": ["ja", "nei"],
             },
             "stor_forbokstav": {
                 "label": "Stor forbokstav",
-                "description": "Sett til «ja» ved bruk først i setning.",
+                "description": "Skriv «ja» hvis teksten skal begynne med stor bokstav.",
                 "type": "line",
                 "suggestedvalues": ["ja", "nei"],
             },
             "maks_alder": {
-                "label": "Maks alder (år)",
-                "description": "Antall år før tallet merkes som utdatert (standard 10).",
+                "label": "Varsel om gamle tall",
+                "description": "Hvor mange år kan det gå før malen varsler om et gammelt tall? Vanlig grense er 10 år.",
                 "type": "number",
             },
             "fallback": {
-                "label": "Reserveverdi",
-                "description": "Lokal tekst som vises hvis Wikidata mangler kildebelagt folketall.",
+                "label": "Tekst når folketallet mangler",
+                "description": "Skriv hva som skal stå i artikkelen hvis malen ikke finner et folketall med kilde.",
                 "type": "line",
             },
         },
         "paramOrder": ["qid", "format", "ref", "stor_forbokstav", "maks_alder", "fallback"],
     },
     "Wikidata-kilde": {
-        "description": "Setter inn synkronisert <ref>-fotnote fra Wikidata for en gitt egenskap (f.eks. etter punktum i brødtekst).",
+        "description": "Setter inn en fotnote fra Wikidata. Bruk malen hvis du vil plassere henvisningen etter punktum.",
         "format": "inline",
         "params": {
             "1": {
                 "label": "Egenskap",
-                "description": "Wikidata-egenskap (f.eks. P1082).",
+                "description": "Oppgi egenskapens P-nummer, for eksempel P1082 for folketall.",
                 "type": "string",
                 "required": True,
             },
             "qid": {
                 "label": "Wikidata-ID",
-                "description": "Valgfri Q-ID; bruker sidens eget element hvis tom.",
+                "description": "Oppgi en Q-ID bare hvis kilden gjelder et annet element enn det som er knyttet til siden.",
                 "type": "string",
             },
         },

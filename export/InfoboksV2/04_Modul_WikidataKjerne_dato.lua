@@ -1,5 +1,5 @@
 -- Modul:WikidataKjerne/dato
--- Presisjonsbevisst datohåndtering, norsk formatering og dato-/aldersberegning med os.date('!*t').
+-- Leser og viser datoer med den presisjonen kilden gir. Ved aldersberegning bruker vi dagens dato i UTC.
 local sprak = require('Modul:WikidataKjerne/sprak')
 local p = {}
 
@@ -33,14 +33,18 @@ local function dagensDato()
 	return { year = t.year, month = t.month, day = t.day }
 end
 
+--- Gir antall dager i måneden, eller nil for et ugyldig månedsnummer. Sett juliansk
+-- til true for å bruke skuddårsregelen i den julianske kalenderen.
 function p.dagerIMaaned(y, m, juliansk)
 	local leap = y % 4 == 0 and (juliansk or y % 100 ~= 0 or y % 400 == 0)
 	return ({ 31, leap and 29 or 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 })[m]
 end
 
---- Parser et Wikibase time-objekt til en strukturert tabell.
+--- Leser en dato fra Wikidata. Presisjonen avgjør hvilke deler av datoen vi kan bruke.
+-- Ved årspresisjon (9) kan både måned og dag være 00. Ved dagspresisjon (11)
+-- må datoen finnes i den oppgitte kalenderen.
 -- @param tidVerdi table { time = '+1863-12-12T00:00:00Z', precision = 11 }
--- @return table|nil
+-- @return table|nil Dato, presisjon, kalender og sorteringstall, eller nil ved ugyldig dato.
 function p.parsTid(tidVerdi)
 	if type(tidVerdi) ~= 'table' or not tidVerdi.time then
 		return nil
@@ -95,7 +99,8 @@ local function julianskTilGregoriansk(y, m, d)
 end
 p.julianskTilGregoriansk = julianskTilGregoriansk
 
---- Formaterer et signert astronomisk YYYYMMDD-tall som fast bredde streng (sikker for f.Kr. og 32-bits %d).
+--- Gjør sorteringstallet fra parsTid om til en tekst med fast lengde. Da kommer
+-- også datoer før vår tidsregning i riktig rekkefølge ved tekstsortering.
 function p.tallTilSorteringsNoekkel(sortTall)
 	if type(sortTall) ~= 'number' then return '' end
 	-- Offset på +100 millioner holder verdien godt under 32-bits INT_MAX (2,14 mrd) i Lua 5.1 på Windows
@@ -104,14 +109,14 @@ function p.tallTilSorteringsNoekkel(sortTall)
 	return string.format('%09d', forskjoever)
 end
 
---- Formaterer et Wikibase time-objekt direkte til leksikografisk sorterbar streng (sikker for f.Kr.).
+--- Lager en sorteringsnøkkel direkte fra en tidsverdi på Wikidata.
 function p.tilSorteringsNoekkel(tidVerdi)
 	local d = p.parsTid(tidVerdi)
 	if not d then return '' end
 	return p.tallTilSorteringsNoekkel(d.sortTall)
 end
 
---- Formaterer et Wikibase time-objekt på innholdsspråket.
+--- Skriver datoen på språket til wikien, med den presisjonen Wikidata oppgir.
 -- @param opt table|nil { lenke = bool|string, modus = 'ingen'|'spesifikk_hvis_finnes'|'spesifikk'|'dag_og_aar' }
 function p.formaterTid(tidVerdi, opt)
 	local d = p.parsTid(tidVerdi)
@@ -163,7 +168,7 @@ function p.formaterTid(tidVerdi, opt)
 	return tostring(d.aar) .. suffix
 end
 
---- Returnerer ISO-streng (YYYY-MM-DD, YYYY-MM eller YYYY) for COinS og sortering.
+--- Gir datoen som ÅÅÅÅ-MM-DD, ÅÅÅÅ-MM eller ÅÅÅÅ, avhengig av presisjonen.
 function p.tilIso(tidVerdi)
 	local d = p.parsTid(tidVerdi)
 	if not d or d.fKr then
@@ -186,8 +191,8 @@ function p.hentAar(tidVerdi)
 	return tostring(d.aar) .. (d.fKr and (' ' .. sprak.profil.fKr) or '')
 end
 
---- Beregner hele leveår mellom fødsel og død (eller dagens dato via os.date).
--- Krever dagspresisjon (>= 11) på begge datoer for å unngå feil ved årspresisjon.
+--- Beregner alderen i hele år på dødsdagen eller, hvis dødsdatoen mangler, i dag.
+-- Begge datoene må være kjent på dagen. Et årstall alene er ikke nok.
 function p.beregnAlder(foedtVerdi, doedVerdi)
 	local f = p.parsTid(foedtVerdi)
 	if not f or f.fKr or f.presisjon < 11 or not f.maaned or not f.dag then
@@ -219,7 +224,8 @@ function p.beregnAlder(foedtVerdi, doedVerdi)
 	return aar >= 0 and aar or nil
 end
 
---- Returnerer true dersom fødselsdatoen (uansett presisjon >= 7) er ikke-f.Kr. og strengt under `maksAar` år siden.
+--- Sjekker om personen er yngre enn maksAar. Hvis vi mangler nøyaktig fødselsdato,
+-- sammenligner vi bare årstallene. Datoer før vår tidsregning gir false.
 function p.erFoedtInnenfor(foedtVerdi, maksAar)
 	local f = p.parsTid(foedtVerdi)
 	if not f or f.fKr then return false end
@@ -235,7 +241,7 @@ function p.erFoedtInnenfor(foedtVerdi, maksAar)
 	return diffAar >= 0 and diffAar < maksAar
 end
 
---- Sjekker om en dato er minst `maksAar` gammel.
+--- Sjekker om det har gått minst maksAar år siden datoen. Selve årsdagen teller med.
 function p.erEldreEnn(tidVerdi, maksAar)
 	local d = p.parsTid(tidVerdi)
 	if not d or d.fKr then return false end
@@ -250,7 +256,7 @@ function p.erEldreEnn(tidVerdi, maksAar)
 	return (iDag.year - d.aar) >= maksAar
 end
 
---- Henter dag-og-måned-streng til bruk i Kategori:Dødsfall <dag>.
+--- Gir dag og måned til kategorinavn som «Dødsfall 10. april».
 function p.dagOgMaaned(tidVerdi)
 	local d = p.parsTid(tidVerdi)
 	if not d or d.presisjon < 11 or not d.dag or not d.maaned then
@@ -261,7 +267,7 @@ function p.dagOgMaaned(tidVerdi)
 	return string.format(sprak.profil.dag, d.dag, mNavn)
 end
 
---- Ekstraherer årstall (med evt. f.Kr.) og valgfri «<dag>. <måned>» fra en lokal dato-streng.
+--- Leser en dato fra en malparameter. Henter ut årstall, eventuelt «f.Kr.», og dag og måned når de finnes.
 function p.parsLokalDato(tekst)
 	if not tekst or tekst == '' then return nil end
 	local s = tostring(tekst)
@@ -329,7 +335,7 @@ function p.parsLokalDato(tekst)
 	}
 end
 
---- Konverterer en lokal dato-streng til et Wikibase tid-objekt når årstall finnes.
+--- Gjør en dato fra artikkelen om til samme format som Wikidata bruker. Krever årstall.
 function p.lokalTilTidVerdi(tekst)
 	local lp = p.parsLokalDato(tekst)
 	if not lp or not lp.aarNum then
@@ -369,7 +375,7 @@ function p.medUsikkerhet(tekst, utsagn)
 	return (mal:gsub('%$1', function() return tekst end))
 end
 
---- True når datoen er presis nok (minst år) til å gi en «Fødsler i ÅÅÅÅ»-kategori.
+--- Sjekker om året er kjent, slik at vi kan bruke en kategori som «Fødsler i 1863».
 function p.harAarsPresisjon(tidVerdi)
 	local d = p.parsTid(tidVerdi)
 	return d ~= nil and d.presisjon >= 9
@@ -399,7 +405,7 @@ function p.formaterPeriode(utsagn)
 	return nil
 end
 
---- Returnerer sorteringsnøkkel (streng, sikker for f.Kr.) for utsagn basert på P585 eller P580.
+--- Lager en sorteringsnøkkel fra tidspunktet (P585) eller startdatoen (P580).
 function p.sorteringsDato(utsagn)
 	local v = kvalTidVerdi(utsagn, 'P585') or kvalTidVerdi(utsagn, 'P580')
 	if not v then return '' end

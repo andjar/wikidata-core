@@ -1,10 +1,7 @@
 -- Modul:WikidataKjerne/definisjon
--- Felles håndtering av deklarative definisjoner for motorene (infoboksmotoren og Modul:Tabell/motor):
---   * argumenter fra malkallet (én gjennomgang, forelderen vinner, ukjente parametre)
---   * hvilket Wikidata-element som skal brukes (qid=, posisjonsparameter eller sidens eget)
---   * lasting med arv (`arver`), med vern mot sirkler og for dyp arv
---   * kontroll av nøklene i en definisjon mot et skjema, så skrivefeil som «kvalifkator» blir
---     synlige (forhåndsvisning og /dok) i stedet for å bli stille ignorert
+-- Infobokser og tabeller bruker de samme funksjonene for å lese parametre,
+-- finne riktig Wikidata-element og kontrollere oppsettet. Hvis et skjema arver
+-- fra et annet, leser vi begge. Feil vises i forhåndsvisningen og på /dok.
 --
 -- Skjemaformat for valider():
 --   'string' | 'number' | 'boolean' | 'table' | 'function' | 'any'   en type
@@ -19,8 +16,8 @@ local p = {}
 
 -- Argumenter --------------------------------------------------------------------------------------
 
---- Leser malargumenter fra #invoke-rammen og malkallet i én gjennomgang (malkallet vinner).
--- Bare navngitte argumenter med innhold tas med (trimmet). Med opt.posisjonelle tas også nummererte
+--- Leser parametrene fra #invoke og malkallet. Verdiene i artikkelen går foran.
+-- Vi fjerner mellomrom i begge ender og hopper over tomme felt. Med opt.posisjonelle tar vi også med nummererte
 -- argumenter fra malkallet med (ikke fra #invoke, der første posisjon er definisjonens navn).
 -- @param opt table|nil { kjente = { navn = true }, ignorer = function(navn) -> bool, posisjonelle = bool }
 -- @return args, ukjente (sortert liste med navn som ikke er i opt.kjente; tom uten opt.kjente)
@@ -92,8 +89,8 @@ local function erListe(t)
 	return type(t) == 'table' and (t[1] ~= nil or next(t) == nil)
 end
 
---- Standard arv: tabeller med navngitte nøkler slås sammen rekursivt, lister erstattes helt,
--- og barnets verdier vinner. `arver` tas ikke med.
+--- Slår sammen tabeller nøkkel for nøkkel. Verdiene i det nye skjemaet går foran.
+-- En ny liste erstatter hele den gamle listen. Vi utelater selve nøkkelen `arver`.
 function p.slaaSammen(basis, over)
 	local ut = dypKopi(basis)
 	for k, v in pairs(over) do

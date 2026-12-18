@@ -1,14 +1,12 @@
 -- Modul:Tabell/motor
--- Deklarative Wikidata-tabeller, på samme måte som Modul:Infoboks/motor gjør for infobokser.
+-- Hver tabell har en definisjon i Modul:Tabell/<navn>. Den angir hvilke utsagn
+-- som skal bli rader, og hvor hver kolonne henter opplysningene fra.
+-- I en resultatliste kan for eksempel deltakeren være hovedverdien, mens
+-- plassering og tid er kvalifikatorer på det samme utsagnet.
 --
--- En definisjon (Modul:Tabell/<navn>) sier hvilke utsagn som blir rader, og hva hver kolonne
--- henter (hovedverdi, kvalifikator, en egenskap på et element i raden …) og hvordan det formateres.
--- Motoren setter sammen delene fra Modul:WikidataKjerne:
---   definisjon  lasting, arv, kontroll av nøkler, argumenter og element
---   utvalg      hvilke utsagn som blir rader, og sorteringen
---   formater    verdiformatere (tall, varighet, lenke, bilde …) + domeneformatere (Modul:Tabell/format/<navn>)
---   kilde       referanser
--- Ingen mw.wikibase.getEntity; tekst fra Wikidata escapes av formaterne.
+-- Modulene i WikidataKjerne leser definisjonen, velger og sorterer utsagnene,
+-- formaterer verdiene og lager fotnoter. Funksjoner for et bestemt fagområde,
+-- for eksempel medaljer i idrett, ligger i Modul:Tabell/format/<navn>.
 --
 -- Bruk: {{#invoke:Tabell/motor|vis|<definisjon>}}           (element: sidens eget)
 --       {{#invoke:Tabell/motor|vis|<definisjon>|qid=Q123}}  (eller første posisjonsparameter i malkallet)
@@ -133,7 +131,7 @@ local function domeneFunksjon(domene, gruppe, navn)
 	return type(f) == 'function' and f or nil
 end
 
---- Kontroll som skjemaet ikke kan gjøre: formater, radkilder og behandlere finnes, kolonner finnes.
+--- Sjekk at kolonnene og funksjonene som definisjonen viser til, finnes.
 local function kontrollerInnhold(def, domene, navn)
 	local problemer = {}
 	local function feil(t) table.insert(problemer, navn .. ': ' .. t) end
@@ -176,7 +174,8 @@ local function kontrollerInnhold(def, domene, navn)
 	return problemer
 end
 
---- Laster en definisjon med arv og kontroll. Returnerer definisjon, domenemodul, problemer.
+--- Leser tabelldefinisjonen, tar med innstillinger den arver og kontrollerer resultatet.
+-- Gir definisjonen, modulen for fagområdet og en liste med eventuelle feil.
 function p.lastDefinisjon(navn)
 	local def, problemer
 	if type(navn) == 'table' then
@@ -198,7 +197,7 @@ local function elementSnak(qid)
 	return { snaktype = 'value', datavalue = { type = 'wikibase-entityid', value = { id = qid } } }
 end
 
---- Hvilke snaks (med tilhørende utsagn og element) en verdispesifikasjon gir for en rad.
+--- Finn verdiene til en celle. Ta vare på utsagnet og elementet hver verdi kommer fra.
 -- @return { { snak, utsagn, element }, … }
 local function verdierFor(verdi, rad, krev)
 	if not verdi or not rad then return {} end
@@ -241,7 +240,7 @@ local function verdierFor(verdi, rad, krev)
 	return oppslag
 end
 
---- Formaterer verdien som en kolonne (eller reserve/tillegg) beskriver.
+--- Viser verdien i det formatet kolonnen angir. Brukes også for tillegg og reserveverdier.
 -- @return tekst|nil, første snak|nil, sortering|nil, css|nil
 local function formaterDel(spec, rad, ctx)
 	local verdi = spec.verdi
@@ -544,6 +543,8 @@ local function feilmelding(tekst)
 	return '<span class="error">' .. tekst .. '</span>'
 end
 
+--- Lager en tabell eller en serie tabeller. Eksempelvis gir {{#invoke:Tabell/motor|vis|løp}}
+-- resultatene for løpet som er knyttet til siden.
 function p.vis(frame, oppskrift)
 	local navn = mw.text.trim(tostring(frame.args[1] or ''))
 	local def, domene, problemer = p.lastDefinisjon(oppskrift or navn)
@@ -611,7 +612,7 @@ function p.vis(frame, oppskrift)
 	return innhold .. table.concat(kategorier)
 end
 
---- Dokumentasjon av en definisjon: feil først, så én rad per kolonne.
+--- Viser eventuelle feil i definisjonen og forklarer hvor hver kolonne henter opplysningene fra.
 function p.dok(frame, oppskrift)
 	local navn = mw.text.trim(tostring(frame.args[1] or ''))
 	local def, _, problemer = p.lastDefinisjon(oppskrift or navn)
@@ -619,7 +620,7 @@ function p.dok(frame, oppskrift)
 		local v = spec and spec.verdi
 		if not v then return '' end
 		local tekst
-		if v.felt then return 'felt «' .. v.felt .. '» fra behandleren' end
+		if v.felt then return 'beregnet felt «' .. v.felt .. '»' end
 		if v.element then
 			tekst = 'radens element'
 		elseif v.hoved then
@@ -637,14 +638,14 @@ function p.dok(frame, oppskrift)
 	local rader = def.rader or {}
 	local ut = {
 		definisjon.dokProblemer(problemer) .. (def.beskrivelse and (def.beskrivelse .. '\n\n') or '')
-			.. 'Rader: utsagn [[d:Property:' .. tostring(rader.egenskap) .. '|' .. tostring(rader.egenskap) .. ']]'
-			.. (rader.kilde and (' på elementene fra radkilden «' .. rader.kilde .. '»') or '')
-			.. (def.deltabeller and (' i hver del (' .. (def.deltabeller.egenskap or 'P527')
-				.. (def.deltabeller.klasse and (', P31 = ' .. def.deltabeller.klasse) or '') .. ')') or '')
-			.. (def.sorter and ('; sortert på «' .. tostring(type(def.sorter) == 'table' and (def.sorter.kolonne or def.sorter.kvalifikator) or def.sorter) .. '»') or '')
-			.. (rader.behandle and ('; behandles av «' .. rader.behandle .. '»') or ''),
+			.. 'Tabellen bygger på utsagn om [[d:Property:' .. tostring(rader.egenskap) .. '|' .. tostring(rader.egenskap) .. ']].'
+			.. (rader.kilde and (' Funksjonen «' .. rader.kilde .. '» finner elementene.') or '')
+			.. (def.deltabeller and (' Hver del får sin egen tabell (' .. (def.deltabeller.egenskap or 'P527')
+				.. (def.deltabeller.klasse and (', P31 = ' .. def.deltabeller.klasse) or '') .. ').') or '')
+			.. (def.sorter and (' Radene sorteres etter «' .. tostring(type(def.sorter) == 'table' and (def.sorter.kolonne or def.sorter.kvalifikator) or def.sorter) .. '».') or '')
+			.. (rader.behandle and (' Funksjonen «' .. rader.behandle .. '» bearbeider radene.') or ''),
 		'{| class="wikitable"',
-		'! Kolonne !! Henter !! Format !! Reserve / tillegg !! Kilder',
+		'! Kolonne !! Hvor kommer opplysningen fra? !! Format !! Reserveverdi eller tillegg !! Fotnoter',
 	}
 	for _, kol in ipairs(def.kolonner or {}) do
 		local henter = beskriv(kol)

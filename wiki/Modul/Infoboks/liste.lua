@@ -1,11 +1,12 @@
 -- Modul:Infoboks/liste
--- Felles listeformaterer for flerverdifelter: sortering (datert før udatert),
--- deduplisering med lat kildescore-avgjørelse, capping (vis = 5) og mw-collapsible uten skjulte fotnoter.
+-- Viser flere verdier i samme felt. Vi sorterer listen og kan fjerne gjentakelser.
+-- Med vis = 5 ser leseren de fem første oppføringene og kan åpne resten av listen.
 local i18n = mw.loadJsonData('Modul:WikidataKjerne/data/i18n.json')
 
 local p = {}
 
---- Bygger HTML-liste for et sett med strukturerte verdier.
+--- Lager en HTML-liste, eller gir nil hvis listen er tom. Bare oppføringene som
+-- er synlige fra starten, får fotnoter.
 -- @param verdier table { { tekst=, noekkel=, dato=, foretrukket=, utsagn= }, ... }
 -- @param opt table { unik=bool, sorter='nyeste'|'eldste'|nil, foretrukketForst=bool, vis=number, refFunksjon=fn, kildeScoreFn=fn }
 function p.bygg(verdier, opt)
@@ -141,7 +142,7 @@ function p.bygg(verdier, opt)
 		return medRef(arbeids[1])
 	end
 
-	-- 3. Vis de første `grense` elementene med referanser; legg resten i kollapset liste uten referanser
+	-- 3. Vis de første oppføringene med fotnoter. Resten vises først når leseren åpner listen.
 	local grense = opt.vis or #arbeids
 	local antallSynlige = math.min(grense, #arbeids)
 

@@ -254,7 +254,10 @@ local function vis(frame, tegn)
 	return tegn(tbl, rader, ctx) or tostring(tbl)
 end
 
+--- Viser medaljene til én delegasjon. Bruk delegasjonens Q-ID i qid, for eksempel Q140779254.
 function p.liste(frame) return vis(frame, liste) end
+--- Viser medaljevinnerne i hver øvelse. Angi mesterskapet i qid.
 function p.oversikt(frame) return vis(frame, oversikt) end
+--- Summerer gull, sølv og bronse for hver delegasjon. En stafettseier gir én gullmedalje.
 function p.statistikk(frame) return vis(frame, statistikk) end
 return p

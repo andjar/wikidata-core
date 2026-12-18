@@ -202,26 +202,26 @@ def _build_demo_specs(prefix: str) -> list[dict[str, str]]:
 
 def _render_demo_page(prefix: str) -> str:
     return f"""__NOTOC__
-Denne siden demonstrerer den nye felles infoboksplattformen (<code>Modul:{prefix}/*</code> og <code>Modul:WikidataKjerne/*</code>) med ekte data og automatiske CS1-referanser rett fra Wikidata.
+Her kan du sammenligne fire infobokser som henter opplysninger fra Wikidata. Prøv å følge en fotnote fra infoboksen til kilden i referanselisten.
 
 == Biografi (Edvard Munch) ==
 {{{{#invoke:{prefix}/motor|vis|biografi|qid=Q41406}}}}
-'''Edvard Munch''' (test av historisk fødsels-/dødssted, dødsårsak og sammenslåtte kilder fra Wikidata).
+'''Edvard Munch''' – sjekk navnene på fødestedet og dødsstedet. Er dødsårsaken oppgitt? Se etter opplysninger som viser til samme fotnote.
 <br style="clear:both;" />
 
 == Forfatter (Henrik Ibsen) ==
 {{{{#invoke:{prefix}/motor|vis|forfatter|qid=Q36661}}}}
-'''Henrik Ibsen''' (test av 1-nivå arv fra biografi, kollapset liste over viktige verk uten skjulte fotnoter, og historisk dødssted ''Kristiania'').
+'''Henrik Ibsen''' – åpne listen over verk og sjekk fotnotene. Står det «Kristiania» ved dødsstedet?
 <br style="clear:both;" />
 
 == Person med verv (Jens Stoltenberg) ==
 {{{{#invoke:{prefix}/motor|vis|person_med_verv|qid=Q57665}}}}
-'''Jens Stoltenberg''' (test av politiske verv og blokk-komposisjon).
+'''Jens Stoltenberg''' – se hvordan politiske verv og andre opplysninger om personen vises i samme boks.
 <br style="clear:both;" />
 
 == Norsk kommune + brødtekst (Oslo) ==
 {{{{#invoke:{prefix}/motor|vis|norsk_kommune|qid=Q585}}}}
-'''Oslo''' har {{{{#invoke:Befolkning|vis|qid=Q585}}}} innbyggere. Legg merke til at både infoboksen og folketallet i denne setningen deler nøyaktig samme SSB-fotnote (<code>^ a b</code>) i referanselisten nedenfor.
+'''Oslo''' har {{{{#invoke:Befolkning|vis|qid=Q585}}}} innbyggere. Sammenlign med folketallet i infoboksen. Viser begge til samme fotnote?
 <br style="clear:both;" />
 
 == Norsk rødliste (Fjellrev) ==
@@ -239,12 +239,12 @@ Denne siden demonstrerer den nye felles infoboksplattformen (<code>Modul:{prefix
 
 def _render_order_doc(prefix: str, specs: list[dict[str, str]]) -> str:
     lines = [
-        f"# Opprettingsrekkefølge på no.wikipedia.org (`Modul:{prefix}` + `Modul:WikidataKjerne`)",
+        f"# Slik prøver du `Modul:{prefix}` og `Modul:WikidataKjerne`",
         "",
-        f"Kontroller alle målsider og avhengigheter før kopiering. Delte moduler kan være i bruk. Bruk en isolert testwiki først og kontroller innholdsmodellen (`json` for `.json`, `sanitized-css` for `.css` og `Scribunto` for Lua-moduler).",
+        f"Bruk en egen testwiki. Sjekk om modulene finnes fra før, slik at du unngår å overskrive noe som er i bruk. Velg innholdsmodellen som står i siste kolonne.",
         "",
-        "## Rask start: Minimum for biografi-demo",
-        "Vil du først teste *Edvard Munch*-eksempelet (`biografi`), opprett filene `01`–`16` (med alle bokstavsteg) i rekkefølge (legg til `17` hvis du også vil teste *Henrik Ibsen* med `forfatter`), og lim inn seksjonen fra `DEMO_SIDE.wikitext` i en brukersandkasse (f.eks. `Bruker:<ditt_navn>/infoboks-demo`):",
+        "## Prøv biografien om Edvard Munch",
+        "Opprett sidene for filene `01` til `16` i rekkefølgen nedenfor. Ta med filene som har en bokstav etter tallet. Kopier avsnittet om Munch fra `DEMO_SIDE.wikitext` til sandkassen din. Vil du også prøve forfattermalen med Henrik Ibsen, tar du med fil `17`.",
         "",
         "| Steg | Lokal fil i denne mappen | Sidenavn på `no.wikipedia.org` | Innholdsmodell |",
         "| ---: | :--- | :--- | :--- |",
@@ -255,18 +255,18 @@ def _render_order_doc(prefix: str, specs: list[dict[str, str]]) -> str:
     lines.extend(
         [
             "",
-            "## Valgfrie testmaler (kun hvis du vil bruke `{{...}}` i tillegg til `#invoke`)",
+            "## Prøv med egne maler",
             f"* `Mal_{prefix}_biografi.wikitext` → `Mal:{prefix} biografi`",
             f"* `Mal_{prefix}_forfatter.wikitext` → `Mal:{prefix} forfatter`",
             f"* `Mal_{prefix}_person_med_verv.wikitext` → `Mal:{prefix} person med verv`",
             f"* `Mal_{prefix}_norsk_kommune.wikitext` → `Mal:{prefix} norsk kommune`",
             "* `DEMO_SIDE.wikitext` → `Bruker:<ditt_navn>/infoboks-demo` *(tester alt direkte med `#invoke`)*",
             "",
-            "## Slik flyttes demoen til produksjon senere",
-            "1. Avtal prøve og tilbakeføring med malvedlikeholderne. Lagre gjeldende revisjons-ID-er.",
-            "2. Sammenlign alle delte moduler og navn med målwikien. Kontroller innholdsmodellene.",
+            "## Før du endrer en mal som er i bruk",
+            "1. Avtal med dem som vedlikeholder malene, hvordan dere skal prøve endringen og gå tilbake ved feil. Ta vare på revisjonsnumrene.",
+            "2. Sammenlign navn, innhold og innholdsmodell med modulene på wikien der malene skal brukes.",
             f"3. Test hver `Modul:{prefix}/…` med alle avhengigheter på en isolert wiki. Behold gamle moduler.",
-            "4. Følg docs/pilot.md før eventuell endring av et eksisterende malkall.",
+            "4. Følg [prøveplanen](../../docs/pilot.md) før du endrer en eksisterende mal.",
             "",
         ]
     )

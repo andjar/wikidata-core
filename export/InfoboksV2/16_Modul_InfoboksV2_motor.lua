@@ -1,6 +1,6 @@
 -- Modul:InfoboksV2/motor
--- Felles Parsoid-ren infoboksmotor med ett #invoke per boks, én-pass argumentinnhenting,
--- 1-nivå arv, flerrolle-blokker, ensartet overstyring, referansestyring og /dok-generering.
+-- Malen kaller denne modulen én gang for hele infoboksen. Skjemaet bestemmer
+-- hvilke felt boksen viser, og hvor den skal hente opplysninger som mangler.
 local kjerne = require('Modul:WikidataKjerne')
 local kilde = require('Modul:WikidataKjerne/kilde')
 local utvalg = require('Modul:WikidataKjerne/utvalg')
@@ -115,7 +115,7 @@ local INFOBOKS_SKJEMA = {
 }
 p.SKJEMA = INFOBOKS_SKJEMA
 
---- Barneskjema (`arver`) slås sammen med forelderen: fjern, leggTil, endre, kategorier, ignorerParametre.
+--- Bruk grunnskjemaet som utgangspunkt. Fjern, legg til og endre rader i den rekkefølgen.
 local function arvInfoboks(resultat, raa, navn)
 	resultat.klasse = raa.klasse or resultat.klasse
 	resultat.malNavn = raa.malNavn or resultat.malNavn
@@ -174,8 +174,9 @@ local function rotInfoboks(raa, navn)
 	return resultat
 end
 
---- Løser opp et skjema (med maks 1 nivå `arver` og valgfrie `blokker`).
--- @return skjema, ugyldigeBlokker, problemer (skjemafeil fra Modul:WikidataKjerne/definisjon)
+--- Henter skjemaet og legger til rader fra grunnskjemaet og eventuelle blokker.
+-- Et skjema kan bare arve direkte fra ett annet skjema.
+-- @return skjema, ugyldigeBlokker, problemer (liste med feil i skjemaet)
 function p.losSkjema(navn, blokkerStr)
 	local resultat, problemer = definisjon.last('Modul:InfoboksV2/', navn, {
 		maksArv = 1,
@@ -280,7 +281,7 @@ local function erLegacySlotParam(k)
 		or s:match('^varanavn%d*$') ~= nil
 end
 
---- Leser alle argumenter fra mal- og forelder-rammen i én gjennomgang (forelder vinner).
+--- Leser innstillingene i malen og lar det som står i artikkelen, gå foran.
 local function lesArgumenterEnPass(frame, skjema, oppskrift)
 	local kjente = {}
 	for k, v in pairs(GLOBALE_PARAMETRE) do kjente[k] = v end
@@ -540,7 +541,7 @@ local function renderFrieRader(tbl, args)
 	end
 end
 
---- Flytter stray TemplateStyles-strip-markers og kategorilenker ut av tabell-DOM for Parsoid-sikkerhet.
+--- Flytter markører fra TemplateStyles og kategorilenker ut av tabellen før Parsoid leser den.
 local function hoistStripOgKategorier(htmlStr)
 	local hoisted = {}
 	local clean = htmlStr:gsub('\127\'"`UNIQ%-%-templatestyles%-[^`]+`"\'\127', function(m)
@@ -554,7 +555,8 @@ local function hoistStripOgKategorier(htmlStr)
 	return clean, hoisted
 end
 
---- Hovedrendrer for én infoboks.
+--- Bygger én infoboks. Verdier som står i artikkelen, går foran Wikidata.
+-- Oppgi enten navnet på skjemaet eller en ferdig oppskrift.
 function p.tegn(frame, skjemaNavn, testOpt, oppskrift)
 	local parent = frame:getParent()
 	local pBlokker = parent and parent.args and parent.args.blokker and mw.text.trim(tostring(parent.args.blokker)) or ''
@@ -816,17 +818,16 @@ function p.tegn(frame, skjemaNavn, testOpt, oppskrift)
 	return tsTag .. table.concat(hoisted) .. tabellHtml .. table.concat(kategorier)
 end
 
---- Hovedinngang for maler: {{#invoke:InfoboksV2/motor|vis|biografi}}
+--- Viser infoboksen. I en biografimal skriver du {{#invoke:InfoboksV2/motor|vis|biografi}}.
 function p.vis(frame)
 	local skjemaNavn = mw.text.trim(tostring(frame.args[1] or ''))
 	return p.tegn(frame, skjemaNavn)
 end
 
---- Genererer parametertabell for /dok-siden rett fra skjemaet.
---- Lister artikkelparametrene en rad faktisk har, for /dok og TemplateData.
--- `rad.param` blander ofte ulike felt (f.eks. født + fsted) fordi motoren bare trenger
--- navnene for å kjenne dem igjen. `rad.felt` beskriver dem som egne felt med egne aliasser;
--- uten `felt` er første navn hovedparameter og resten ekte aliasser. `ekstraParam` blir egne felt.
+--- Finner parametrene som hører til raden. En rad kan ha flere felt, for eksempel
+-- fødselsdato og fødested. Bruk rad.felt for å skille dem. Uten rad.felt tolker
+-- vi navnene i rad.param som ulike navn på samme felt. Hvert navn i ekstraParam
+-- gir et eget felt.
 -- @return { { navn=, alias={}, label=, wikidata=pid|nil }, ... }
 local function feltForRad(rad)
 	local pid = rad.property or (rad.wikidata and rad.wikidata.property)
@@ -864,13 +865,16 @@ local function somListe(v)
 	return type(v) == 'table' and v or { v }
 end
 
+--- Lager en oversikt over feltene i skjemaet til malens dokumentasjonsside.
 function p.dok(frame, oppskrift)
 	local skjemaNavn = mw.text.trim(tostring(frame.args[1] or ''))
 	local skjema, problemer = oppskrift, {}
 	if not skjema then local ignorer; skjema, ignorer, problemer = p.losSkjema(skjemaNavn, nil) end
+	local kildevalg = { vis = 'Vis fotnote hvis mulig', krev = 'Kilde kreves', skjul = 'Skjul fotnoten' }
 	local ut = {
+		'Skriv inn en verdi i malen for å bruke den i stedet for opplysningen fra Wikidata. Skriv «uten» for å skjule feltet.',
 		definisjon.dokProblemer(problemer) .. '{| class="wikitable sortable"',
-		'! Parameter !! Aliasser !! Etikett !! Wikidata !! Kildekrav !! Opprinnelse',
+		'! Parameter !! Andre navn !! Tekst i infoboksen !! Egenskap på Wikidata !! Kilder !! Skjema',
 	}
 	for _, rad in ipairs(skjema.rader or {}) do
 		if not rad.overskrift then
@@ -881,8 +885,8 @@ function p.dok(frame, oppskrift)
 				local wdCell = f.wikidata and ('[[d:Property:' .. f.wikidata .. '|' .. f.wikidata .. ']]') or '–'
 				table.insert(ut, '|-\n| <code>' .. f.navn .. '</code> || '
 					.. (#aliasListe > 0 and table.concat(aliasListe, ', ') or '–') .. ' || '
-					.. (f.label or rad.id or '') .. ' || ' .. wdCell .. ' || ' .. (f.wikidata and kildeModus or '–')
-					.. ' || ' .. (rad._opprinnelse or skjemaNavn))
+					.. (f.label or rad.id or '') .. ' || ' .. wdCell .. ' || ' .. (f.wikidata and (kildevalg[kildeModus] or kildeModus) or '–')
+					.. ' || ' .. (rad._opprinnelse or (oppskrift and 'Oppskrift') or skjemaNavn))
 			end
 		end
 	end
@@ -890,7 +894,8 @@ function p.dok(frame, oppskrift)
 	return table.concat(ut, '\n')
 end
 
---- Returnerer kanonisk TemplateData-struktur for statisk JSON-generering og synk-test.
+--- Lager tabellen som brukes til TemplateData. Hvert felt får ett hovednavn og
+-- eventuelle alternative navn. To felt på samme rad får hver sin beskrivelse.
 function p.templatedataData(skjemaNavn, oppskrift)
 	local skjema = oppskrift or p.losSkjema(skjemaNavn, nil)
 	local params = {}
@@ -916,45 +921,45 @@ function p.templatedataData(skjemaNavn, oppskrift)
 		return l[1], alias
 	end
 
-	leggTilParam('navn', 'Overskrift i infoboksen; hentes fra sidetittelen eller Wikidata hvis tom.', 'line', nil, nil)
+	leggTilParam('navn', 'Skriv en overskrift hvis du vil bruke et annet navn enn det malen foreslår.', 'line', nil, nil)
 	if skjema.bilde then
 		local bHoved, bAlias = hovedOgAlias(skjema.bilde.param)
-		leggTilParam(bHoved, 'Filnavn for bilde, med eller uten «Fil:»; hentes fra Wikidata (P18) hvis tom. Skriv «uten» for å skjule.', 'wiki-file-name', { 'uten' }, bAlias)
+		leggTilParam(bHoved, 'Skriv filnavnet med eller uten «Fil:». La feltet stå tomt for å bruke bildet fra Wikidata (P18), eller skriv «uten» for å skjule bildet.', 'wiki-file-name', { 'uten' }, bAlias)
 		if bHoved then wdMaps.P18 = bHoved end
 		local tHoved, tAlias = hovedOgAlias(skjema.bilde.tekst)
-		leggTilParam(tHoved, 'Bildetekst under hovedbildet.', 'content', nil, tAlias)
+		leggTilParam(tHoved, 'Skriv teksten som skal stå under bildet.', 'content', nil, tAlias)
 		local sHoved, sAlias = hovedOgAlias(skjema.bilde.bredde)
-		leggTilParam(sHoved, 'Bildebredde, f.eks. «250» eller «250px» (standard 220px).', 'line', nil, sAlias)
+		leggTilParam(sHoved, 'Oppgi bredden i piksler, for eksempel 250. Vanlig bredde er 220 piksler.', 'line', nil, sAlias)
 		local aHoved, aAlias = hovedOgAlias(skjema.bilde.alt or { 'alt' })
-		leggTilParam(aHoved, 'Alternativ tekst som beskriver bildet for skjermlesere.', 'line', nil, aAlias, 'Alt-tekst')
+		leggTilParam(aHoved, 'Beskriv det viktigste i bildet for lesere som ikke ser det.', 'line', nil, aAlias, 'Alt-tekst')
 	end
 
 	for _, rad in ipairs(skjema.rader or {}) do
 		if not rad.overskrift then
 			for _, f in ipairs(feltForRad(rad)) do
-				local desc = f.label or f.navn
+				local desc
 				if f.wikidata then
-					desc = desc .. ' (hentes fra Wikidata ' .. f.wikidata .. ' hvis tom; skriv «uten» for å skjule).'
+					desc = 'La feltet stå tomt for å hente opplysningen fra Wikidata (' .. f.wikidata .. '). Skriv «uten» for å skjule feltet.'
 					if not wdMaps[f.wikidata] then wdMaps[f.wikidata] = f.navn end
 				else
-					desc = desc .. ' (kun lokal verdi).'
+					desc = 'Fyll ut feltet i artikkelen. Malen henter ikke denne opplysningen fra Wikidata.'
 				end
 				leggTilParam(f.navn, desc, 'line', f.wikidata and { 'uten' } or nil, f.alias, f.label and storForbokstav(f.label) or nil)
 			end
 		end
 	end
 
-	leggTilParam('blokker', 'Kommaseparert liste over ekstra roller med egne felt, f.eks. «politiker, forfatter».', 'line', { 'politiker', 'forfatter' }, nil)
-	leggTilParam('bredde', 'Bredere boks: «bred» eller «ekstrabred».', 'line', { 'bred', 'ekstrabred' }, nil)
-	leggTilParam('wikidata', 'Sett til «nei» for å slå av all henting fra Wikidata i denne boksen.', 'line', { 'nei' }, nil)
-	leggTilParam('kun_kildebelagt', 'Sett til «ja» for å bare vise Wikidata-opplysninger som har en ekstern kilde.', 'line', { 'ja' }, nil)
-	leggTilParam('referanser', 'Sett til «nei» for å skjule automatiske Wikidata-referanser i denne boksen.', 'line', { 'nei' }, nil)
-	leggTilParam('uten_ref', 'Kommaseparert liste over feltnavn der automatisk Wikidata-referanse skal skjules.', 'line', nil, nil)
-	leggTilParam('kategorier', 'Sett til «nei» for å slå av automatiske artikkelkategorier fra infoboksen.', 'line', { 'nei' }, nil)
-	leggTilParam('qid', 'Overstyr Wikidata-element (f.eks. Q41406) for boksen.', 'string', nil, nil)
+	leggTilParam('blokker', 'Legg til felt for flere roller. Skill rollene med komma, for eksempel «politiker, forfatter».', 'line', { 'politiker', 'forfatter' }, nil, 'Flere roller')
+	leggTilParam('bredde', 'Skriv «bred» eller «ekstrabred» hvis du trenger mer plass.', 'line', { 'bred', 'ekstrabred' }, nil, 'Bredde på infoboksen')
+	leggTilParam('wikidata', 'Skriv «nei» hvis du vil fylle ut infoboksen selv.', 'line', { 'nei' }, nil, 'Hent opplysninger fra Wikidata')
+	leggTilParam('kun_kildebelagt', 'Skriv «ja» for å utelate opplysninger fra Wikidata som mangler en brukbar kilde.', 'line', { 'ja' }, nil, 'Krev kilde')
+	leggTilParam('referanser', 'Skriv «nei» for å skjule fotnoter fra Wikidata. Krav om kilde gjelder fortsatt.', 'line', { 'nei' }, nil, 'Vis fotnoter fra Wikidata')
+	leggTilParam('uten_ref', 'Oppgi hvilke felt som skal vises uten fotnoter fra Wikidata. Skill navnene med komma.', 'line', nil, nil, 'Felt uten fotnoter')
+	leggTilParam('kategorier', 'Skriv «nei» hvis infoboksen ikke skal legge artikkelen i kategorier automatisk.', 'line', { 'nei' }, nil, 'Legg til kategorier')
+	leggTilParam('qid', 'La feltet stå tomt for å bruke elementet som er knyttet til siden. Du kan også oppgi en Q-ID, for eksempel Q585 for Oslo.', 'string', nil, nil, 'Wikidata-element')
 
 	return {
-		description = (skjema.malNavn or ('Infoboks ' .. skjemaNavn)) .. ' med automatisk Wikidata-henting og kildeintegrering.',
+		description = (skjema.malNavn or 'Infoboks') .. '. Malen henter opplysninger fra Wikidata for felt du lar stå tomme.',
 		format = 'block',
 		params = params,
 		paramOrder = order,
@@ -962,6 +967,7 @@ function p.templatedataData(skjemaNavn, oppskrift)
 	}
 end
 
+--- Gir TemplateData som JSON, slik at teksten kan lagres på dokumentasjonssiden.
 function p.templatedataJson(frame)
 	local skjemaNavn = mw.text.trim(tostring(frame.args[1] or ''))
 	return mw.text.jsonEncode(p.templatedataData(skjemaNavn))

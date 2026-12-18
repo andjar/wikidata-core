@@ -1,6 +1,6 @@
 -- Modul:WikidataKjerne/kilde
--- 4-tier referansemotor med dynamisk Wikidata-oppslag for eksterne ID-er (P1630/P9073)
--- og verk (P248), anti-sirkulær filtrering, ren Lua CS1-syntese + COinS og wd-hash.
+-- Velger kilder fra Wikidata og lager fotnoter med bibliografiske opplysninger.
+-- Vi utelater blant annet henvisninger tilbake til Wikipedia.
 local kjerne = require('Modul:WikidataKjerne')
 local dato = require('Modul:WikidataKjerne/dato')
 
@@ -34,7 +34,7 @@ local SPRAAK_KODER = {
 local verkCache = {}
 local egenskapCache = {}
 
---- Nullstiller per-parse cacher (for isolering mellom #invoke-kall i enhetstester).
+--- Tømmer lagrede oppslag slik at hver test starter med samme utgangspunkt.
 function p.nullstillCache()
 	verkCache = {}
 	egenskapCache = {}
@@ -189,7 +189,7 @@ local function hentFoersteIdFraEntitet(eid, pid)
 	return nil
 end
 
---- Leser kun lettvektsgrunndata (tittel, utgiver, språk) for et P248-verk, med memoisering.
+--- Henter tittel, utgiver og språk én gang per verk (P248).
 local function hentVerkGrunndata(verkQid)
 	if not verkQid or verkQid == '' or EKSKLUDER_ENHETER[verkQid] then
 		return nil
@@ -218,7 +218,7 @@ local function hentVerkGrunndata(verkQid)
 	return meta
 end
 
---- Fyller på bokspesifikke felt (P577, P2093/P50, P212, P856) kun for Tier-3 bokreferanser.
+--- Henter utgivelsesdato, forfatter, ISBN og nettsted først når vi trenger en bokhenvisning.
 local function hentVerkMetadata(verkQid)
 	local meta = hentVerkGrunndata(verkQid)
 	if not meta then return nil end
@@ -273,8 +273,8 @@ local function hentDirekteUrlMal(pid)
 	return prefDir or normDir or prefAny or normAny or hentFoersteStrengFraEntitet(pid, 'P3303')
 end
 
---- Leser hurtig oppslagstabell fra kildescore.json først (0 entitet-oppslag),
--- eller faller tilbake til P1630/P9073/P1629/P31 på selve egenskapen.
+--- Ser først etter et lenkemønster i kildescore.json. Hvis det mangler, slår vi
+-- opp egenskapen på Wikidata (P1630, P9073, P1629 og P31).
 local function hentEgenskapMetadata(pid)
 	if not pid or pid == '' then return nil end
 	if egenskapCache[pid] ~= nil then
@@ -414,7 +414,8 @@ local function erEkskludertReferanse(ref)
 	return false
 end
 
---- Beregner kvalitetsscore (lavere = bedre). Returnerer nil hvis ikke renderbar.
+--- Gir kilden poeng etter reglene i kildescore.json. Lavest poengsum gir høyest
+-- prioritet. En kilde vi har utelukket eller ikke kan lage en fotnote av, gir nil.
 function p.beregnScore(ref)
 	if erEkskludertReferanse(ref) then
 		return nil
@@ -464,7 +465,7 @@ function p.beregnScore(ref)
 	return score
 end
 
---- Returnerer laveste (beste) gyldige kildescore for et utsagn, eller nil hvis ukildebelagt.
+--- Gir den laveste poengsummen blant kildene vi kan bruke, eller nil hvis ingen kan brukes.
 function p.besteScore(utsagn)
 	local beste = nil
 	for _, ref in ipairs((utsagn and utsagn.references) or {}) do
@@ -476,12 +477,13 @@ function p.besteScore(utsagn)
 	return beste
 end
 
---- Sjekker om et utsagn har minst én gyldig, renderbar ikke-Wikimedia-referanse.
+--- Sjekker om minst én kilde oppfyller kravene i beregnScore. Om kilden faktisk
+-- dokumenterer opplysningen, må en bidragsyter vurdere.
 function p.harGyldigKilde(utsagn)
 	return p.besteScore(utsagn) ~= nil
 end
 
---- Velger de beste `maksKilder` referansene fra et utsagn etter score.
+--- Velger inntil maksKilder kilder, med den laveste poengsummen først.
 function p.velgKilder(utsagn, maksKilder)
 	local maks = maksKilder or scoreKonf.maksKilder or 1
 	if maks <= 0 then return {} end
@@ -604,7 +606,8 @@ local function formaterCs1(felt, opt)
 	return htmlStr
 end
 
---- Syntetiserer én referanse gjennom Tier 1–4.
+--- Lager innholdet i én fotnote. Prøver først nettadressen, deretter en ekstern ID
+-- og til slutt et verk (P248). Gir nil hvis ingen av dem kan brukes.
 function p.byggSitat(ref, opt)
 	if erEkskludertReferanse(ref) then return nil end
 	local snaks = ref.snaks
@@ -643,7 +646,7 @@ function p.byggSitat(ref, opt)
 	local besoktVis = besoktTid and dato.formaterTid(besoktTid) or nil
 	local arkivDatoVis = arkivTid and dato.formaterTid(arkivTid) or nil
 
-	-- Tier 1: P854 nettkilde
+	-- Bruk nettadressen fra kilden (P854).
 	if url and not erWikimediaUrl(url) then
 		local erNaaken = false
 		if not tittel then
@@ -684,7 +687,7 @@ function p.byggSitat(ref, opt)
 		}
 	end
 
-	-- Tier 2: Dynamisk ekstern-ID via hurtigtabell eller P1630 + P9073/P1629 på egenskapen
+	-- Lag en lenke fra den eksterne ID-en og lenkemønsteret.
 	local _, aut, autId = finnBesteAutoritet(snaks, ref)
 	if aut and autId then
 		local effVerkMeta = (not verkMeta and aut.verkQid) and hentVerkGrunndata(aut.verkQid) or verkMeta
@@ -723,7 +726,7 @@ function p.byggSitat(ref, opt)
 		}
 	end
 
-	-- Tier 3: Bibliografisk verk (P248) + side/bind (P304/P478)
+	-- Vis verket (P248) med sidetall og bind hvis de finnes.
 	local bokMeta = verkQid and hentVerkMetadata(verkQid) or nil
 	if verkQid and bokMeta then
 		if #forfattere == 0 and bokMeta.forfattere then
@@ -751,11 +754,12 @@ function p.byggSitat(ref, opt)
 		}
 	end
 
-	-- Tier 4: Ikke-renderbare interne snaks hoppes over uten feilmelding
+	-- Vi har for få opplysninger til å lage en henvisning.
 	return nil
 end
 
---- Oppretter en delt kanoniseringskontekst for én infoboksgjengivelse.
+--- Oppretter en tabell som holder rede på hvilke kilder vi allerede har vist.
+-- Del tabellen mellom radene for å gjenbruke fotnoter i samme infoboks eller tabell.
 function p.nyKontekst(qid, sporing, subjektEtikett)
 	return {
 		qid = qid,
@@ -765,7 +769,9 @@ function p.nyKontekst(qid, sporing, subjektEtikett)
 	}
 end
 
---- Genererer dedupliserte <ref name="wd-..."> tagger for de beste kildene på et utsagn.
+--- Gir teksten som skal settes inn i artikkelen og en liste med fotnotenavn.
+-- Oppgi opt.qid og opt.pid for det opprinnelige utsagnet. Bruk samme opt.kontekst
+-- for hele tabellen og samme opt.skrevet innenfor én celle for å unngå doble henvisninger.
 function p.lagRefTagger(frame, utsagn, opt)
 	opt = opt or {}
 	if not frame or not utsagn then return '', {} end

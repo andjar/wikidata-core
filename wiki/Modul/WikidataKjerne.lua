@@ -1,7 +1,7 @@
 -- Modul:WikidataKjerne
--- Samlet kjerne for sikker, cache-vennlig og aspektminimal Wikidata-tilgang.
--- Alle oppslag rutes gjennom getBestStatements / getAllStatements / getLabelWithLang /
--- getSitelink / getReferencedEntityId med per-parse memoisering (aldri getEntity).
+-- Her finner du funksjonene som infobokser, tabeller og tekstmaler bruker.
+-- Modulen oppslag henter bare de delene av et Wikidata-element vi trenger.
+-- Den tar vare på svarene så vi kan bruke dem flere ganger på samme side.
 local dato = require('Modul:WikidataKjerne/dato')
 local snak = require('Modul:WikidataKjerne/snak')
 local i18n = mw.loadJsonData('Modul:WikidataKjerne/data/i18n.json')
@@ -12,7 +12,7 @@ for navn, fn in pairs(oppslag) do p[navn] = fn end
 
 local sprak = require('Modul:WikidataKjerne/sprak')
 
---- Erstatter $1, $2, ... bokstavelig i én passasje (sikker mot %-tegn og $2 i verdier).
+--- Bytter ut $1, $2 osv. med argumentene i samme rekkefølge. Et $2 i selve teksten blir stående.
 function p.formaterMal(mal, ...)
 	if not mal then return '' end
 	local verdier = { ... }
@@ -22,7 +22,7 @@ function p.formaterMal(mal, ...)
 	end))
 end
 
--- Lesere for snaks og kvalifikatorer (se Modul:WikidataKjerne/snak), eksportert her for moduler utenfor kjernen
+-- Andre moduler kan bruke disse funksjonene uten å laste inn snak selv.
 p.snakVerdi = snak.verdi
 p.snakId = snak.id
 p.snakBelop = snak.belop
@@ -33,7 +33,9 @@ p.kvalifikator = snak.kvalifikator
 p.kvalifikatorVerdi = snak.kvalifikatorVerdi
 p.kvalifikatorIder = snak.kvalifikatorIder
 
---- Leser en snak trygt med eksplisitt håndtering av value / somevalue / novalue.
+--- Leser hovedverdien eller en kvalifikator. Bruk resultatets snaktype når du må skille
+-- mellom ukjent verdi (somevalue), ingen verdi (novalue) og et felt som mangler (missing).
+-- For en kjent verdi får du også verdi og datatype. Ugyldige data gir snaktype = 'invalid'.
 function p.lesSnakVerdi(snak)
 	if type(snak) ~= 'table' then
 		return { snaktype = 'missing', verdi = nil }
@@ -53,26 +55,22 @@ function p.lesSnakVerdi(snak)
 	return { snaktype = 'invalid', verdi = nil }
 end
 
---- Henter etikett med <span lang="..."> når språket faller tilbake utenfor de lokale språkene.
---- Gjør ren tekst fra Wikidata (etiketter, enspråklig tekst, strenger) trygg å sette inn som wikitekst.
--- Uten dette kan en etikett som «X[[Kategori:Y]]__NOINDEX__» legge artikkelen i kategorier,
--- skjule den for søkemotorer eller ødelegge lenken den står i.
+--- Hindrer at MediaWiki tolker tekst fra Wikidata som wikitekst. En etikett som
+-- «X[[Kategori:Y]]» skal for eksempel vises ordrett uten å legge siden i kategorien.
 function p.rensTekst(s)
 	if s == nil then return nil end
 	return mw.text.nowiki(tostring(s))
 end
 
---- Gjør ren tekst trygg som verdi i et HTML-attributt (title="…", data-sort-value="…").
--- rensTekst er for wikitekst; i attributter må « " < > & » kodes som HTML-entiteter i stedet.
+--- Koder spesialtegn i tekst som skal stå i et HTML-attributt, for eksempel title.
 function p.rensAttributt(s)
 	if s == nil then return nil end
 	return mw.text.encode(tostring(s))
 end
 
---- Gjør en nettadresse fra Wikidata trygg som mål i en ekstern lenke «[url tekst]».
--- Wikibase godtar adresser med tegn som avslutter lenken eller tolkes som wikitekst. Inne i <ref> blir
--- innholdet utvidet på nytt, så «]», «{{», «|» og «''» kan ellers lekke maler, kategorier eller formatering.
--- Tegnene prosentkodes; adressen peker fortsatt til samme ressurs.
+--- Prosentkoder mellomrom og tegn som kan bryte en ekstern lenke i wikiteksten.
+-- Bruk funksjonen på adressen i [adresse lenketekst], også i fotnoter. Den sjekker
+-- verken protokollen eller nettstedet. Mangler adressen, får du nil.
 function p.tryggUrl(url)
 	if url == nil then return nil end
 	return (tostring(url):gsub('[%s%[%]{}|<>"\']', function(c)
@@ -80,9 +78,9 @@ function p.tryggUrl(url)
 	end))
 end
 
---- Formaterer et tall med innholdsspråkets skilletegn (desimalkomma, tusenskille fra fem siffer).
--- Tar beløpet som streng når det finnes, slik at Wikidatas siffer beholdes («20.30» -> «20,30»,
--- ikke «20,3»). Med opt.desimaler rundes det til fast antall desimaler.
+--- Bruker skilletegnene som gjelder for språket på wikien. Send inn en streng for å
+-- beholde avsluttende nuller. På bokmål blir «20.30» til «20,30». Angi opt.desimaler
+-- hvis tallet skal rundes av til et bestemt antall desimaler.
 -- @param verdi string|number
 -- @param opt table|nil { desimaler = n }
 function p.formaterTall(verdi, opt)
@@ -112,6 +110,8 @@ function p.formaterTall(verdi, opt)
 	return ut
 end
 
+--- Gir etiketten som wikitekst, eller nil hvis den mangler. Etiketter på andre
+-- språk enn dem wikien regner som lokale, får et eget lang-attributt.
 function p.hentEtikett(qid)
 	local tekst, spraak = p.hentEtikettMedSpraak(qid)
 	if not tekst then return nil end
@@ -121,7 +121,8 @@ function p.hentEtikett(qid)
 	return p.rensTekst(tekst)
 end
 
---- Bygger intern lenke [[Side|Visning]] eller [[Side]] eller etikett.
+--- Lenker til artikkelen på denne wikien. Bruk overstyrTekst for å vise for eksempel
+-- et historisk navn. Uten en artikkel får du lenketeksten eller etiketten som vanlig tekst.
 function p.hentLenke(qid, overstyrTekst)
 	if not qid or qid == '' then return nil end
 	local side = p.hentSitelink(qid)
@@ -178,8 +179,10 @@ local function harDoedsUtsagn(qid, pid)
 	return false
 end
 
---- Returnerer true dersom elementet er et menneske (P31 = Q5), ikke har dødsangivelse
--- (verdi eller somevalue på P570/P20/P509 eller lokale felt), og er under 115 år (eller mangler fødselsdato uten dødsdato/floruit).
+--- Avgjør om malen skal behandle personen som levende. Elementet må gjelde et menneske (Q5).
+-- Opplysninger om dødsfall i malen eller på Wikidata går foran fødselsdatoen.
+-- Når fødselsdatoen er kjent, er grensen 115 år. Uten dato sjekker vi når personen
+-- var aktiv (P1317) og om fødselsdatoen uttrykkelig er oppgitt som ukjent.
 function p.erLevendePerson(qid, lokalArgs)
 	if not p.erGyldigId(qid) then return false end
 	local p31 = p.hentBesteUtsagn(qid, 'P31')
@@ -202,7 +205,7 @@ function p.erLevendePerson(qid, lokalArgs)
 		return false
 	end
 
-	-- Sjekk 115-årsgrense på lokal fødselsdato først (presisjonsbevisst via lokalTilTidVerdi)
+	-- Bruk fødselsdatoen i artikkelen først hvis vi kan lese den.
 	local lokalFoedt = harAktivLokalVerdi(lokalArgs, { 'født', 'fødselsdato' })
 	if lokalFoedt then
 		local lTid = dato.lokalTilTidVerdi(lokalFoedt)
@@ -238,7 +241,7 @@ function p.erLevendePerson(qid, lokalArgs)
 		return false
 	end
 
-	-- Uten fødselsdato: sjekk floruit (P1317) og somevalue på P569 før BLP-sikring
+	-- Et gammelt tidspunkt for virksomhet (P1317) kan utelukke at personen lever.
 	for _, s in ipairs(p.hentBesteUtsagn(qid, 'P1317')) do
 		local sv = p.lesSnakVerdi(s.mainsnak)
 		if sv.snaktype == 'value' and type(sv.verdi) == 'table' and sv.verdi.time then
@@ -254,15 +257,17 @@ function p.erLevendePerson(qid, lokalArgs)
 	return true
 end
 
---- Returnerer direkte redigeringslenke til et utsagn på Wikidata (d:Q...#P...).
+--- Lenker til egenskapen på Wikidata. Alle utsagn om samme egenskap deler denne lenken.
 function p.redigeringslenke(qid, pid, tekst)
 	if not qid or not pid then return '' end
 	return '[[d:' .. qid .. '#' .. pid .. '|' .. (tekst or 'Wikidata') .. ']]'
 end
 
---- Henter nyeste verdi med tilhørende datokvalifikator og referanse (f.eks. P1082 + P585).
--- Brukes identisk av Mal:Infoboks norsk kommune og Mal:Befolkning for å garantere
--- samme tall, samme datovalg og samme <ref name="wd-..."> fotnote.
+--- Velger den nyeste opplysningen innenfor høyeste aktuelle rang. Datoen hentes fra
+-- datoKvalPid (vanligvis P585). Som standard kreves en kilde. For folketall utelates
+-- også tall som gjelder en del av området (P518).
+-- Resultatet inneholder bl.a. utsagn, formatert, aar og kildeStatus. Send med valg.frame
+-- for å få en fotnote i refTag. Hvis ingen utsagn oppfyller kravene, får du nil.
 function p.hentSisteMedDato(qid, pid, datoKvalPid, valg)
 	valg = valg or {}
 	if not p.erGyldigId(qid) or not p.erGyldigId(pid) then
@@ -325,7 +330,8 @@ function p.hentSisteMedDato(qid, pid, datoKvalPid, valg)
 	}
 end
 
---- Høy-nivå API for befolkningstall (P1082 + P585), delt mellom infobokser og {{Befolkning}}.
+--- Henter folketallet (P1082) med måletidspunkt (P585) for valg.qid eller siden du står på.
+-- Kommuneinfoboksen og {{Befolkning}} bruker samme funksjon. Se hentSisteMedDato for returverdiene.
 function p.hentBefolkning(valg)
 	valg = valg or {}
 	local qid = valg.qid
@@ -336,7 +342,9 @@ function p.hentBefolkning(valg)
 	return p.hentSisteMedDato(qid, 'P1082', 'P585', valg)
 end
 
--- Redaktørverktøy. Bruk samme utvalg som feltet, uten å registrere referanser.
+--- Viser hvilke utsagn som ble valgt, uten å sette inn fotnoter. Prøv i forhåndsvisningen
+-- med {{#invoke:WikidataKjerne|forklar|felt=befolkning|qid=Q585}}. Bruk egenskap=P1082
+-- i stedet for felt=befolkning for å se utvalget uten særreglene for folketall.
 function p.forklar(frame)
 	local a = require('Modul:WikidataKjerne/definisjon').lesArgumenter(frame)
 	local id = a.qid or p.sideElement()

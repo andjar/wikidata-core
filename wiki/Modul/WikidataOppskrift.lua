@@ -18,6 +18,25 @@ local samlinger = {
 	bygninger = { 'P131', 'tittel arkitekt byggeår vern kilder', 'kommunebygg' },
 }
 
+-- En mal uten egen tittel trenger også en beskrivelse i det visuelle redigeringsverktøyet.
+local beskrivelser = {
+	bygning = 'Viser opplysninger om en bygning.',
+	historisk_bygning = 'Viser opplysninger om en historisk bygning, blant annet vernestatus.',
+	bok = 'Viser opplysninger om en bok. Sjekk om elementet gjelder verket eller en bestemt utgave.',
+	tom = 'Viser feltene du har valgt i oppskriften.',
+	individuell_tid = 'Viser resultatene i en individuell konkurranse på tid.',
+	stafett = 'Viser stafettresultatene med én rad for hvert lag.',
+	heat = 'Viser en egen resultatliste for hver del av øvelsen.',
+	innledende_heat = 'Viser resultatene fra de innledende heatene.',
+	semifinaler = 'Viser resultatene fra semifinalene.',
+	teknisk = 'Viser resultatene i hopp eller kast med én kolonne for hvert forsøk.',
+	verv = 'Viser hvilke verv og stillinger en person har hatt.',
+	befolkning = 'Viser hvordan folketallet har endret seg over tid.',
+	bibliografi = 'Viser verk av en forfatter. Listen bygger på en egen dataside.',
+	utgivelser = 'Viser utgaver av et verk. Listen bygger på en egen dataside.',
+	bygninger = 'Viser bygninger i et område. Listen bygger på en egen dataside.',
+}
+
 local function sjekk(ok, tekst)
 	if not ok then error(tekst, 0) end
 end
@@ -173,18 +192,19 @@ local function bygg(frame, erBoks)
 		local td
 		if erBoks then
 			td = motor.templatedataData(a.grunnlag, skjema)
+			td.description = (a.tittel or beskrivelser[a.grunnlag]) .. ' Malen henter opplysninger fra Wikidata for felt du lar stå tomme.'
 			td.params.blokker = nil
 			for i, id in ipairs(td.paramOrder) do
 				if id == 'blokker' then table.remove(td.paramOrder, i); break end
 			end
 		else
-			td = { description = a.tittel or a.grunnlag, params = {
-				qid = { label = 'Wikidata-element', type = 'string' },
-				tittel = { label = 'Vis tittel', type = 'line' },
-				rediger = { label = 'Vis redigeringslenker', type = 'line' },
-				kun_kildebelagt = { label = 'Krev kilder', type = 'line' },
+			td = { description = a.tittel or beskrivelser[a.grunnlag], params = {
+				qid = { label = 'Wikidata-element', description = 'Oppgi en Q-ID for å vise en annen tabell enn den som hører til siden.', type = 'string' },
+				tittel = { label = 'Vis tittel', description = 'Skriv «nei» for å skjule tittelen.', type = 'line' },
+				rediger = { label = 'Vis redigeringslenker', description = 'Skriv «nei» for å skjule lenkene til redigering på Wikidata.', type = 'line' },
+				kun_kildebelagt = { label = 'Krev kilder', description = 'Skriv «ja» for å kreve kilde til opplysninger fra Wikidata.', type = 'line' },
 			} }
-			if samlinger[a.grunnlag] then td.params.data = { label = 'Dataside', type = 'wiki-page-name' } end
+			if samlinger[a.grunnlag] then td.params.data = { label = 'Dataside', description = 'Oppgi hele sidetittelen, også navnerommet. Skill flere titler med komma.', type = 'wiki-page-name' } end
 		end
 		return '<pre>' .. mw.text.encode('<templatedata>' .. mw.text.jsonEncode(td) .. '</templatedata>') .. '</pre>'
 	end
@@ -200,6 +220,10 @@ local function vis(frame, erBoks)
 	mw.addWarning(tekst)
 	return '<span class="error">' .. tekst .. '</span>'
 end
+--- Lager en infoboks av feltene i oppskriften. Hvis du angir felt1, felt2 osv.,
+-- erstatter listen alle standardfeltene. Eksempel: {{#invoke:WikidataOppskrift|infoboks|grunnlag=bok}}
 function p.infoboks(frame) return vis(frame, true) end
+--- Lager en tabell med valgte kolonner. Bruk visning=dok for å se hvor hver kolonne
+-- henter opplysningene fra. Med visning=templatedata får du teksten til malsiden.
 function p.tabell(frame) return vis(frame, false) end
 return p

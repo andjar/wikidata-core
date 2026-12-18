@@ -1,6 +1,6 @@
 -- Modul:Befolkning
--- Prosa-wrapper for {{Befolkning}} og {{Wikidata-kilde}}, bygget oppå Modul:WikidataKjerne.
--- Garanterer identisk tall, årstall og <ref name="wd-..."> som Mal:Infoboks norsk kommune.
+-- {{Befolkning}} og {{Wikidata-kilde}} bruker samme regler for valg av folketall
+-- som kommuneinfoboksen. Det gjør at vi kan vise tallet og fotnoten hver for seg.
 local kjerne = require('Modul:WikidataKjerne')
 local kilde = require('Modul:WikidataKjerne/kilde')
 local utvalg = require('Modul:WikidataKjerne/utvalg')
@@ -29,8 +29,9 @@ local function storForbokstav(s)
 	return mw.ustring.upper(foerste) .. resten
 end
 
---- Hovedfunksjon for {{Befolkning}}:
--- @param |qid=, |format=tall_og_år|tall|år|dato|kilde, |ref=ja|nei, |maks_alder=10, |fallback=
+--- Viser det siste folketallet med kilde og årstall. Bruk format=tall for å vise bare
+-- tallet og ref=nei for å skjule fotnoten. Hvis vi mangler et tall med kilde, får du
+-- teksten i fallback eller en tom streng.
 function p.vis(frame)
 	local args = hentArgs(frame)
 	local qid = args.qid or kjerne.sideElement()
@@ -96,7 +97,8 @@ function p.vis(frame)
 	return '<span class="wikidata-content">' .. tekst .. refStr .. '</span>' .. kat
 end
 
---- Hovedfunksjon for {{Wikidata-kilde|P1082|qid=...}} til bruk etter punktum i brødtekst.
+--- Setter inn bare fotnoten. Prøv {{Wikidata-kilde|P1082|qid=Q585}} etter punktum.
+-- For andre egenskaper velges ett utsagn med kilde blant dem med best rang.
 function p.kilde(frame)
 	local args = hentArgs(frame)
 	local pid = args[1] or args.egenskap or args.pid or 'P1082'

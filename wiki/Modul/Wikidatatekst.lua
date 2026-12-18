@@ -6,6 +6,8 @@ local utvalg = require('Modul:WikidataKjerne/utvalg')
 local formater = require('Modul:WikidataKjerne/formater')
 local kilde = require('Modul:WikidataKjerne/kilde')
 
+--- Setter en opplysning inn i en setning. En verdi i malen går foran Wikidata.
+-- Bruk reserve for å få en lesbar setning også når opplysningen mangler.
 function p.vis(frame)
 	local a = def.lesArgumenter(frame)
 	if a.verdi then

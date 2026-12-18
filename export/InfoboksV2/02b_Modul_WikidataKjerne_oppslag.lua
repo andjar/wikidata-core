@@ -1,6 +1,8 @@
--- Smale Wikibase-kall. Ingen avhengighet til utvalg, kilder eller visning.
+-- Oppslag i Wikibase. Flere felt kan bruke samme svar mens MediaWiki bygger siden.
 local p = {}
+--- Gir ID-en til elementet som er knyttet til siden, eller nil hvis siden mangler et element.
 function p.sideElement() return mw.wikibase.getEntityIdForCurrentPage() end
+--- Henter den korte beskrivelsen fra Wikidata.
 function p.beskrivelse(id)
 	if p.erGyldigId(id) then return mw.wikibase.getDescription(id) end
 end
@@ -13,7 +15,7 @@ local instansCache = {}
 local spraakEtikettCache = {}
 local foreldetCache = {}
 
---- Sjekker om en streng er en gyldig Wikibase entitets-ID (Q... eller P...).
+--- Sjekker om ID-en har gyldig form. Det kan likevel hende at elementet mangler.
 function p.erGyldigId(id)
 	if type(id) ~= 'string' or id == '' then return false end
 	if mw and mw.wikibase and mw.wikibase.isValidEntityId then
@@ -22,7 +24,7 @@ function p.erGyldigId(id)
 	return id:match('^[QP][1-9]%d*$') ~= nil
 end
 
---- Nullstiller per-parse cacher (nyttig for enhetstester som gjenbruker samme Lua-instans).
+--- Tømmer lagrede svar mellom tester som kjører i samme Lua-miljø.
 function p.nullstillCache()
 	besteCache = {}
 	alleCache = {}
@@ -33,7 +35,8 @@ function p.nullstillCache()
 	foreldetCache = {}
 end
 
---- Henter beste utsagn (C.Px) med per-parse memoisering.
+--- Henter alle utsagn med foretrukket rang for egenskapen. Hvis ingen har denne
+-- rangen, får du alle utsagn med normal rang. En tom liste betyr at ingen passer.
 function p.hentBesteUtsagn(qid, pid)
 	if not p.erGyldigId(qid) or not p.erGyldigId(pid) or not pid:match('^P[1-9]%d*$') then
 		return {}
@@ -45,9 +48,9 @@ function p.hentBesteUtsagn(qid, pid)
 	return besteCache[k]
 end
 
---- Henter alle ikke-utdaterte (ikke-deprecated) utsagn (C.Px) med per-parse memoisering.
--- @param opt table|nil { medForeldet = true } tar også med utsagn med foreldet rang. Bare for oppslag der
---   verdien brukes som teknisk nøkkel (f.eks. landkode til flagg), aldri for opplysninger som vises.
+--- Henter både foretrukne og normale utsagn, for eksempel når du trenger eldre folketall.
+-- Med opt.medForeldet = true får du også utsagn med foreldet rang. Bruk dette bare
+-- til feilsøking eller oppslag av tekniske koder, for eksempel landkoder til flagg.
 function p.hentAlleUtsagn(qid, pid, opt)
 	if not p.erGyldigId(qid) or not p.erGyldigId(pid) or not pid:match('^P[1-9]%d*$') then
 		return {}
@@ -72,7 +75,8 @@ function p.hentAlleUtsagn(qid, pid, opt)
 	return alleCache[k]
 end
 
---- Henter ren etikett + språkkode via getLabelWithLang (L.xx) med memoisering.
+--- Gir etiketten og språkkoden som to verdier. Hvis etiketten mangler også på
+-- reservespråkene, er begge nil. Teksten kan inneholde tegn som må kodes før visning.
 function p.hentEtikettMedSpraak(qid)
 	if not p.erGyldigId(qid) then
 		return nil, nil
@@ -85,13 +89,13 @@ function p.hentEtikettMedSpraak(qid)
 	return c.tekst or nil, c.spraak or nil
 end
 
---- Henter ren etiketttekst (uten HTML lang-span; egnet til sitater og sorteringsnøkler).
+--- Gir etiketten som ren tekst, for eksempel til sortering.
 function p.hentEtikettRen(qid)
 	local tekst = p.hentEtikettMedSpraak(qid)
 	return tekst
 end
 
---- Etikett på ett bestemt språk (L.xx), uten reservespråk; nil hvis den mangler.
+--- Henter etiketten på det angitte språket. Gir nil hvis den mangler på dette språket.
 function p.hentEtikettPaaSpraak(qid, spraak)
 	if not p.erGyldigId(qid) or not spraak then return nil end
 	local k = qid .. ':' .. spraak
@@ -101,7 +105,7 @@ function p.hentEtikettPaaSpraak(qid, spraak)
 	return spraakEtikettCache[k] or nil
 end
 
---- Henter sitelink for nowiki (S) med memoisering.
+--- Gir sidetittelen på denne wikien, eller nil hvis elementet ikke er knyttet til noen side her.
 function p.hentSitelink(qid)
 	if not p.erGyldigId(qid) then return nil end
 	if lenkeCache[qid] == nil then
@@ -110,8 +114,9 @@ function p.hentSitelink(qid)
 	return lenkeCache[qid] or nil
 end
 
---- Sjekker P31-klasse med trygg håndtering av 3-veis retur fra getReferencedEntityId:
--- string = treff, nil = ikke treff, false = ressursgrense nådd (fail-open).
+--- Sjekker om P31 viser til en av klassene i maalKlasser. Et treff gir klassens ID og false.
+-- Uten treff får du false, false. Hvis Wikibase nådde grensen for oppslag, får du
+-- false, true. Da vet vi fortsatt ikke om elementet tilhører klassen.
 function p.sjekkInstansAv(qid, maalKlasser)
 	if not p.erGyldigId(qid) then
 		return false, false

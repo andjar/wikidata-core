@@ -1,9 +1,9 @@
-# Opprettingsrekkefølge på no.wikipedia.org (`Modul:InfoboksV2` + `Modul:WikidataKjerne`)
+# Slik prøver du `Modul:InfoboksV2` og `Modul:WikidataKjerne`
 
-Kontroller alle målsider og avhengigheter før kopiering. Delte moduler kan være i bruk. Bruk en isolert testwiki først og kontroller innholdsmodellen (`json` for `.json`, `sanitized-css` for `.css` og `Scribunto` for Lua-moduler).
+Bruk en egen testwiki. Sjekk om modulene finnes fra før, slik at du unngår å overskrive noe som er i bruk. Velg innholdsmodellen som står i siste kolonne.
 
-## Rask start: Minimum for biografi-demo
-Vil du først teste *Edvard Munch*-eksempelet (`biografi`), opprett filene `01`–`16` (med alle bokstavsteg) i rekkefølge (legg til `17` hvis du også vil teste *Henrik Ibsen* med `forfatter`), og lim inn seksjonen fra `DEMO_SIDE.wikitext` i en brukersandkasse (f.eks. `Bruker:<ditt_navn>/infoboks-demo`):
+## Prøv biografien om Edvard Munch
+Opprett sidene for filene `01` til `16` i rekkefølgen nedenfor. Ta med filene som har en bokstav etter tallet. Kopier avsnittet om Munch fra `DEMO_SIDE.wikitext` til sandkassen din. Vil du også prøve forfattermalen med Henrik Ibsen, tar du med fil `17`.
 
 | Steg | Lokal fil i denne mappen | Sidenavn på `no.wikipedia.org` | Innholdsmodell |
 | ---: | :--- | :--- | :--- |
@@ -36,15 +36,15 @@ Vil du først teste *Edvard Munch*-eksempelet (`biografi`), opprett filene `01`�
 | 27 | `20_Modul_Befolkning.lua` | `Modul:Befolkning` | `Scribunto` |
 | 28 | `21_Modul_Rodliste_Wikidata.lua` | `Modul:Rødliste/Wikidata` | `Scribunto` |
 
-## Valgfrie testmaler (kun hvis du vil bruke `{{...}}` i tillegg til `#invoke`)
+## Prøv med egne maler
 * `Mal_InfoboksV2_biografi.wikitext` → `Mal:InfoboksV2 biografi`
 * `Mal_InfoboksV2_forfatter.wikitext` → `Mal:InfoboksV2 forfatter`
 * `Mal_InfoboksV2_person_med_verv.wikitext` → `Mal:InfoboksV2 person med verv`
 * `Mal_InfoboksV2_norsk_kommune.wikitext` → `Mal:InfoboksV2 norsk kommune`
 * `DEMO_SIDE.wikitext` → `Bruker:<ditt_navn>/infoboks-demo` *(tester alt direkte med `#invoke`)*
 
-## Slik flyttes demoen til produksjon senere
-1. Avtal prøve og tilbakeføring med malvedlikeholderne. Lagre gjeldende revisjons-ID-er.
-2. Sammenlign alle delte moduler og navn med målwikien. Kontroller innholdsmodellene.
+## Før du endrer en mal som er i bruk
+1. Avtal med dem som vedlikeholder malene, hvordan dere skal prøve endringen og gå tilbake ved feil. Ta vare på revisjonsnumrene.
+2. Sammenlign navn, innhold og innholdsmodell med modulene på wikien der malene skal brukes.
 3. Test hver `Modul:InfoboksV2/…` med alle avhengigheter på en isolert wiki. Behold gamle moduler.
-4. Følg docs/pilot.md før eventuell endring av et eksisterende malkall.
+4. Følg [prøveplanen](../../docs/pilot.md) før du endrer en eksisterende mal.

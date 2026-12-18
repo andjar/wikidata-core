@@ -7,7 +7,7 @@
 
 <templatedata>
 {
-	"description": "Infoboks forfatter med automatisk Wikidata-henting og kildeintegrering.",
+	"description": "Infoboks forfatter. Malen henter opplysninger fra Wikidata for felt du lar stå tomme.",
 	"paramOrder": [
 		"navn",
 		"bilde",
@@ -82,12 +82,12 @@
 	"params": {
 		"navn": {
 			"type": "line",
-			"description": "Overskrift i infoboksen; hentes fra sidetittelen eller Wikidata hvis tom.",
+			"description": "Skriv en overskrift hvis du vil bruke et annet navn enn det malen foreslår.",
 			"label": "Navn"
 		},
 		"bilde": {
 			"type": "wiki-file-name",
-			"description": "Filnavn for bilde, med eller uten «Fil:»; hentes fra Wikidata (P18) hvis tom. Skriv «uten» for å skjule.",
+			"description": "Skriv filnavnet med eller uten «Fil:». La feltet stå tomt for å bruke bildet fra Wikidata (P18), eller skriv «uten» for å skjule bildet.",
 			"label": "Bilde",
 			"suggestedvalues": [
 				"uten"
@@ -101,7 +101,7 @@
 				"undertekst"
 			],
 			"type": "content",
-			"description": "Bildetekst under hovedbildet.",
+			"description": "Skriv teksten som skal stå under bildet.",
 			"label": "Bildetekst"
 		},
 		"bildestørrelse": {
@@ -109,17 +109,17 @@
 				"størrelse"
 			],
 			"type": "line",
-			"description": "Bildebredde, f.eks. «250» eller «250px» (standard 220px).",
+			"description": "Oppgi bredden i piksler, for eksempel 250. Vanlig bredde er 220 piksler.",
 			"label": "Bildestørrelse"
 		},
 		"alt": {
 			"type": "line",
-			"description": "Alternativ tekst som beskriver bildet for skjermlesere.",
+			"description": "Beskriv det viktigste i bildet for lesere som ikke ser det.",
 			"label": "Alt-tekst"
 		},
 		"født": {
 			"type": "line",
-			"description": "Født (dato) (hentes fra Wikidata P569 hvis tom; skriv «uten» for å skjule).",
+			"description": "La feltet stå tomt for å hente opplysningen fra Wikidata (P569). Skriv «uten» for å skjule feltet.",
 			"label": "Født (dato)",
 			"suggestedvalues": [
 				"uten"
@@ -130,7 +130,7 @@
 		},
 		"fsted": {
 			"type": "line",
-			"description": "Fødested (hentes fra Wikidata P19 hvis tom; skriv «uten» for å skjule).",
+			"description": "La feltet stå tomt for å hente opplysningen fra Wikidata (P19). Skriv «uten» for å skjule feltet.",
 			"label": "Fødested",
 			"suggestedvalues": [
 				"uten"
@@ -141,7 +141,7 @@
 		},
 		"død": {
 			"type": "line",
-			"description": "Død (dato) (hentes fra Wikidata P570 hvis tom; skriv «uten» for å skjule).",
+			"description": "La feltet stå tomt for å hente opplysningen fra Wikidata (P570). Skriv «uten» for å skjule feltet.",
 			"label": "Død (dato)",
 			"suggestedvalues": [
 				"uten"
@@ -152,7 +152,7 @@
 		},
 		"dsted": {
 			"type": "line",
-			"description": "Dødssted (hentes fra Wikidata P20 hvis tom; skriv «uten» for å skjule).",
+			"description": "La feltet stå tomt for å hente opplysningen fra Wikidata (P20). Skriv «uten» for å skjule feltet.",
 			"label": "Dødssted",
 			"suggestedvalues": [
 				"uten"
@@ -166,12 +166,12 @@
 				"uten"
 			],
 			"type": "line",
-			"description": "Dødsårsak (hentes fra Wikidata P509 hvis tom; skriv «uten» for å skjule).",
+			"description": "La feltet stå tomt for å hente opplysningen fra Wikidata (P509). Skriv «uten» for å skjule feltet.",
 			"label": "Dødsårsak"
 		},
 		"statsborgerskap": {
 			"type": "line",
-			"description": "Statsborgerskap (hentes fra Wikidata P27 hvis tom; skriv «uten» for å skjule).",
+			"description": "La feltet stå tomt for å hente opplysningen fra Wikidata (P27). Skriv «uten» for å skjule feltet.",
 			"label": "Statsborgerskap",
 			"suggestedvalues": [
 				"uten"
@@ -182,7 +182,7 @@
 		},
 		"beskjeftigelse": {
 			"type": "line",
-			"description": "Beskjeftigelse (hentes fra Wikidata P106 hvis tom; skriv «uten» for å skjule).",
+			"description": "La feltet stå tomt for å hente opplysningen fra Wikidata (P106). Skriv «uten» for å skjule feltet.",
 			"label": "Beskjeftigelse",
 			"suggestedvalues": [
 				"uten"
@@ -196,7 +196,7 @@
 				"uten"
 			],
 			"type": "line",
-			"description": "Språk (hentes fra Wikidata P6886 hvis tom; skriv «uten» for å skjule).",
+			"description": "La feltet stå tomt for å hente opplysningen fra Wikidata (P6886). Skriv «uten» for å skjule feltet.",
 			"label": "Språk"
 		},
 		"sjanger": {
@@ -204,17 +204,17 @@
 				"uten"
 			],
 			"type": "line",
-			"description": "Sjanger (hentes fra Wikidata P136 hvis tom; skriv «uten» for å skjule).",
+			"description": "La feltet stå tomt for å hente opplysningen fra Wikidata (P136). Skriv «uten» for å skjule feltet.",
 			"label": "Sjanger"
 		},
 		"debut": {
 			"type": "line",
-			"description": "Debut (kun lokal verdi).",
+			"description": "Fyll ut feltet i artikkelen. Malen henter ikke denne opplysningen fra Wikidata.",
 			"label": "Debut"
 		},
 		"verk": {
 			"type": "line",
-			"description": "Viktige verk (hentes fra Wikidata P800 hvis tom; skriv «uten» for å skjule).",
+			"description": "La feltet stå tomt for å hente opplysningen fra Wikidata (P800). Skriv «uten» for å skjule feltet.",
 			"label": "Viktige verk",
 			"suggestedvalues": [
 				"uten"
@@ -228,7 +228,7 @@
 				"uten"
 			],
 			"type": "line",
-			"description": "Akademisk grad (hentes fra Wikidata P512 hvis tom; skriv «uten» for å skjule).",
+			"description": "La feltet stå tomt for å hente opplysningen fra Wikidata (P512). Skriv «uten» for å skjule feltet.",
 			"label": "Akademisk grad"
 		},
 		"utdannet ved": {
@@ -236,7 +236,7 @@
 				"uten"
 			],
 			"type": "line",
-			"description": "Utdannet ved (hentes fra Wikidata P69 hvis tom; skriv «uten» for å skjule).",
+			"description": "La feltet stå tomt for å hente opplysningen fra Wikidata (P69). Skriv «uten» for å skjule feltet.",
 			"label": "Utdannet ved"
 		},
 		"utdannelse": {
@@ -244,7 +244,7 @@
 				"utdanning"
 			],
 			"type": "line",
-			"description": "Utdannelse (kun lokal verdi).",
+			"description": "Fyll ut feltet i artikkelen. Malen henter ikke denne opplysningen fra Wikidata.",
 			"label": "Utdannelse"
 		},
 		"ektefelle": {
@@ -252,7 +252,7 @@
 				"uten"
 			],
 			"type": "line",
-			"description": "Ektefelle (hentes fra Wikidata P26 hvis tom; skriv «uten» for å skjule).",
+			"description": "La feltet stå tomt for å hente opplysningen fra Wikidata (P26). Skriv «uten» for å skjule feltet.",
 			"label": "Ektefelle"
 		},
 		"far": {
@@ -260,7 +260,7 @@
 				"uten"
 			],
 			"type": "line",
-			"description": "Far (hentes fra Wikidata P22 hvis tom; skriv «uten» for å skjule).",
+			"description": "La feltet stå tomt for å hente opplysningen fra Wikidata (P22). Skriv «uten» for å skjule feltet.",
 			"label": "Far"
 		},
 		"mor": {
@@ -268,7 +268,7 @@
 				"uten"
 			],
 			"type": "line",
-			"description": "Mor (hentes fra Wikidata P25 hvis tom; skriv «uten» for å skjule).",
+			"description": "La feltet stå tomt for å hente opplysningen fra Wikidata (P25). Skriv «uten» for å skjule feltet.",
 			"label": "Mor"
 		},
 		"barn": {
@@ -276,12 +276,12 @@
 				"uten"
 			],
 			"type": "line",
-			"description": "Barn (hentes fra Wikidata P40 hvis tom; skriv «uten» for å skjule).",
+			"description": "La feltet stå tomt for å hente opplysningen fra Wikidata (P40). Skriv «uten» for å skjule feltet.",
 			"label": "Barn"
 		},
 		"parti": {
 			"type": "line",
-			"description": "Parti (hentes fra Wikidata P102 hvis tom; skriv «uten» for å skjule).",
+			"description": "La feltet stå tomt for å hente opplysningen fra Wikidata (P102). Skriv «uten» for å skjule feltet.",
 			"label": "Parti",
 			"suggestedvalues": [
 				"uten"
@@ -295,12 +295,12 @@
 				"uten"
 			],
 			"type": "line",
-			"description": "Gravlagt (hentes fra Wikidata P119 hvis tom; skriv «uten» for å skjule).",
+			"description": "La feltet stå tomt for å hente opplysningen fra Wikidata (P119). Skriv «uten» for å skjule feltet.",
 			"label": "Gravlagt"
 		},
 		"medlem": {
 			"type": "line",
-			"description": "Medlem av (hentes fra Wikidata P463 hvis tom; skriv «uten» for å skjule).",
+			"description": "La feltet stå tomt for å hente opplysningen fra Wikidata (P463). Skriv «uten» for å skjule feltet.",
 			"label": "Medlem av",
 			"suggestedvalues": [
 				"uten"
@@ -311,7 +311,7 @@
 		},
 		"utmerkelser": {
 			"type": "line",
-			"description": "Litterære priser (hentes fra Wikidata P166 hvis tom; skriv «uten» for å skjule).",
+			"description": "La feltet stå tomt for å hente opplysningen fra Wikidata (P166). Skriv «uten» for å skjule feltet.",
 			"label": "Litterære priser",
 			"suggestedvalues": [
 				"uten"
@@ -322,7 +322,7 @@
 		},
 		"nettsted": {
 			"type": "line",
-			"description": "Nettsted (hentes fra Wikidata P856 hvis tom; skriv «uten» for å skjule).",
+			"description": "La feltet stå tomt for å hente opplysningen fra Wikidata (P856). Skriv «uten» for å skjule feltet.",
 			"label": "Nettsted",
 			"suggestedvalues": [
 				"uten"
@@ -337,12 +337,12 @@
 				"uten"
 			],
 			"type": "line",
-			"description": "Signatur (hentes fra Wikidata P109 hvis tom; skriv «uten» for å skjule).",
+			"description": "La feltet stå tomt for å hente opplysningen fra Wikidata (P109). Skriv «uten» for å skjule feltet.",
 			"label": "Signatur"
 		},
 		"våpenskjold": {
 			"type": "line",
-			"description": "Våpenskjold (hentes fra Wikidata P94 hvis tom; skriv «uten» for å skjule).",
+			"description": "La feltet stå tomt for å hente opplysningen fra Wikidata (P94). Skriv «uten» for å skjule feltet.",
 			"label": "Våpenskjold",
 			"suggestedvalues": [
 				"uten"
@@ -353,7 +353,7 @@
 		},
 		"commonscat": {
 			"type": "line",
-			"description": "Commons-kategori (hentes fra Wikidata P373 hvis tom; skriv «uten» for å skjule).",
+			"description": "La feltet stå tomt for å hente opplysningen fra Wikidata (P373). Skriv «uten» for å skjule feltet.",
 			"label": "Commons-kategori",
 			"suggestedvalues": [
 				"uten"
@@ -368,8 +368,8 @@
 				"forfatter"
 			],
 			"type": "line",
-			"description": "Kommaseparert liste over ekstra roller med egne felt, f.eks. «politiker, forfatter».",
-			"label": "Blokker"
+			"description": "Legg til felt for flere roller. Skill rollene med komma, for eksempel «politiker, forfatter».",
+			"label": "Flere roller"
 		},
 		"bredde": {
 			"suggestedvalues": [
@@ -377,50 +377,50 @@
 				"ekstrabred"
 			],
 			"type": "line",
-			"description": "Bredere boks: «bred» eller «ekstrabred».",
-			"label": "Bredde"
+			"description": "Skriv «bred» eller «ekstrabred» hvis du trenger mer plass.",
+			"label": "Bredde på infoboksen"
 		},
 		"wikidata": {
 			"suggestedvalues": [
 				"nei"
 			],
 			"type": "line",
-			"description": "Sett til «nei» for å slå av all henting fra Wikidata i denne boksen.",
-			"label": "Wikidata"
+			"description": "Skriv «nei» hvis du vil fylle ut infoboksen selv.",
+			"label": "Hent opplysninger fra Wikidata"
 		},
 		"kun_kildebelagt": {
 			"suggestedvalues": [
 				"ja"
 			],
 			"type": "line",
-			"description": "Sett til «ja» for å bare vise Wikidata-opplysninger som har en ekstern kilde.",
-			"label": "Kun_kildebelagt"
+			"description": "Skriv «ja» for å utelate opplysninger fra Wikidata som mangler en brukbar kilde.",
+			"label": "Krev kilde"
 		},
 		"referanser": {
 			"suggestedvalues": [
 				"nei"
 			],
 			"type": "line",
-			"description": "Sett til «nei» for å skjule automatiske Wikidata-referanser i denne boksen.",
-			"label": "Referanser"
+			"description": "Skriv «nei» for å skjule fotnoter fra Wikidata. Krav om kilde gjelder fortsatt.",
+			"label": "Vis fotnoter fra Wikidata"
 		},
 		"uten_ref": {
 			"type": "line",
-			"description": "Kommaseparert liste over feltnavn der automatisk Wikidata-referanse skal skjules.",
-			"label": "Uten_ref"
+			"description": "Oppgi hvilke felt som skal vises uten fotnoter fra Wikidata. Skill navnene med komma.",
+			"label": "Felt uten fotnoter"
 		},
 		"kategorier": {
 			"suggestedvalues": [
 				"nei"
 			],
 			"type": "line",
-			"description": "Sett til «nei» for å slå av automatiske artikkelkategorier fra infoboksen.",
-			"label": "Kategorier"
+			"description": "Skriv «nei» hvis infoboksen ikke skal legge artikkelen i kategorier automatisk.",
+			"label": "Legg til kategorier"
 		},
 		"qid": {
 			"type": "string",
-			"description": "Overstyr Wikidata-element (f.eks. Q41406) for boksen.",
-			"label": "Qid"
+			"description": "La feltet stå tomt for å bruke elementet som er knyttet til siden. Du kan også oppgi en Q-ID, for eksempel Q585 for Oslo.",
+			"label": "Wikidata-element"
 		}
 	}
 }

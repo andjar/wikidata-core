@@ -1,5 +1,5 @@
 -- Modul:Infoboks/felles/person
--- Delte raddefinisjoner og sammensatte byggere for biografier og person-infobokser.
+-- Rader som flere infobokser om personer bruker.
 local kjerne = require('Modul:WikidataKjerne')
 local dato = require('Modul:WikidataKjerne/dato')
 local navn = require('Modul:WikidataKjerne/navn')
@@ -112,7 +112,7 @@ local function hentStedTekst(qid, pid, refDatoKilder, ctx, lokalSted, ekstraRefN
 	return lenke, refStr, refNavn
 end
 
---- Sammensatt Født-rad (dato + historisk fødested + levealder + kategorier)
+--- Viser fødselsdato, navnet på fødestedet da personen ble født, og eventuell alder.
 local function byggFodt(rad, ctx)
 	local args = ctx.args
 	local qid = ctx.qid
@@ -206,7 +206,7 @@ local function byggFodt(rad, ctx)
 	return { { label = 'Født', innhold = sammensatt, id = 'foedt' } }
 end
 
---- Sammensatt Død-rad (dato + historisk dødssted + alder ved død + dødsårsak + feilfikset Dødsfall-kategori)
+--- Viser dato, historisk stedsnavn, alder og dødsårsak på samme rad.
 local function byggDod(rad, ctx)
 	local args = ctx.args
 	local qid = ctx.qid
@@ -355,7 +355,7 @@ local function kvalLenkeListe(s, pid)
 	return #ut > 0 and table.concat(ut, ', ') or nil
 end
 
---- Verv-blokker: lokale vervN-blokker overstyrer automatisk Wikidata P39 (hindrer duplikater).
+--- Hvis noen har fylt ut verv i artikkelen, bruker vi disse for å unngå å vise samme verv to ganger.
 local function byggVerv(rad, ctx)
 	local args = ctx.args
 	if trimVerdi(args.embete) == 'uten' or trimVerdi(args.embete) == '-'
@@ -517,7 +517,7 @@ local function byggVerv(rad, ctx)
 	return #utRader > 0 and utRader or nil
 end
 
---- Bunndel for person: signatur (P109 med skin-invert-image), våpen (P94), Commons-kategori (P373)
+--- Viser signatur (P109), våpen (P94) og Commons-kategori (P373) nederst i boksen.
 local function byggSlutt(rad, ctx)
 	local args = ctx.args
 	local qid = ctx.qid
