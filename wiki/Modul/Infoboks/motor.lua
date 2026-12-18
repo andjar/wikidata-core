@@ -459,7 +459,7 @@ local function renderBilde(tbl, skjema, ctx)
 				filnavn = mw.text.trim(renFil)
 			end
 			if not tekst then
-				local prio = { nb = 1, no = 2, nn = 3 }
+				local prio = require('Modul:WikidataKjerne/sprak').prioritet
 				local bestePrio = 99
 				for _, sn in ipairs(kjerne.kvalifikatorer(p18, 'P2096')) do
 					local qv = kjerne.lesSnakVerdi(sn)
@@ -478,7 +478,7 @@ local function renderBilde(tbl, skjema, ctx)
 	local tr = tbl:tag('tr'):addClass('ib-bilde')
 	local td = tr:tag('td'):addClass('ib-bilde-celle'):attr('colspan', 2)
 	local filLenke = filnavn:find('%[%[') and filnavn
-		or ('[[Fil:' .. filnavn .. '|' .. bredde .. (alt and ('|alt=' .. alt) or '') .. ']]')
+		or ('[[' .. require('Modul:WikidataKjerne/sprak').profil.fil .. ':' .. filnavn .. '|' .. bredde .. (alt and ('|alt=' .. alt) or '') .. ']]')
 	td:wikitext(filLenke)
 	if tekst and tekst ~= 'uten' and tekst ~= '-' then
 		td:tag('div'):addClass('ib-bildetekst'):wikitext(tekst)
@@ -654,7 +654,7 @@ function p.tegn(frame, skjemaNavn, testOpt, oppskrift)
 	elseif args.bredde == 'ekstrabred' then tbl:addClass('ib--ekstrabred') end
 
 	local tittelTekst = args.navn
-	if not tittelTekst and qid then
+	if not tittelTekst and qid and wikidataAktiv then
 		local etikett = kjerne.hentEtikettRen(qid)
 		tittelTekst = etikett and kjerne.rensTekst(etikett) or nil
 	end
@@ -695,16 +695,15 @@ function p.tegn(frame, skjemaNavn, testOpt, oppskrift)
 				elseif lokal then
 					local badge = ''
 					if rad.wikidata and qid and wikidataAktiv then
-						local grupper = utvalg.utvalg(qid, {
-							property = rad.wikidata.property,
-							hvor = rad.wikidata.hvor,
-							velg = rad.wikidata.velg or 'beste',
-						})
+						-- Samme filtre og kildekrav gjelder også teksten i verktøytipset.
+						local spec = kopierTabell(rad.wikidata)
+						if krevKildeAlle then spec.kilde = 'krev' end
+						local grupper = utvalg.utvalg(qid, spec)
 						local wdTekster = {}
 						for _, gr in ipairs(grupper) do
 							for _, st in ipairs(gr.utsagn or {}) do
 								if #wdTekster >= 5 then break end
-								local fmt = formater.formaterUtsagn(st, rad.wikidata.format)
+								local fmt = formater.formaterUtsagn(st, spec.format, { krevKilde = spec.kilde == 'krev' })
 								if fmt and fmt.tekst then table.insert(wdTekster, fmt.tekst) end
 							end
 							if #wdTekster >= 5 then break end

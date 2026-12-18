@@ -424,7 +424,9 @@ function p.beregnScore(ref)
 	local verkQid = lesFoersteId(snaks, 'P248')
 	local _, aut = finnBesteAutoritet(snaks, ref)
 
-	if not url and not aut and not (verkQid and not EKSKLUDER_ENHETER[verkQid]) then
+	-- Uten tittel kan ikke et frittstående P248-verk bli en fotnote.
+	if not url and not aut and not (verkQid and not EKSKLUDER_ENHETER[verkQid]
+		and rensWikitext(kjerne.hentEtikettRen(verkQid))) then
 		return nil
 	end
 

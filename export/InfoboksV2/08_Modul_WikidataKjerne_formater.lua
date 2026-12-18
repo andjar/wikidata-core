@@ -128,7 +128,11 @@ end
 F.tall = function(sn, opt)
 	local sv = kjerne.lesSnakVerdi(sn)
 	if sv.snaktype ~= 'value' then return nil end
-	local raw = kjerne.snakBelop(sn) or tostring(sv.verdi)
+	local raw = kjerne.snakBelop(sn)
+	if not raw then
+		mw.addWarning('Forventet tall for ' .. tostring(sn.property or 'feltet'))
+		return nil
+	end
 	return {
 		tekst = kjerne.formaterTall(raw, { desimaler = opt and opt.desimaler }) or kjerne.rensTekst(raw),
 		noekkel = raw,
@@ -255,7 +259,11 @@ end
 F.url = function(sn)
 	local sv = kjerne.lesSnakVerdi(sn)
 	if sv.snaktype ~= 'value' then return nil end
-	local u = tostring(sv.verdi)
+	local u = sv.verdi
+	if type(u) ~= 'string' or not u:match('^https?://%S') then
+		mw.addWarning('Forventet nettadresse for ' .. tostring(sn.property or 'feltet'))
+		return nil
+	end
 	local sikkerUrl = (u:gsub('%s+', '%%20'):gsub('%[', '%%5B'):gsub('%]', '%%5D'))
 	local vis = kjerne.rensTekst((u:gsub('^https?://', ''):gsub('/$', '')))
 	return {
@@ -290,7 +298,9 @@ end
 --- Finner formateren `navn`: først i opt.formatere (domenemodul), så i registeret. nil hvis ukjent.
 function p.finn(formatNavn, formatere)
 	if formatNavn == nil then return F.lenke end
-	return (formatere and formatere[formatNavn]) or F[formatNavn]
+	local fn = formatere and formatere[formatNavn]
+	if type(fn) == 'function' then return fn end
+	return F[formatNavn]
 end
 
 --- Formaterer én snak (hovedverdi eller kvalifikator).
