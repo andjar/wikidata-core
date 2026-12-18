@@ -76,7 +76,7 @@ local function tabell(a, motor)
 	if sam then
 		sjekk(not a.datakilde or a.datakilde == sam[3], 'Forventet datakilde ' .. sam[3])
 		skjema = {
-			formater = 'samling', rader = { egenskap = sam[1], rang = 'alle', kilde = 'indeks', behandle = 'unike' },
+			formater = 'samling', rader = { egenskap = sam[1], rang = 'beste', kilde = 'indeks', behandle = 'unike' },
 			tabell = { klasse = 'wikitable sortable' }, tom = 'Ingen treff.', kolonner = {},
 		}
 	else

@@ -790,8 +790,10 @@ function p.lagRefTagger(frame, utsagn, opt)
 			end
 			local eksisterende = kontekst.kanonisk[res.kanoniskNoekkel]
 			if eksisterende then
-				table.insert(tagger, frame:extensionTag('ref', '', { name = eksisterende.navn }))
-				table.insert(navnListe, eksisterende.navn)
+				if not opt.skrevet or not opt.skrevet[eksisterende.navn] then
+					table.insert(tagger, frame:extensionTag('ref', '', { name = eksisterende.navn }))
+					table.insert(navnListe, eksisterende.navn)
+				end
 			else
 				-- Hash selve sitatet så separate #invoke-kall på samme side aldri sender ulik tekst under likt navn
 				local hash = mw.hash.hashValue('md5', res.sitat):sub(1, 12)
@@ -803,6 +805,9 @@ function p.lagRefTagger(frame, utsagn, opt)
 		end
 	end
 
+	if opt.skrevet then
+		for _, navn in ipairs(navnListe) do opt.skrevet[navn] = true end
+	end
 	return table.concat(tagger), navnListe
 end
 

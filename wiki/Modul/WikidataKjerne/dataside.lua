@@ -11,6 +11,11 @@ function p.rader(side, mal)
 	if not tekst then return nil, 'fant ikke datasiden' end
 	tekst = tekst:gsub('<!%-%-.-%-%->', ''):gsub('<nowiki[^>]*>.-</nowiki>', '')
 	local rader = {}
+	-- Tell også påbegynte rader som ikke kan leses av mønsteret nedenfor.
+	local antall = 0
+	for navn in tekst:gmatch('{{%s*([^{}|]-)%s*|') do
+		if navn == mal then antall = antall + 1 end
+	end
 	for navn, kropp in tekst:gmatch('{{%s*([^{}|]-)%s*(|[^{}]-)}}') do
 		if navn == mal then
 			local rad, ugyldig = {}, false
@@ -25,6 +30,7 @@ function p.rader(side, mal)
 			else table.insert(rader, rad) end
 		end
 	end
+	if mal ~= '/radmal' and antall ~= #rader then return nil, 'ufullstendig rad i ' .. side end
 	if #rader == 0 then return nil, 'ingen lesbare rader i ' .. side end
 	return rader
 end
@@ -101,9 +107,11 @@ function p.les(sider, mal)
 					table.insert(orden, id)
 				end
 				if not it.grupper[gruppe] then
-					it.grupper[gruppe] = true
+					it.grupper[gruppe] = {}
 					table.insert(it.classes, gruppe)
 				end
+				-- En nøkkel uten sti gjelder alle egenskaper i akkurat denne gruppen.
+				it.grupper[gruppe][sti or '*'] = true
 				if sti and not it.props[sti] then
 					it.props[sti] = true
 					table.insert(it.propOrder, sti)

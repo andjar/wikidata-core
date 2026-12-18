@@ -68,11 +68,7 @@ end
 local function alleKilder(ctx, entries)
 	local ut, sett = {}, {}
 	for _, e in ipairs(entries) do
-		local tag, navn = ctx.refs(e)
-		if tag ~= '' and not sett[navn[1]] then
-			sett[navn[1]] = true
-			table.insert(ut, tag)
-		end
+		ut[#ut + 1] = ctx.refs(e, sett)
 	end
 	return table.concat(ut)
 end

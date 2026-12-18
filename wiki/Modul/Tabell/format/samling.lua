@@ -19,8 +19,8 @@ function M.radkilder.indeks(ctx)
 	end
 	local kandidater = {}
 	for _, id in ipairs(ids) do
-		local item = items[id]
-		if item.grupper[ctx.qid] and (#item.propOrder == 0 or item.props[ctx.def.rader.egenskap]) then
+		local stier = items[id].grupper[ctx.qid]
+		if stier and (stier['*'] or stier[ctx.def.rader.egenskap]) then
 			table.insert(kandidater, id)
 		end
 	end
@@ -67,8 +67,7 @@ function M.behandlere.unike(rader, ctx)
 	local ut, sett = {}, {}
 	for _, rad in ipairs(rader) do
 		local id = rad.element
-		local erUtgave = ctx.def.rader.egenskap == 'P50' and kjerne.snakId(
-			(kjerne.hentBesteUtsagn(id, 'P629')[1] or {}).mainsnak)
+		local erUtgave = ctx.def.rader.egenskap == 'P50' and utvalg.foerste(id, 'P629')
 		local riktigType = ctx.def.rader.egenskap ~= 'P131' or erBygning(id, ctx)
 		if not sett[id] and not erUtgave and riktigType then
 			sett[id] = true

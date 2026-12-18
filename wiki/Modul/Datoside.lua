@@ -205,7 +205,7 @@ local function findStatements(qid, key, iso)
 	local main, qual = splitKey(key)
 	local found = {}
 	for _, st in ipairs(kjerne.hentAlleUtsagn(qid, main)) do
-		if st.rank ~= 'deprecated' then
+		if valueOf(st.mainsnak) ~= nil then
 			if qual then
 				for _, snak in ipairs((st.qualifiers and st.qualifiers[qual]) or {}) do
 					if isDate(valueOf(snak), iso) then
@@ -339,7 +339,6 @@ function p.side(frame)
 	-- Klassifiser og fordel på seksjoner
 	local classify, resolveClass = makeClassifier()
 	local bySection = {}
-	local itemInfo = {}
 	local ignored, ignoredOrder = {}, {}
 	for _, qid in ipairs(order) do
 		local it = items[qid]
@@ -355,18 +354,29 @@ function p.side(frame)
 		if not skip then
 			local info = { qid = qid, type = typ, classes = it.classes,
 				label = show and label(qid) or qid, sitelink = page }
-			itemInfo[qid] = info
 			for _, prop in ipairs(it.propOrder) do
 				local sec = sectionFor(typ, prop)
 				if sec then
 					local main, qual = splitKey(prop)
+					local personTreff
 					for _, st in ipairs(findStatements(qid, prop, iso)) do
 						if not skjult[qid .. '@' .. prop] and not skjult[st.id]
 							and (args.kun_kildebelagt ~= 'ja' or kilde.harGyldigKilde(st)) then
 							local key = sec['nøkkel']
 							bySection[key] = bySection[key] or {}
-							table.insert(bySection[key], { qid = qid, prop = prop, mainProp = main,
-							qualProp = qual, st = st, item = info })
+							-- Flere utsagn om samme fødsel eller dødsfall gir én linje.
+							-- Andre hendelser kan ha ulike verv, land eller verdier.
+							if personTreff then
+								table.insert(personTreff.bidrag, st)
+							else
+								local e = { qid = qid, prop = prop, mainProp = main,
+									qualProp = qual, st = st, item = info }
+								if sec.modul == 'person' then
+									personTreff = e
+									e.bidrag = { st }
+								end
+								table.insert(bySection[key], e)
+							end
 						end
 					end
 				else
@@ -408,10 +418,14 @@ function p.side(frame)
 		return (config.kvalifikatorer or {})[key] or { tekst = (label(splitKey(key)) or key) .. ': $verdi' }
 	end
 	local referanser = kilde.nyKontekst()
-	function ctx.refs(e)
-		return kilde.lagRefTagger(frame, e.st, {
-			kontekst = referanser, qid = e.qid, pid = e.mainProp, maksKilder = 1,
-		})
+	function ctx.refs(e, skrevet)
+		local ut = {}
+		local opt = { kontekst = referanser, qid = e.qid, pid = e.mainProp,
+			maksKilder = 1, skrevet = skrevet or {} }
+		for _, st in ipairs(e.bidrag or { e.st }) do
+			ut[#ut + 1] = kilde.lagRefTagger(frame, st, opt)
+		end
+		return table.concat(ut)
 	end
 	function ctx.description(qid)
 		if krev then return nil end
