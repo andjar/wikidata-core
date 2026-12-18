@@ -133,3 +133,50 @@ def test_repeated_birth_is_one_event_with_both_sources():
     out = env.invoke("Modul:Datoside", "side", parent_args={"data": "D:A", "dato": "2000-01-01"})
     assert out.count("Ada") == 1
     assert sum(tag == "ref" for tag, *_ in env.strip_markers.values()) == 2
+
+
+def medal_env():
+    store = WikibaseStore(current_qid="Q1")
+    store.add_entity("Q1", claims={"P527": [item("P527", "Q2")]})
+    store.add_entity("Q9", labels={"nb": "Lag"}, claims={"P1344": [item("P1344", "Q1")]})
+    store.add_entity("Q3", labels={"nb": "Ada"})
+    store.add_entity("Q4", labels={"nb": "Brit"})
+    award = sn("P166", "wikibase-item", "Q406039")
+    team = item("P1923", "Q9", qualifiers={
+        "P166": award, "P527": [sn("P527", "wikibase-item", "Q3"), sn("P527", "wikibase-item", "Q4")]},
+        references=[web()])
+    athlete = item("P710", "Q3", qualifiers={"P166": award, "P1268": sn("P1268", "wikibase-item", "Q9")},
+                   references=[web("https://example.org/athlete")])
+    store.add_entity("Q2", claims={"P1923": [team, team], "P710": [athlete]})
+    return ScribuntoEnv(store=store)
+
+
+@pytest.mark.parametrize("method", ["liste", "oversikt", "statistikk"])
+def test_one_relay_medal_if_athlete_and_team_both_recorded(method):
+    env = medal_env()
+    out = env.invoke("Modul:Medaljer", method, args={"qid": "Q9" if method == "liste" else "Q1"})
+    if method == "statistikk":
+        assert "<td>1</td><td>0</td><td>0</td><td>1</td>" in out
+    else:
+        assert out.count("Ada") == 1 and out.count("Brit") == 1
+    refs = [content for tag, content, _ in env.strip_markers.values() if tag == "ref"]
+    assert len(refs) == 2 and any("athlete" in c for c in refs)
+
+
+def test_conflicting_rank_qualifiers_do_not_award_gold():
+    env = medal_env()
+    claims = env.store.entities["Q2"]["claims"]
+    claims["P1923"] = []
+    claims["P710"][0]["qualifiers"]["P1352"] = [sn("P1352", "quantity", n) for n in [1, 4]]
+    assert "Ingen medaljer" in env.invoke("Modul:Medaljer", "oversikt")
+    assert env.warnings
+
+
+def test_unverified_heat_class_cannot_mix_in_other_rounds():
+    store = WikibaseStore(current_qid="Q1", resource_limit_qids={"Q2"})
+    store.add_entity("Q1", claims={"P527": [item("P527", "Q2")]})
+    store.add_entity("Q2", claims={"P710": [item("P710", "Q3")]})
+    store.add_entity("Q3", labels={"nb": "Finalist"})
+    env = ScribuntoEnv(store=store)
+    out = env.invoke("Modul:Tabell/motor", "vis", args={1: "innledende_heat"})
+    assert "Finalist" not in out and env.warnings

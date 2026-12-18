@@ -332,8 +332,8 @@ local function delerAv(qid, spec)
 			local treff
 			if spec.klasse then
 				local funnet, uavklart = kjerne.sjekkInstansAv(del, { spec.klasse })
-				-- Ved nådd ressursgrense tas delen med (samme fail-open-regel som kjernen ellers)
-				if funnet or uavklart then treff = del end
+				if uavklart then mw.addWarning('Kunne ikke kontrollere klassen for ' .. del .. '. Delen er utelatt.') end
+				if funnet then treff = del end
 			elseif spec.etikett then
 				local nummer = kjerne.kvalifikatorVerdi(st, 'P1545')
 				if type(nummer) == 'string' and nummer:match('^[1-9]%d*$') then treff = nummer end

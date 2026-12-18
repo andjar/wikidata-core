@@ -16,11 +16,22 @@ local function plass(st, brukRang)
 	for _, id in ipairs(k.kvalifikatorIder(st, 'P793')) do
 		if sport.MERKER[id] and sport.MERKER[id].unntak then return nil end
 	end
-	local nr = k.snakTall(k.kvalifikator(st, 'P1352'))
+	local nr
+	for _, sn in ipairs(k.kvalifikatorer(st, 'P1352')) do
+		local n = k.snakTall(sn)
+		if n and nr and n ~= nr then
+			mw.addWarning('Ulike plasseringer på samme utsagn. Kontroller P1352.')
+			return nil
+		end
+		nr = n or nr
+	end
 	local pris
 	for _, id in ipairs(k.kvalifikatorIder(st, 'P166')) do
 		if medalje[id] then
-			if pris and pris ~= medalje[id] then return nil end
+			if pris and pris ~= medalje[id] then
+				mw.addWarning('Ulike medaljer på samme utsagn. Kontroller P166.')
+				return nil
+			end
 			pris = medalje[id]
 		end
 	end
@@ -50,59 +61,93 @@ local function valgt(id, klasser)
 	end
 end
 
-local function hent(ctx)
-	local rader, sett, mangler = {}, {}, 0
-	for _, id in ipairs(ider(ctx.utgave, 'P527')) do
-		if valgt(id, ctx.klasser) then
-			for _, pid in ipairs({ 'P710', 'P1923' }) do
-				for _, st in ipairs(k.hentAlleUtsagn(id, pid)) do
-					local deltaker = k.snakId(st.mainsnak)
-					local nr = plass(st, ctx.rang)
-					if nr and deltaker and (not ctx.krev or kilde.harGyldigKilde(st)) then
-						local land = k.kvalifikatorIder(st, 'P1268')
-						local lag = pid == 'P1923'
-						local delegasjon = lag and deltaker or (#land == 1 and land[1] or nil)
-						local key = id .. ':' .. deltaker
-						local rad = sett[key]
-						if not rad then
-							rad = { id = id, nr = nr, deltaker = deltaker, lag = lag,
-								delegasjon = delegasjon, pid = pid, st = st, bidrag = {} }
-							sett[key] = rad
-							table.insert(rader, rad)
-							if not delegasjon then mangler = mangler + 1 end
-						elseif rad.nr ~= nr or rad.delegasjon ~= delegasjon then
-							rad.konflikt = true
-							mw.addWarning('Ulike medaljeopplysninger for ' .. deltaker .. ' i ' .. id)
-						end
-						table.insert(rad.bidrag, st)
+-- Slå sammen like utsagn innenfor én øvelse. Behold opprinnelig
+-- egenskap for kildehenvisninger også når en utøver er med på et lag.
+local function deltakereFor(id, pid, ctx)
+	local rader, sett = {}, {}
+	for _, st in ipairs(k.hentAlleUtsagn(id, pid)) do
+		local deltaker = k.snakId(st.mainsnak)
+		local nr = plass(st, ctx.rang)
+		if nr and deltaker and (not ctx.krev or kilde.harGyldigKilde(st)) then
+			local land = k.kvalifikatorIder(st, 'P1268')
+			local lag = pid == 'P1923'
+			local delegasjon = lag and deltaker or (#land == 1 and land[1] or nil)
+			local rad = sett[deltaker]
+			if not rad then
+				rad = { id = id, nr = nr, deltaker = deltaker, lag = lag,
+					delegasjon = delegasjon, st = st, bidrag = {}, medlemmer = {}, sett = {} }
+				sett[deltaker] = rad
+				table.insert(rader, rad)
+			elseif rad.nr ~= nr or rad.delegasjon ~= delegasjon then
+				rad.konflikt = true
+				mw.addWarning('Ulike medaljeopplysninger for ' .. deltaker .. ' i ' .. id)
+			end
+			table.insert(rad.bidrag, { st = st, pid = pid })
+			if lag then
+				for _, medlem in ipairs(k.kvalifikatorIder(st, 'P527')) do
+					if not rad.sett[medlem] then
+						rad.sett[medlem] = true
+						table.insert(rad.medlemmer, medlem)
 					end
 				end
 			end
 		end
 	end
-	if mangler > 0 then mw.addWarning('Mangler entydig delegasjon for ' .. mangler .. ' medaljer. Disse utelates fra landstall.') end
-	local ut = {}
-	for _, r in ipairs(rader) do
-		if not r.konflikt and (not ctx.delegasjon or r.delegasjon == ctx.delegasjon) then table.insert(ut, r) end
+	return rader
+end
+
+local function hent(ctx)
+	local ut, mangler = {}, 0
+	local function leggTil(r)
+		if r.konflikt then return end
+		if not r.delegasjon then mangler = mangler + 1 end
+		if not ctx.delegasjon or r.delegasjon == ctx.delegasjon then table.insert(ut, r) end
 	end
+	for _, id in ipairs(ider(ctx.utgave, 'P527')) do
+		if valgt(id, ctx.klasser) then
+			local lagFor = {}
+			for _, lag in ipairs(deltakereFor(id, 'P1923', ctx)) do
+				leggTil(lag)
+				if not lag.konflikt then
+					for _, medlem in ipairs(lag.medlemmer) do
+						if lagFor[medlem] == nil then lagFor[medlem] = lag
+						else lagFor[medlem] = false end
+					end
+				end
+			end
+			for _, r in ipairs(deltakereFor(id, 'P710', ctx)) do
+				local lag = lagFor[r.deltaker]
+				if lag == nil then
+					leggTil(r)
+				elseif lag and not r.konflikt and lag.nr == r.nr
+					and (not r.delegasjon or lag.delegasjon == r.delegasjon) then
+					for _, bidrag in ipairs(r.bidrag) do table.insert(lag.bidrag, bidrag) end
+				else
+					mw.addWarning('Uklart lag eller medalje for ' .. r.deltaker .. ' i ' .. id)
+				end
+			end
+		end
+	end
+	if mangler > 0 then mw.addWarning('Mangler entydig delegasjon for ' .. mangler .. ' medaljer. Disse utelates fra landstall.') end
 	return ut
 end
 
-local function refs(ctx, rad)
+local function refs(ctx, rad, skrevet)
 	local ut = {}
-	for _, st in ipairs(rad.bidrag) do
-		table.insert(ut, kilde.lagRefTagger(ctx.frame, st, {
-			kontekst = ctx.kilder, qid = rad.id, pid = rad.pid,
-		}) or '')
+	skrevet = skrevet or {}
+	for _, bidrag in ipairs(rad.bidrag) do
+		ut[#ut + 1] = kilde.lagRefTagger(ctx.frame, bidrag.st, {
+			kontekst = ctx.kilder, qid = rad.id, pid = bidrag.pid, skrevet = skrevet,
+		})
 	end
 	return table.concat(ut)
 end
 
 local function deltakere(r)
-	if not r.lag then return lenke(r.deltaker) end
+	if not r.lag or #r.medlemmer == 0 then return lenke(r.deltaker) end
 	local ut = {}
-	for _, id in ipairs(k.kvalifikatorIder(r.st, 'P527')) do table.insert(ut, lenke(id)) end
-	return #ut > 0 and table.concat(ut, ', ') or lenke(r.deltaker)
+	for _, id in ipairs(r.medlemmer) do table.insert(ut, lenke(id)) end
+	return table.concat(ut, ', ')
 end
 
 local function resultat(r)
@@ -147,7 +192,7 @@ local function oversikt(tbl, rader, ctx)
 			grupper[r.id] = { {}, {}, {} }
 			table.insert(orden, r.id)
 		end
-		local land = r.delegasjon and ('<br>' .. lenke(r.delegasjon)) or ''
+		local land = r.delegasjon and (not r.lag or #r.medlemmer > 0) and ('<br>' .. lenke(r.delegasjon)) or ''
 		table.insert(grupper[r.id][r.nr], deltakere(r) .. land .. '<br>' .. resultat(r) .. refs(ctx, r))
 	end
 	for _, id in ipairs(orden) do
@@ -181,8 +226,8 @@ local function statistikk(tbl, rader, ctx)
 	for i, l in ipairs(orden) do
 		local key = table.concat(l, '/')
 		if sist ~= key then plassering, sist = i, key end
-		local kilder = {}
-		for _, r in ipairs(l.refs) do table.insert(kilder, refs(ctx, r)) end
+		local kilder, skrevet = {}, {}
+		for _, r in ipairs(l.refs) do table.insert(kilder, refs(ctx, r, skrevet)) end
 		rad(tbl, { plassering, lenke(l.id), l[1], l[2], l[3], l[1]+l[2]+l[3], table.concat(kilder) })
 	end
 end
