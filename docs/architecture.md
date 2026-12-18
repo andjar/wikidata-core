@@ -29,6 +29,12 @@ Dates accept positive years 1–9999, day precision or better and Gregorian date
 
 The medal modules accept the general and Olympic gold, silver and bronze P166 values mapped in `Medaljer.lua`. The optional placement fallback needs verified final events. One team earns one award, ties keep every winner, and missing P1268 prevents assignment to a delegation. Only direct edition parts are scanned. Check record codes, classes, mixed-team representation and local templates before extending to another competition.
 
+### Collections and time
+
+`WikidataKjerne/samling.kandidater` combines group-scoped index entries with optional candidate IDs and exclusions. Only this step deduplicates IDs. `samling.rader` keeps the original subject, property and statement together while filtering periods and sorting across subjects. `WikidataKjerne/tidsutvalg` checks whether the dates prove a match, rule it out or leave it unresolved. It treats approximate boundaries as ranges and omits unresolved matches with a warning from the table engine. A point-in-time query needs both preferred and normal statements. A dated index cannot serve as a complete history.
+
+`Tabell/motor` renders the rows as tables or lists. `WikidataOppskrift.forHver` can pass formatted columns to a row template named in the recipe. For historical queries, use qualifiers on the selected statement for changing attributes. The recipe blocks unrelated present-day lookups. A team membership alone cannot attest tournament selection. See [worked examples in Norwegian](samlinger.md).
+
 ## Porting
 
 * Edit `data/sprak.json` to configure language priority, day punctuation, era and file namespace. The content language supplies number and month formatting, and Wikibase supplies the local sitelink. Tests exercise selected nb, nn and en behavior. Other languages need a profile.

@@ -1,1 +1,1 @@
-<includeonly>* [[d:{{{gruppe}}}|{{{gruppe}}}]] ({{{antall}}})<br /><code>{{{liste}}}</code></includeonly><noinclude>Én gruppe per rad. Antall er antall ulike elementer i listen.</noinclude>
+<includeonly>* [[d:{{{gruppe}}}|{{{gruppe}}}]] ({{{antall}}}) {{{dato|}}}<br /><code>{{{liste}}}</code></includeonly><noinclude>Én gruppe per rad. Tell hvert element én gang. Hvis listen gjelder én bestemt dag, oppgi datoen i <code>dato</code> som ÅÅÅÅ-MM-DD.</noinclude>

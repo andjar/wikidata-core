@@ -78,7 +78,7 @@ end
 --- Leser én dataside eller en liste med sidetitler. Gir en tabell med Q-ID som nøkkel
 -- og en liste med ID-ene i den rekkefølgen de først dukket opp. Sjekk grupper[gruppe]
 -- for å se hvilke egenskaper som gjelder akkurat der. Ved feil får du nil og en forklaring.
-function p.les(sider, mal)
+function p.les(sider, mal, opt)
 	local elementer, orden = {}, {}
 	if type(sider) == 'string' then sider = { sider } end
 	if not sider or #sider == 0 then return nil, 'mangler dataside' end
@@ -89,6 +89,10 @@ function p.les(sider, mal)
 			local gruppe = rad.gruppe or rad.kid
 			if not gruppe or not gruppe:match('^Q[1-9]%d*$') or not rad.liste then
 				return nil, 'ugyldig gruppe eller liste i ' .. side
+			end
+			-- En liste som boten avgrenset til én dato, kan mangle treff for andre datoer.
+			if opt and gruppe == opt.gruppe and rad.dato and rad.dato ~= opt.dato then
+				return nil, 'datasiden gjelder en annen dato. Kontroller dato og data.'
 			end
 			if rad.gyldig_til then
 				local y, m, d = rad.gyldig_til:match('^(%d%d%d%d)%-(%d%d)%-(%d%d)$')

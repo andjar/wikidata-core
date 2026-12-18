@@ -1,5 +1,5 @@
--- En indeks gir kandidater. P50, P131 eller P629 må fremdeles peke på sidens element.
-local indeks = require('Modul:WikidataKjerne/dataside')
+-- Hver rad må ha et utsagn som viser til elementet vi lager listen for.
+local samling = require('Modul:WikidataKjerne/samling')
 local kjerne = require('Modul:WikidataKjerne')
 local dato = require('Modul:WikidataKjerne/dato')
 local utvalg = require('Modul:WikidataKjerne/utvalg')
@@ -7,22 +7,16 @@ local egenskaper = require('Modul:WikidataKjerne/egenskaper')
 local M = { radkilder = {}, behandlere = {} }
 
 function M.radkilder.indeks(ctx)
-	local sider = {}
-	local standard = 'Mal:Wikidataindeks/' .. ctx.def.rader.egenskap .. '/' .. ctx.qid
-	for side in (ctx.args.data or standard):gmatch('[^,]+') do
-		table.insert(sider, mw.text.trim(side))
+	local opt = { data = ctx.args.data }
+	if ctx.def.rader.kandidater then
+		opt.elementer, opt.utelat = ctx.args.elementer, ctx.args.utelat
+		local regel = ctx.def.rader.tidsregel
+		if regel == 'på_dato' or regel == 'hendelse_på' then opt.dato = ctx.args.dato end
 	end
-	local items, ids = indeks.les(sider)
-	if not items then
+	local kandidater, feil = samling.kandidater(ctx.qid, ctx.def.rader.egenskap, opt)
+	if not kandidater then
 		ctx.kategori('Wikidataindekser med feil')
-		return nil, kjerne.rensTekst(ids)
-	end
-	local kandidater = {}
-	for _, id in ipairs(ids) do
-		local stier = items[id].grupper[ctx.qid]
-		if stier and (stier['*'] or stier[ctx.def.rader.egenskap]) then
-			table.insert(kandidater, id)
-		end
+		return nil, kjerne.rensTekst(feil)
 	end
 	return { elementer = kandidater, hvor = { verdi = ctx.qid } }
 end
