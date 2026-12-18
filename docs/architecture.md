@@ -35,3 +35,7 @@ The medal modules accept the general and Olympic gold, silver and bronze P166 va
 * Translate `data/i18n.json`, the field registry and template documentation. Review Norwegian local date parsing, category names, links, template calls, sports badges, Datoside prose, navigation, maps and newspaper links. `WikidataKjerne/rodliste` contains Norwegian red-list presentation. A locale profile alone does not translate these features.
 * Review `data/kildescore.json`, living-person policy, date linking and statement exclusions with the target community. Check the namespace alias for `Modul:` and `Mal:`, bot templates, page names and the sitelink host in the date query. Rehearse on an isolated wiki.
 * Run the checks in README. The offline benchmark measures first and repeated invocations in the same Lua runtime, with per-invoke caches reset. Each new pair starts with a fresh store. Timings exclude creating the Python harness. Counts and timings are diagnostic, and live parser limits must be checked separately.
+
+### Reading the Datoside benchmark
+
+The captured index for 14 October 2021 contains 194 distinct candidates. The small April 1940 entity fixture contains none of them, so the sparse case measures index processing and missing lookups. The synthetic case supplies 194 matching birth statements with distinct labels and URL references. A regression test checks that all 194 people and citations reach the output. Neither case estimates the real mix of events or live wiki latency.

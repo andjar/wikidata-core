@@ -102,3 +102,15 @@ def test_malformed_index_does_not_silently_return_partial_results(extra):
     reader = env.lua.globals().require("Modul:WikidataKjerne/dataside")
     result, error = reader.les("a")
     assert result is None and "ugyldig" in error
+
+
+def test_dense_benchmark_renders_every_subject_and_citation():
+    from tools.benchmark import dense_date_case
+
+    name, entities, qid, pages, module, function, args = dense_date_case()
+    store = WikibaseStore(entities=entities, current_qid=qid)
+    env = ScribuntoEnv(store=store, pages=pages, page_title=name)
+    out = env.invoke("Modul:" + module, function, args=args)
+    assert out.count("Testperson ") == 194
+    assert sum(tag == "ref" for tag, _, _ in env.strip_markers.values()) == 194
+    assert len(store.accessed_entities) < 350

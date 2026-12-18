@@ -8,8 +8,25 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from harness.fixtures import make_ref, make_snak, make_statement
 from harness.scribunto import ScribuntoEnv, WikibaseStore
 from tools.compare_nowiki import build_offline_demo_samples
+
+
+def dense_date_case(count=194):
+    """Exercise statement, label and citation rendering for every candidate."""
+    day = "2021-10-14"
+    store = WikibaseStore()
+    keys = []
+    for i in range(count):
+        qid = f"Q{9000001 + i}"
+        keys.append(qid + "@P569")
+        source = make_ref({"P854": make_snak("P854", "url", f"https://example.org/person/{i}")})
+        birth = make_statement("P569", "time", "+" + day, statement_id=qid + "$birth", references=[source])
+        store.add_entity(qid, labels={"nb": f"Testperson {i}"}, claims={"P569": [birth]})
+    row = "{{Datoside/radmal|kid=Q5|antall=%d|liste=%s}}" % (count, " ".join(keys))
+    pages = {f"Mal:Datoside/data/{day}": row}
+    return (day + " (synthetic)", store.entities, None, pages, "Datoside", "side", {"dato": day})
 
 
 def cases():
@@ -21,7 +38,8 @@ def cases():
         ("Oslo", oslo["store"].entities, oslo["qid"], {}, "Infoboks/motor", "vis", {1: oslo["schema"]}),
         ("Paris", json.loads((data / "swimming.json").read_text()), "Q117156561", {},
          "WikidataOppskrift", "tabell", {"grunnlag": "individuell_tid"}),
-        (day, json.loads((data / "dates.json").read_text()), None, pages, "Datoside", "side", {"dato": day}),
+        (day + " (sparse)", json.loads((data / "dates.json").read_text()), None, pages, "Datoside", "side", {"dato": day}),
+        dense_date_case(),
     ]
 
 
