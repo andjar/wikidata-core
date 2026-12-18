@@ -1,7 +1,6 @@
 -- Finn elementene først. Sjekk deretter hvert utsagn mot Wikidata før vi lager rader.
 local dataside = require('Modul:WikidataKjerne/dataside')
 local utvalg = require('Modul:WikidataKjerne/utvalg')
-local tidsutvalg = require('Modul:WikidataKjerne/tidsutvalg')
 local p = {}
 
 local function ider(tekst)
@@ -16,7 +15,7 @@ end
 
 --- Leser en indeks, en liste med Q-ID-er eller begge deler. Rekkefølgen følger
 -- datasiden, deretter eventuelle tillegg fra artikkelen. Utelatelser gjelder begge.
-function p.kandidater(gruppe, pid, opt)
+function p.finn(gruppe, pid, opt)
 	opt = opt or {}
 	local ekstra, utelat = ider(opt.elementer), ider(opt.utelat)
 	if not ekstra or not utelat then return nil, 'Bruk Q-ID-er i elementer og utelat.' end
@@ -25,7 +24,7 @@ function p.kandidater(gruppe, pid, opt)
 	local function leggTil(id)
 		if not sett[id] then
 			sett[id] = true
-			table.insert(ut, id)
+			table.insert(ut, { element = id, sti = pid, gruppe = gruppe })
 		end
 	end
 	if opt.data or not opt.elementer then
@@ -45,6 +44,15 @@ function p.kandidater(gruppe, pid, opt)
 	return ut
 end
 
+--- Eldre kall som bare trenger ID-ene.
+function p.kandidater(gruppe, pid, opt)
+	local kandidater, feil = p.finn(gruppe, pid, opt)
+	if not kandidater then return nil, feil end
+	local ider = {}
+	for i, k in ipairs(kandidater) do ider[i] = k.element end
+	return ider
+end
+
 --- Én rad per utsagn. To perioder for samme person må beholde hver sin kilde.
 -- Når vi ber om én rad per element, skal vi aldri gjette hvilken periode som er riktig.
 function p.rader(elementer, spec, tid, radtype)
@@ -53,20 +61,19 @@ function p.rader(elementer, spec, tid, radtype)
 		property = spec.property, hvor = spec.hvor, utenKvalifikator = spec.utenKvalifikator,
 		kilde = spec.kilde, velg = 'alle', rang = tid and 'alle' or spec.rang or 'beste',
 	}
-	for _, id in ipairs(elementer) do
-		for _, gruppe in ipairs(utvalg.utvalg(id, valg)) do
-			local treff = gruppe.utsagn
-			if tid then
-				local antall
-				treff, antall = tidsutvalg.filtrer(treff, tid)
-				usikre = usikre + antall
-			end
-			if radtype == 'element' and #treff > 1 then
-				tvetydige = tvetydige + 1
-			else
-				for _, st in ipairs(treff) do
-					table.insert(rader, { element = id, egenskap = spec.property, utsagn = st, felt = {} })
-				end
+	local eksempel = {}
+	for _, el in ipairs(elementer) do
+		local kandidat = type(el) == 'table' and el or { element = el, sti = spec.property }
+		local treff, antall = utvalg.treff(kandidat, valg, { tid = tid, utelat = spec.utelat })
+		usikre = usikre + antall
+		if antall > 0 then eksempel.usikker = eksempel.usikker or kandidat.element end
+		if radtype == 'element' and #treff > 1 then
+			tvetydige = tvetydige + 1
+			eksempel.tvetydig = eksempel.tvetydig or kandidat.element
+		else
+			for _, fakta in ipairs(treff) do
+				fakta.felt = {}
+				table.insert(rader, fakta)
 			end
 		end
 	end
@@ -76,7 +83,7 @@ function p.rader(elementer, spec, tid, radtype)
 		local sortert = utvalg.sorterEtterKvalifikator(utsagn, spec.sorter)
 		for i, st in ipairs(sortert) do rader[i] = perUtsagn[st] end
 	end
-	return rader, usikre, tvetydige
+	return rader, usikre, tvetydige, eksempel
 end
 
 return p

@@ -568,7 +568,8 @@ function p.tegn(frame, skjemaNavn, testOpt, oppskrift)
 
 	local args, ukjente = lesArgumenterEnPass(frame, skjema, oppskrift)
 	local malNavn = skjema.malNavn or ('Infoboks ' .. skjemaNavn)
-	local qid, qidInfo = definisjon.finnElement(frame, args)
+	local kandidat, qidInfo = definisjon.finnKandidat(frame, args)
+	local qid = kandidat and kandidat.element
 	local harEgendefinertQid = qidInfo.egendefinert
 	if qidInfo.ugyldig and mw.addWarning then
 		mw.addWarning(kjerne.formaterMal(i18n.advarsler.ugyldigVerdi, qidInfo.ugyldig, 'qid', malNavn))
@@ -700,15 +701,12 @@ function p.tegn(frame, skjemaNavn, testOpt, oppskrift)
 						-- Samme filtre og kildekrav gjelder også teksten i verktøytipset.
 						local spec = kopierTabell(rad.wikidata)
 						if krevKildeAlle then spec.kilde = 'krev' end
-						local grupper = utvalg.utvalg(qid, spec)
+						local treff = utvalg.treff(kandidat, spec)
 						local wdTekster = {}
-						for _, gr in ipairs(grupper) do
-							for _, st in ipairs(gr.utsagn or {}) do
-								if #wdTekster >= 5 then break end
-								local fmt = formater.formaterUtsagn(st, spec.format, { krevKilde = spec.kilde == 'krev' })
-								if fmt and fmt.tekst then table.insert(wdTekster, fmt.tekst) end
-							end
+						for _, fakta in ipairs(treff) do
 							if #wdTekster >= 5 then break end
+							local fmt = formater.formaterUtsagn(fakta.utsagn, spec.format, { krevKilde = spec.kilde == 'krev' })
+							if fmt and fmt.tekst then table.insert(wdTekster, fmt.tekst) end
 						end
 						if #wdTekster > 0 then
 							badge = sammenlignMedWikidata(lokal, wdTekster, sporing)
@@ -722,29 +720,28 @@ function p.tegn(frame, skjemaNavn, testOpt, oppskrift)
 					if erKrev then spec.kilde = 'krev' end
 					spec.sporing = sporing
 
-					local grupper = utvalg.utvalg(qid, spec)
+					local treff = utvalg.treff(kandidat, spec)
 					local formaterte = {}
 					local brukteUtsagn = {}
-					for _, gr in ipairs(grupper) do
-						for _, s in ipairs(gr.utsagn or {}) do
-							if erBLP and spec.kilde == 'vis' and not kilde.harGyldigKilde(s) then
-								sporing.blpUtenKilde = true
+					for _, fakta in ipairs(treff) do
+						local s = fakta.utsagn
+						if erBLP and spec.kilde == 'vis' and not kilde.harGyldigKilde(s) then
+							sporing.blpUtenKilde = true
+						end
+						local item = formater.formaterUtsagn(s, spec.format, {
+							frame = frame,
+							navnPaa = spec.navnPaa, krevKilde = erKrev,
+							artikkelQid = qid,
+							kvalifikatorer = spec.kvalifikatorer,
+							datoLenke = ctx.datoLenke,
+							sporing = sporing,
+						})
+						if item then
+							if fakta.feltgruppe and spec.gruppenavn and spec.gruppenavn[fakta.feltgruppe] then
+								item.tekst = "'''" .. spec.gruppenavn[fakta.feltgruppe] .. ":''' " .. item.tekst
 							end
-							local item = formater.formaterUtsagn(s, spec.format, {
-								frame = frame,
-								navnPaa = spec.navnPaa, krevKilde = erKrev,
-								artikkelQid = qid,
-								kvalifikatorer = spec.kvalifikatorer,
-								datoLenke = ctx.datoLenke,
-								sporing = sporing,
-							})
-							if item then
-								if gr.gruppe and spec.gruppenavn and spec.gruppenavn[gr.gruppe] then
-									item.tekst = "'''" .. spec.gruppenavn[gr.gruppe] .. ":''' " .. item.tekst
-								end
-								table.insert(formaterte, item)
-								table.insert(brukteUtsagn, s)
-							end
+							table.insert(formaterte, item)
+							table.insert(brukteUtsagn, s)
 						end
 					end
 

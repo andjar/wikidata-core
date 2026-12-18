@@ -425,43 +425,21 @@ local function hentRader(def, qid, ctx)
 	if ekstraHvor then
 		hvor = definisjon.slaaSammen(hvor or {}, ekstraHvor)
 	end
-	local rader, usikre, tvetydige = samling.rader(elementer, {
+	local rader, usikre, tvetydige, eksempel = samling.rader(elementer, {
 		property = def.rader.egenskap, hvor = hvor, rang = def.rader.rang,
 		utenKvalifikator = def.rader.utenKvalifikator,
 		kilde = ctx.krevKilde and 'krev' or nil, sorter = sorteringsSpec(def),
 	}, tid, def.rader.radtype)
 	if usikre > 0 then
-		mw.addWarning('Kunne ikke avgjøre tidspunktet for ' .. usikre .. ' utsagn. Listen kan være ufullstendig.')
+		mw.addWarning('Kunne ikke avgjøre tidspunktet for ' .. usikre .. ' utsagn, blant annet på [[d:' .. eksempel.usikker .. ']]. Listen kan være ufullstendig.')
 	end
 	if tvetydige > 0 then
-		mw.addWarning('Flere utsagn passer for ' .. tvetydige .. ' elementer. Disse er utelatt. Prøv rad=utsagn.')
+		mw.addWarning('Flere utsagn passer for ' .. tvetydige .. ' elementer, blant annet [[d:' .. eksempel.tvetydig .. ']]. Disse er utelatt. Prøv rad=utsagn.')
 	end
 	if def.rader.behandle then
 		rader = domeneFunksjon(ctx.domene, 'behandlere', def.rader.behandle)(rader, ctx) or rader
 	end
 	return rader
-end
-
--- Samme utvalg og formatering som for tabeller. Bare malforfatteren kan velge
--- radmal i oppskriften. Tekst fra Wikidata sendes som ferdig formaterte verdier.
-local function byggListe(def, qid, ctx, liste)
-	local rader, feil = hentRader(def, qid, ctx)
-	if not rader or #rader == 0 then return nil, feil end
-	local ut = {}
-	for _, rad in ipairs(rader) do
-		local args, deler = { qid = rad.element }, {}
-		for _, kol in ipairs(def.kolonner) do
-			local tekst = lagCelle(kol, rad, ctx) or ''
-			args[kol.id] = tekst
-			if tekst ~= '' and kol.id ~= 'kilder' then table.insert(deler, tekst) end
-		end
-		if liste.mal then
-			table.insert(ut, ctx.frame:expandTemplate{ title = liste.mal, args = args })
-		elseif #deler > 0 or (args.kilder and args.kilder ~= '') then
-			table.insert(ut, '* ' .. table.concat(deler, ' – ') .. (args.kilder or ''))
-		end
-	end
-	if #ut > 0 then return table.concat(ut, '\n') end
 end
 
 -- Én tabell -----------------------------------------------------------------------------------------
@@ -619,8 +597,16 @@ function p.vis(frame, oppskrift, liste)
 		end
 		innhold = #ut > 0 and table.concat(ut, '\n\n') or (def.tom or '')
 	else
-		local bygg = liste and byggListe or byggTabell
-		local tabell, feil = bygg(def, qid, ctx, liste)
+		local tabell, feil
+		if liste then
+			local rader
+			rader, feil = hentRader(def, qid, ctx)
+			if rader then
+				tabell = require('Modul:WikidataKjerne/radliste').vis(rader, def.kolonner, lagCelle, ctx, liste.mal)
+			end
+		else
+			tabell, feil = byggTabell(def, qid, ctx)
+		end
 		innhold = tabell or (feil and feilmelding(feil)) or def.tom or ''
 		if tabell and def.fotnote then
 			table.insert(fotnoter, 1, kjerne.formaterMal(def.fotnote, qid))

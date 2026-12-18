@@ -4,6 +4,7 @@
 local kjerne = require('Modul:WikidataKjerne')
 local kilde = require('Modul:WikidataKjerne/kilde')
 local dato = require('Modul:WikidataKjerne/dato')
+local tidsutvalg = require('Modul:WikidataKjerne/tidsutvalg')
 
 local p = {}
 local snak = require('Modul:WikidataKjerne/snak')
@@ -315,7 +316,7 @@ p.sorterEtterKvalifikator = sorterEtterKvalifikator
 -- @param injiserteUtsagn table|nil Bruk disse utsagnene i stedet for å slå dem opp.
 -- @return table Liste over grupper med feltene gruppe, utsagn og konflikt. Grupper
 --   uten valgte utsagn er utelatt. Uten gruppering er gruppe lik nil.
-function p.utvalg(qid, spec, injiserteUtsagn)
+function p.utvalg(qid, spec, injiserteUtsagn, filter)
 	local utsagn = injiserteUtsagn
 	if not utsagn then
 		if not kjerne.erGyldigId(qid) or not kjerne.erGyldigId(spec.property) then
@@ -345,8 +346,10 @@ function p.utvalg(qid, spec, injiserteUtsagn)
 		local godkjentSnak = (sv.snaktype == 'value') or (spec.godtaSomevalue and sv.snaktype == 'somevalue')
 		-- Filtrer på `hvor` FØR kildesjekk slik at forkastede utsagn ikke laster kildemeta
 		if s.rank ~= 'deprecated' and godkjentSnak
+			and not (filter and filter.utelat and filter.utelat[s.id])
 			and (not spec.utenKvalifikator or #snak.kvalifikatorer(s, spec.utenKvalifikator) == 0)
-			and passerHvor(s, spec.hvor) then
+			and passerHvor(s, spec.hvor)
+			and (not filter or not filter.dag or filter.sjekkDag(s)) then
 			local g = spec.grupper and kvalVerdier(s, spec.grupper)[1] or '_'
 			if not grupper[g] then
 				grupper[g] = {}
@@ -379,7 +382,14 @@ function p.utvalg(qid, spec, injiserteUtsagn)
 			konflikt = spec.konflikt,
 			sporing = spec.sporing,
 		}
-		local valgte = velgFra(grupper[g], spec.velg or 'beste', valg)
+		local aktuelle = grupper[g]
+		if filter and filter.tid then
+			local antall
+			aktuelle, antall = tidsutvalg.filtrer(aktuelle, filter.tid, krevKilde and kilde.harGyldigKilde or nil)
+			filter.usikre = filter.usikre + antall
+			valg.krevKilde = false  -- allerede sjekket før valg av siste tidspunkt
+		end
+		local valgte = velgFra(aktuelle, spec.velg or 'beste', valg)
 		if spec.sorter and #valgte > 1 then
 			valgte = sorterEtterKvalifikator(valgte, spec.sorter)
 		end
@@ -392,6 +402,41 @@ function p.utvalg(qid, spec, injiserteUtsagn)
 		end
 	end
 	return ut
+end
+
+--- Velger utsagn for én kandidat, uavhengig av hvor elementet ble funnet.
+-- Beholder gruppe og opprinnelig utsagn helt til visningen lager fotnotene.
+-- Kandidatens gruppe er gruppen i indeksen. En feltgruppe kommer fra spec.grupper.
+function p.treff(kandidat, spec, opt)
+	local id, sti = kandidat.element, kandidat.sti or spec.property
+	local pid, kval = sti:match('^(P%d+):(P%d+)$')
+	pid = pid or sti
+	if pid ~= spec.property then error('Egenskapen stemmer ikke med kandidaten.') end
+	local ut = {}
+	local filter = { usikre = 0, tid = opt and opt.tid, dag = opt and opt.dag, utelat = opt and opt.utelat }
+	if filter.utelat and filter.utelat[id .. '@' .. sti] then return ut, 0 end
+	local datoer = {}
+	if filter.dag then
+		function filter.sjekkDag(st)
+			local passer, verdi = tidsutvalg.hendelse(st, kval, filter.dag)
+			if passer == nil then filter.usikre = filter.usikre + 1 end
+			if passer then datoer[st] = verdi end
+			return passer
+		end
+	end
+	for _, gruppe in ipairs(p.utvalg(id, spec, nil, filter)) do
+		for _, st in ipairs(gruppe.utsagn) do
+			local fakta = p.fakta(id, pid, st, not filter.dag and 'P585' or nil, false)
+			if spec.kilde == 'krev' then fakta.kildestatus = 'ok' end
+			if datoer[st] then
+				fakta.tidspunkt, fakta.presisjon = datoer[st], datoer[st].precision
+			end
+			fakta.sti, fakta.gruppe, fakta.feltgruppe = sti, kandidat.gruppe, gruppe.gruppe
+			fakta.konflikt = gruppe.konflikt
+			table.insert(ut, fakta)
+		end
+	end
+	return ut, filter.usikre
 end
 
 function p.nullstillCache()

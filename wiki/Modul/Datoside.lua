@@ -34,6 +34,7 @@ local config = require('Modul:Datoside/typer')
 local DATA_PREFIX = 'Mal:Datoside/data/'
 local kjerne = require('Modul:WikidataKjerne')
 local dato = require('Modul:WikidataKjerne/dato')
+local tidsutvalg = require('Modul:WikidataKjerne/tidsutvalg')
 local kilde = require('Modul:WikidataKjerne/kilde')
 local indeks = require('Modul:WikidataKjerne/dataside')
 local MONTHS = mw.loadJsonData('Modul:WikidataKjerne/data/i18n.json').dato.maaneder
@@ -190,39 +191,11 @@ end
 
 -- Data -----------------------------------------------------------------------------
 
-local function isDate(v, iso)
-	return type(v) == 'table' and (v.precision or 0) >= 11
-		and (not v.calendarmodel or v.calendarmodel:match('/Q1985727$'))
-		and dato.tilIso(v) == iso
-end
-
 -- «P39:P580» -> 'P39', 'P580';  «P569» -> 'P569', nil
 local function splitKey(key)
 	local main, qual = key:match('^(P%d+):(P%d+)$')
 	if main then return main, qual end
 	return key, nil
-end
-
--- Utsagn med akkurat denne datoen (dagspresisjon), enten som hovedverdi
--- eller som kvalifikator. Et element kan f.eks. ha to stillinger fra samme dag.
-local function findStatements(qid, key, iso)
-	local main, qual = splitKey(key)
-	local found = {}
-	for _, st in ipairs(kjerne.hentAlleUtsagn(qid, main)) do
-		if valueOf(st.mainsnak) ~= nil then
-			if qual then
-				for _, snak in ipairs((st.qualifiers and st.qualifiers[qual]) or {}) do
-					if isDate(valueOf(snak), iso) then
-						found[#found + 1] = st
-						break
-					end
-				end
-			elseif isDate(valueOf(st.mainsnak), iso) then
-				found[#found + 1] = st
-			end
-		end
-	end
-	return found
 end
 
 -- Lenkemål som allerede finnes i teksten, så de ikke vises to ganger.
@@ -344,12 +317,14 @@ function p.side(frame)
 
 	-- Klassifiser og fordel på seksjoner
 	local classify, resolveClass = makeClassifier()
+	local filter = { dag = tidsutvalg.dag(iso), utelat = skjult }
+	local usikre, eksempel = 0, nil
 	local bySection = {}
 	local ignored, ignoredOrder = {}, {}
 	for _, qid in ipairs(order) do
 		local it = items[qid]
 		-- Elementer som uansett ikke vises, skal ikke bruke klasseoppslag.
-		local show = canShow(it)
+		local show = not excluded[qid] and canShow(it)
 		local typ = show and classify(it.classes) or nil
 		if show and not typ then
 			typ = 'annet'
@@ -365,24 +340,29 @@ function p.side(frame)
 				if sec then
 					local main, qual = splitKey(prop)
 					local personTreff
-					for _, st in ipairs(findStatements(qid, prop, iso)) do
-						if not skjult[qid .. '@' .. prop] and not skjult[st.id]
-							and (args.kun_kildebelagt ~= 'ja' or kilde.harGyldigKilde(st)) then
-							local key = sec['nøkkel']
-							bySection[key] = bySection[key] or {}
-							-- Flere utsagn om samme fødsel eller dødsfall gir én linje.
-							-- Andre hendelser kan ha ulike verv, land eller verdier.
-							if personTreff then
-								table.insert(personTreff.bidrag, st)
-							else
-								local e = { qid = qid, prop = prop, mainProp = main,
-									qualProp = qual, st = st, item = info }
-								if sec.modul == 'person' then
-									personTreff = e
-									e.bidrag = { st }
-								end
-								table.insert(bySection[key], e)
+					local treff, antall = utvalg.treff({ element = qid, sti = prop }, {
+						property = main, rang = 'alle', velg = 'alle',
+						kilde = args.kun_kildebelagt == 'ja' and 'krev' or nil,
+					}, filter)
+					if antall > 0 then
+						usikre, eksempel = usikre + antall, eksempel or qid
+					end
+					for _, fakta in ipairs(treff) do
+						local st = fakta.utsagn
+						local key = sec['nøkkel']
+						bySection[key] = bySection[key] or {}
+						-- Flere utsagn om samme fødsel eller dødsfall gir én linje.
+						-- Andre hendelser kan ha ulike verv, land eller verdier.
+						if personTreff then
+							table.insert(personTreff.bidrag, st)
+						else
+							local e = { qid = qid, prop = prop, mainProp = main,
+								qualProp = qual, st = st, item = info }
+							if sec.modul == 'person' then
+								personTreff = e
+								e.bidrag = { st }
 							end
+							table.insert(bySection[key], e)
 						end
 					end
 				else
@@ -394,6 +374,10 @@ function p.side(frame)
 				end
 			end
 		end
+	end
+
+	if usikre > 0 then
+		mw.addWarning('Kunne ikke tidfeste ' .. usikre .. ' utsagn, blant annet på [[d:' .. eksempel .. ']].')
 	end
 
 	-- Kontekst til undermodulene

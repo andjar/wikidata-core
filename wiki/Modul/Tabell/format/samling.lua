@@ -13,7 +13,7 @@ function M.radkilder.indeks(ctx)
 		local regel = ctx.def.rader.tidsregel
 		if regel == 'på_dato' or regel == 'hendelse_på' then opt.dato = ctx.args.dato end
 	end
-	local kandidater, feil = samling.kandidater(ctx.qid, ctx.def.rader.egenskap, opt)
+	local kandidater, feil = samling.finn(ctx.qid, ctx.def.rader.egenskap, opt)
 	if not kandidater then
 		ctx.kategori('Wikidataindekser med feil')
 		return nil, kjerne.rensTekst(feil)

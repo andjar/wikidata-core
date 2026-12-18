@@ -81,6 +81,8 @@ def _build_demo_specs(prefix: str) -> list[dict[str, str]]:
             "content_model": "Scribunto",
             "group": "core_minimal",
         },
+        dict(src="WikidataKjerne/tidsutvalg.lua", export_rel="06a_Modul_WikidataKjerne_tidsutvalg.lua",
+             wiki_title="Modul:WikidataKjerne/tidsutvalg", content_model="Scribunto", group="core_minimal"),
         {
             "src": "WikidataKjerne/utvalg.lua",
             "export_rel": "07_Modul_WikidataKjerne_utvalg.lua",

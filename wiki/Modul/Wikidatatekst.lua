@@ -19,23 +19,23 @@ function p.vis(frame)
 		mw.addWarning('Velg et kjent felt i Wikidatatekst.')
 		return a.reserve or ''
 	end
-	local id = def.finnElement(frame, a)
+	local kandidat = def.finnKandidat(frame, a)
+	local id = kandidat and kandidat.element
 	if not id or not id:match('^Q') or a.wikidata == 'nei' then return a.reserve or '' end
 	local spec = felt.wikidata
 	if a.kun_kildebelagt == 'ja' then spec.kilde = 'krev' end
 	local ut, kontekst = {}, kilde.nyKontekst(id)
-	for _, gruppe in ipairs(utvalg.utvalg(id, spec)) do
-		for _, st in ipairs(gruppe.utsagn) do
-			local v = formater.formaterUtsagn(st, spec.format, {
-				frame = frame, datoLenke = false, krevKilde = spec.kilde == 'krev',
-			})
-			if v then
-				local refs = ''
-				if a.referanser ~= 'nei' and spec.kilde ~= 'skjul' then
-					refs = kilde.lagRefTagger(frame, st, { qid = id, pid = spec.property, kontekst = kontekst })
-				end
-				table.insert(ut, v.tekst .. refs)
+	for _, treff in ipairs(utvalg.treff(kandidat, spec)) do
+		local st = treff.utsagn
+		local v = formater.formaterUtsagn(st, spec.format, {
+			frame = frame, datoLenke = false, krevKilde = spec.kilde == 'krev',
+		})
+		if v then
+			local refs = ''
+			if a.referanser ~= 'nei' and spec.kilde ~= 'skjul' then
+				refs = kilde.lagRefTagger(frame, st, { qid = id, pid = spec.property, kontekst = kontekst })
 			end
+			table.insert(ut, v.tekst .. refs)
 		end
 	end
 	if #ut == 0 then return a.reserve or '' end
