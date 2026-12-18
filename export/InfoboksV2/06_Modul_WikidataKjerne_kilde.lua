@@ -7,6 +7,7 @@ local dato = require('Modul:WikidataKjerne/dato')
 local scoreKonf = mw.loadJsonData('Modul:WikidataKjerne/data/kildescore.json')
 local i18n = mw.loadJsonData('Modul:WikidataKjerne/data/i18n.json')
 
+local sprak = require('Modul:WikidataKjerne/sprak')
 local p = {}
 
 local EKSKLUDER_EGENSKAPER = {}
@@ -423,7 +424,9 @@ function p.beregnScore(ref)
 	local verkQid = lesFoersteId(snaks, 'P248')
 	local _, aut = finnBesteAutoritet(snaks, ref)
 
-	if not url and not aut and not (verkQid and not EKSKLUDER_ENHETER[verkQid]) then
+	-- Uten tittel kan ikke et frittstående P248-verk bli en fotnote.
+	if not url and not aut and not (verkQid and not EKSKLUDER_ENHETER[verkQid]
+		and rensWikitext(kjerne.hentEtikettRen(verkQid))) then
 		return nil
 	end
 
@@ -522,7 +525,7 @@ end
 
 local function spraakNavnNb(kode)
 	if mw.language and mw.language.fetchLanguageName then
-		return mw.language.fetchLanguageName(kode, 'nb')
+		return mw.language.fetchLanguageName(kode, sprak.kode)
 	end
 	return kode
 end
@@ -575,7 +578,7 @@ local function formaterCs1(felt, opt)
 	if felt.isbn then
 		leggTilDel(deler, 'ISBN ' .. felt.isbn)
 	end
-	if felt.spraakKode and felt.spraakKode ~= 'nb' and felt.spraakKode ~= 'nn' and felt.spraakKode ~= 'no' then
+	if felt.spraakKode and not sprak.lokale[felt.spraakKode] then
 		local sn = spraakNavnNb(felt.spraakKode)
 		leggTilDel(deler, kjerne.formaterMal(i18n.kilde.paaSpraak, sn))
 	end
@@ -768,9 +771,9 @@ function p.lagRefTagger(frame, utsagn, opt)
 	if not frame or not utsagn then return '', {} end
 
 	local kontekst = opt.kontekst or p.nyKontekst(opt.qid, nil, opt.subjektEtikett)
-	if not kontekst.subjektEtikett and opt.qid then
-		kontekst.subjektEtikett = kjerne.hentEtikettRen(opt.qid)
-	end
+	local subjekt = opt.qid or kontekst.qid
+	local etikett = opt.subjektEtikett or (subjekt == kontekst.qid and kontekst.subjektEtikett)
+		or (subjekt and kjerne.hentEtikettRen(subjekt))
 
 	local valgte = p.velgKilder(utsagn, opt.maksKilder or scoreKonf.maksKilder or 1)
 	local tagger, navnListe = {}, {}
@@ -779,7 +782,7 @@ function p.lagRefTagger(frame, utsagn, opt)
 		local res = p.byggSitat(ref, {
 			qid = opt.qid or kontekst.qid,
 			pid = opt.pid,
-			subjektEtikett = kontekst.subjektEtikett,
+			subjektEtikett = etikett,
 		})
 		if res then
 			if res.erNaakenUrl and kontekst.sporing then
@@ -787,8 +790,10 @@ function p.lagRefTagger(frame, utsagn, opt)
 			end
 			local eksisterende = kontekst.kanonisk[res.kanoniskNoekkel]
 			if eksisterende then
-				table.insert(tagger, frame:extensionTag('ref', '', { name = eksisterende.navn }))
-				table.insert(navnListe, eksisterende.navn)
+				if not opt.skrevet or not opt.skrevet[eksisterende.navn] then
+					table.insert(tagger, frame:extensionTag('ref', '', { name = eksisterende.navn }))
+					table.insert(navnListe, eksisterende.navn)
+				end
 			else
 				-- Hash selve sitatet så separate #invoke-kall på samme side aldri sender ulik tekst under likt navn
 				local hash = mw.hash.hashValue('md5', res.sitat):sub(1, 12)
@@ -800,6 +805,9 @@ function p.lagRefTagger(frame, utsagn, opt)
 		end
 	end
 
+	if opt.skrevet then
+		for _, navn in ipairs(navnListe) do opt.skrevet[navn] = true end
+	end
 	return table.concat(tagger), navnListe
 end
 

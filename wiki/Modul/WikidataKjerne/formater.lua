@@ -18,33 +18,6 @@ local i18n = mw.loadJsonData('Modul:WikidataKjerne/data/i18n.json')
 
 local p = {}
 
-local IUCN_KODE = {
-	Q237350 = 'EX', Q239509 = 'EW', Q10594853 = 'RE', Q219127 = 'CR',
-	Q96377276 = 'EN', Q278113 = 'VU', Q719675 = 'NT', Q211005 = 'LC',
-	Q3245245 = 'DD', Q3350324 = 'NE', Q3350305 = 'NA',
-}
-
-local function rodlisteIkonFil(kode)
-	if kode == 'RE' or kode == 'EW' or kode == 'CR' or kode == 'EN' or kode == 'VU' or kode == 'NT' or kode == 'LC' then
-		return 'Status_iucn3.1_reg-' .. kode .. '-no.svg'
-	elseif kode == 'DD' then
-		return 'Status_none_DD.svg'
-	elseif kode == 'EX' then
-		return 'Status_iucn3.1_EX-no.svg'
-	end
-	return nil
-end
-
-local function hentIucnKode(qid)
-	for _, s in ipairs(kjerne.hentBesteUtsagn(qid, 'P1813')) do
-		local sv = kjerne.lesSnakVerdi(s.mainsnak)
-		if sv.snaktype == 'value' and type(sv.verdi) == 'table' and sv.verdi.text and #sv.verdi.text == 2 then
-			return sv.verdi.text:upper()
-		end
-	end
-	return IUCN_KODE[qid]
-end
-
 local function kvalDatoTekst(s)
 	local v = kjerne.kvalifikatorVerdi(s, { 'P585', 'P580' })
 	return v and dato.hentAar(v) or nil
@@ -61,8 +34,9 @@ end
 
 local function visNavnForSted(qid, s, opt)
 	if opt and opt.navnPaa then
-		local refDato = navn.referansedato(opt.navnPaa, s, opt.artikkelQid, kjerne)
-		local histNavn, tvetydig = navn.navnPaa(qid, refDato, kjerne)
+		local krav = opt.krevKilde and require('Modul:WikidataKjerne/kilde').harGyldigKilde or nil
+		local refDato = navn.referansedato(opt.navnPaa, s, opt.artikkelQid, kjerne, nil, krav)
+		local histNavn, tvetydig = navn.navnPaa(qid, refDato, kjerne, krav)
 		if tvetydig and opt.sporing then
 			opt.sporing.tvetydigHistoriskStedsnavn = true
 		elseif histNavn and opt.sporing then
@@ -154,7 +128,11 @@ end
 F.tall = function(sn, opt)
 	local sv = kjerne.lesSnakVerdi(sn)
 	if sv.snaktype ~= 'value' then return nil end
-	local raw = kjerne.snakBelop(sn) or tostring(sv.verdi)
+	local raw = kjerne.snakBelop(sn)
+	if not raw then
+		mw.addWarning('Forventet tall for ' .. tostring(sn.property or 'feltet'))
+		return nil
+	end
 	return {
 		tekst = kjerne.formaterTall(raw, { desimaler = opt and opt.desimaler }) or kjerne.rensTekst(raw),
 		noekkel = raw,
@@ -214,7 +192,9 @@ F.varighet = function(sn, opt)
 	s = s * faktor
 	local desimaler = (opt and opt.desimaler) or 2
 	local negativ = s < 0
-	s = math.abs(s)
+	local noekkel = tostring(s)
+	-- Rund hele tiden først, slik at 59,999 s blir 1:00,00.
+	s = tonumber(string.format('%.' .. desimaler .. 'f', math.abs(s)))
 	local t = math.floor(s / 3600)
 	local m = math.floor((s - t * 3600) / 60)
 	local rest = s - t * 3600 - m * 60
@@ -229,8 +209,13 @@ F.varighet = function(sn, opt)
 		tekst = string.format('%.' .. desimaler .. 'f', rest)
 	end
 	tekst = tekst:gsub('%.', kjerne.formaterTall(0.5):match('^0(.-)5$') or ',')
-	local sek = tostring((negativ and -s or s))
-	return { tekst = (negativ and '−' or '') .. tekst, noekkel = sek, sortering = sek }
+	return { tekst = (negativ and '−' or '') .. tekst, noekkel = noekkel, sortering = noekkel }
+end
+
+F['år'] = function(sn)
+	local tid = kjerne.snakVerdi(sn)
+	if not dato.harAarsPresisjon(tid) then return nil end
+	return { tekst = dato.hentAar(tid), sortering = dato.tilSorteringsNoekkel(tid) }
 end
 
 F.dato = function(sn, opt)
@@ -274,7 +259,11 @@ end
 F.url = function(sn)
 	local sv = kjerne.lesSnakVerdi(sn)
 	if sv.snaktype ~= 'value' then return nil end
-	local u = tostring(sv.verdi)
+	local u = sv.verdi
+	if type(u) ~= 'string' or not u:match('^https?://%S') then
+		mw.addWarning('Forventet nettadresse for ' .. tostring(sn.property or 'feltet'))
+		return nil
+	end
 	local sikkerUrl = (u:gsub('%s+', '%%20'):gsub('%[', '%%5B'):gsub('%]', '%%5D'))
 	local vis = kjerne.rensTekst((u:gsub('^https?://', ''):gsub('/$', '')))
 	return {
@@ -294,7 +283,7 @@ F.bilde = function(sn, opt)
 	local alt = opt and opt.alt or (opt and opt.element and kjerne.hentEtikettRen(opt.element)) or nil
 	alt = alt and mw.text.trim((tostring(alt):gsub('[|%[%]{}\r\n<>]', ''))) or nil
 	return {
-		tekst = '[[Fil:' .. fil .. '|' .. ((opt and opt.storrelse) or '50px') .. (alt and alt ~= '' and ('|' .. alt) or '') .. ']]',
+		tekst = '[[' .. require('Modul:WikidataKjerne/sprak').profil.fil .. ':' .. fil .. '|' .. ((opt and opt.storrelse) or '50px') .. (alt and alt ~= '' and ('|' .. alt) or '') .. ']]',
 		noekkel = fil,
 	}
 end
@@ -303,33 +292,15 @@ end
 F.adjektiv = F.lenke
 
 F['rødliste'] = function(sn, opt)
-	local qid = kjerne.snakId(sn)
-	if not qid then return nil end
-	local kode = hentIucnKode(qid)
-	if not kode then return nil end
-	local tekst
-	if opt and opt.frame then
-		-- Mal:Rødliste/3.1regEX finnes ikke på nowiki; globalt EX bruker 3.1-utgaven
-		local malVersjon = (kode == 'EX') and '3.1' or 'no'
-		tekst = opt.frame:expandTemplate{ title = 'Rødliste', args = { kode, malVersjon } }
-	else
-		local navnLbl = kjerne.hentEtikett(qid)
-		local filnavn = rodlisteIkonFil(kode)
-		local ikon = filnavn and ('[[Fil:' .. filnavn .. '|240px]]<br />') or ''
-		local etikett = navnLbl and ("''" .. navnLbl .. "''") or kode
-		tekst = ikon .. kode .. ' — ' .. etikett
-	end
-	local aar = opt and opt.utsagn and kvalDatoTekst(opt.utsagn)
-	if aar then
-		tekst = tekst .. ' (' .. aar .. ')'
-	end
-	return { tekst = tekst, noekkel = kode .. (aar or '') }
+	return require('Modul:WikidataKjerne/rodliste').vis(sn, opt)
 end
 
 --- Finner formateren `navn`: først i opt.formatere (domenemodul), så i registeret. nil hvis ukjent.
 function p.finn(formatNavn, formatere)
 	if formatNavn == nil then return F.lenke end
-	return (formatere and formatere[formatNavn]) or F[formatNavn]
+	local fn = formatere and formatere[formatNavn]
+	if type(fn) == 'function' then return fn end
+	return F[formatNavn]
 end
 
 --- Formaterer én snak (hovedverdi eller kvalifikator).

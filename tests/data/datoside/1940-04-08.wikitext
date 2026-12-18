@@ -1,0 +1,35 @@
+{{Datoside/radmal
+| kid = Q105999
+| antall = 1
+| liste = Q475557@P730 Q475557@P31:P582 Q475557@P793:P585
+}}
+{{Datoside/radmal
+| kid = Q174736
+| antall = 1
+| liste = Q710732@P793:P585
+}}
+{{Datoside/radmal
+| kid = Q2503
+| antall = 1
+| liste = Q69273969@P585
+}}
+{{Datoside/radmal
+| kid = Q47150325
+| antall = 1
+| liste = Q69273969@P585
+}}
+{{Datoside/radmal
+| kid = Q5
+| antall = 5
+| liste = Q3435565@P569 Q4439172@P570 Q456750@P26:P582 Q4583523@P570 Q47457583@P570
+}}
+{{Datoside/radmal
+| kid = Q66736191
+| antall = 1
+| liste = Q4642655@P607:P580
+}}
+{{Datoside/radmal
+| kid = Q852190
+| antall = 2
+| liste = Q475557@P730 Q475557@P31:P582 Q475557@P793:P585 Q710732@P793:P585
+}}

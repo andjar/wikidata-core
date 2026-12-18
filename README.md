@@ -1,6 +1,15 @@
-# Norwegian Wikipedia Infobox & Wikidata Reference Architecture
+# Wikidata Core
 
-A modular, Parsoid-ready Lua engine (`Modul:WikidataKjerne/*` + `Modul:Infoboks/*`), TemplateStyles sheet, and offline Scribunto + `Extension:Cite` test suite designed for Norwegian Bokmål Wikipedia (`no.wikipedia.org`).
+A shared Wikidata toolkit for Wikipedia infoboxes, tables, date pages and running text. The pilot targets Norwegian Bokmål Wikipedia. **0.2.0a1** is intended for sandbox review.
+
+| Start here | Guide |
+|---|---|
+| Make a template without Lua | [Norske oppskrifter](docs/oppskrifter.md) · [On-wiki help](wiki/Hjelp_Wikidataoppskrift.wikitext) |
+| Try Listeria and Datoside or plan a migration | [Prøvedrift og tilbakeføring](docs/pilot.md) · [60-article inventory](reports/parameter-audit.json) |
+| Extend the core or port it to another wiki | [Integration guide](docs/architecture.md) · [Norwegian maintainer guide](docs/vedlikeholderguide.md) |
+| Review the release | [Changes](CHANGELOG.md) · [Source history and licensing](ATTRIBUTION.md) |
+
+The compact Listeria format is a pilot option. The bot supplies candidate IDs. Lua reads the corresponding Wikidata statements again and applies the template’s selection and source rules.
 
 ## Quickstart
 
@@ -29,7 +38,11 @@ python -m pip install "lupa>=2.2" "httpx>=0.27" "pytest>=8.0"
 python -m pytest -q
 python tools/generate_templatedata.py --check
 python tools/compare_nowiki.py --offline-demo --out reports/offline.html
+python tools/benchmark.py --runs 10
+python tools/bundle.py --out reports/pilot.zip
 ```
+
+The ZIP contains a manifest, separate wiki pages, installation notes and attribution. It performs no edits. The GitHub Actions workflow also builds it as `wikidata-core-pilot`.
 
 Open `reports/offline.html` to inspect the Edvard Munch, Oslo and Fjellrev examples.
 Try the mobile width, dark mode and Wikidata provenance controls. The offline
@@ -59,8 +72,9 @@ use `{{InfoboksV2 biografi}}` with the same parameters.
 
 * Edit the source under [wiki/](wiki/). For field definitions, inheritance,
   date rules and source policies, see the [Norwegian maintainer guide](docs/vedlikeholderguide.md).
-  The [community proposal](docs/torget_forslag.md) describes the rollout.
+  The [community proposal](docs/torget_forslag.md) is a draft for discussion.
 * After changing schema parameters, run `python tools/generate_templatedata.py`.
+  Run `python tools/recipes.py` to refresh the recipe templates.
   Review the generated changes in [wiki/Mal/](wiki/Mal/) and rerun the checks above.
 * Run `python tools/export_nowiki_demo.py` to refresh the tracked
   [InfoboksV2 bundle](export/InfoboksV2/OPPRETTINGSREKKEFOLGE.md).
@@ -78,17 +92,20 @@ python tools/compare_nowiki.py --articles "Henrik Ibsen" "Edvard Munch" "Oslo" -
 
 ## Repository Layout
 
-* `wiki/Modul/WikidataKjerne.lua` & `wiki/Modul/WikidataKjerne/` — Shared 4-layer Wikidata core:
+* `wiki/Modul/WikidataKjerne.lua` & `wiki/Modul/WikidataKjerne/` — Shared Wikidata core.
   * Memoized `getBestStatements` / `getLabelWithLang` / `getSitelink` / `getReferencedEntityId` (`C.Px`/`L.xx`/`S` only; `getEntity` prohibited).
   * `dato.lua`: Precision-aware Norwegian dates and age calculations using UTC from `os.date('!*t')`.
   * `navn.lua`: Historical place/institution names (`P1448` + `P580`/`P582`) with ambiguity detection and zero reference leakage.
   * `kilde.lua`: Anti-circularity filter, quality scorer, dynamic `P1630`/`P9073`/`P248` 4-tier pure-Lua CS1 + Zotero COinS synthesizer, per-context `P813` canonicalizer, and deterministic `wd-<hash>` `<ref>` deduplication.
   * `utvalg.lua` & `formater.lua`: 5-step declarative statement filter and extensible formatter registry.
   * `snak.lua` & `definisjon.lua`: Shared snak/qualifier readers (also re-exported by the core), and definition loading for both engines: inheritance, key checking against a schema, template arguments and item selection.
-  * `data/*.json`: Policy & UI `mw.loadJsonData` configuration only (`kildescore.json`, `i18n.json`); all factual source metadata, formatter URLs (`P1630`), labels, and language names come dynamically from Wikidata and MediaWiki CLDR.
+  * `data/*.json`: Policy & UI `mw.loadJsonData` configuration only (`kildescore.json`, `i18n.json`, `sprak.json`); all factual source metadata, formatter URLs (`P1630`), labels, and language names come dynamically from Wikidata and MediaWiki CLDR.
 * `wiki/Modul/Infoboks/` — Single-`#invoke` `mw.html` infobox engine (`motor.lua`), accessible list collapsing (`liste.lua`), Codex-token dark-mode CSS (`styles.css`), shared field sets (`felles/filtre.lua`, `person.lua`, `sted.lua`), and pilot schemas (`biografi.lua`, `forfatter.lua`, `person_med_verv.lua`, `norsk_kommune.lua`).
 * `wiki/Modul/Befolkning.lua` & `wiki/Modul/Rodliste_Wikidata.lua` — Synchronized inline prose wrappers (`{{Befolkning}}`, `{{Wikidata-kilde}}`) and Norwegian Red List stopgap.
-* `wiki/Mal/*.wikitext` — One-line `#invoke` templates with synced static `<templatedata>` JSON.
+* `wiki/Modul/WikidataOppskrift.lua` and `Wikidatatekst.lua` — Named fields, template recipes and inline values.
+* `wiki/Modul/Datoside.lua` and `Datoside/` — Daily events backed by saved Listeria candidates.
+* `wiki/Modul/Medaljer.lua` — Podiums, delegation lists and standings.
+* `wiki/Mal/*.wikitext` — Template wrappers, documentation and Listeria examples.
 * `wiki/Modul/Tabell/` & `sports/` — Declarative Wikidata table engine (`motor.lua`, domain formatters in `format/`) with athletics result definitions, a real Wikidata snapshot and side-by-side comparison against the original `Modul:SportsResults/*` modules (see `sports/README.md`).
 * `harness/` — Offline Lua 5.1 (`lupa`) Scribunto runtime, Wikibase aspect telemetry, and `Extension:Cite` (`<ref>` / `<references />`) simulator.
 * `tools/` — `generate_templatedata.py` and `compare_nowiki.py` (live MediaWiki/Wikidata side-by-side HTML comparison generator).

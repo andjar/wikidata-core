@@ -1,0 +1,20 @@
+{{Datoside/radmal
+| kid = Q11424
+| antall = 1
+| liste = Q395279@P577
+}}
+{{Datoside/radmal
+| kid = Q27020041
+| antall = 1
+| liste = Q11783228@P580
+}}
+{{Datoside/radmal
+| kid = Q3088847
+| antall = 1
+| liste = Q1809731@P580
+}}
+{{Datoside/radmal
+| kid = Q5
+| antall = 10
+| liste = Q117754@P569 Q17100475@P569 Q17111835@P569 Q2004775@P569 Q21173889@P569 Q28718188@P570 Q558862@P569 Q6086780@P569 Q6539897@P569 Q710541@P569
+}}

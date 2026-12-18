@@ -88,8 +88,9 @@ local function hentStedTekst(qid, pid, refDatoKilder, ctx, lokalSted, ekstraRefN
 		return nil, '', {}
 	end
 	local stedQid = sv.verdi.id
-	local refDato = navn.referansedato(refDatoKilder, s, qid, kjerne, overstyrTidVerdi)
-	local histNavn, tvetydig = navn.navnPaa(stedQid, refDato, kjerne)
+	local krav = erKrev and kilde.harGyldigKilde or nil
+	local refDato = navn.referansedato(refDatoKilder, s, qid, kjerne, overstyrTidVerdi, krav)
+	local histNavn, tvetydig = navn.navnPaa(stedQid, refDato, kjerne, krav)
 	if tvetydig then
 		ctx.sporing.tvetydigHistoriskStedsnavn = true
 	elseif histNavn then
@@ -525,7 +526,7 @@ local function byggSlutt(rad, ctx)
 	local sig = trimVerdi(args.signatur)
 	if sig ~= 'uten' and sig ~= '-' then
 		if not sig and qid and ctx.wikidataAktiv then
-			local p109 = kjerne.hentBesteUtsagn(qid, 'P109')[1]
+			local p109 = utvalg.foerste(qid, 'P109', ctx.krevKildeAlle)
 			local sv = p109 and kjerne.lesSnakVerdi(p109.mainsnak)
 			if sv and sv.snaktype == 'value' and type(sv.verdi) == 'string' then
 				local fil = rensFilnavn(sv.verdi, '^[Ff]il%s*:%s*')
@@ -542,7 +543,7 @@ local function byggSlutt(rad, ctx)
 	local vaapen = foersteLokale(args, { 'våpenskjold', 'våpen' })
 	if vaapen ~= 'uten' and vaapen ~= '-' then
 		if not vaapen and qid and ctx.wikidataAktiv then
-			local p94 = kjerne.hentBesteUtsagn(qid, 'P94')[1]
+			local p94 = utvalg.foerste(qid, 'P94', ctx.krevKildeAlle)
 			local sv = p94 and kjerne.lesSnakVerdi(p94.mainsnak)
 			if sv and sv.snaktype == 'value' and type(sv.verdi) == 'string' then
 				local fil = rensFilnavn(sv.verdi, '^[Ff]il%s*:%s*')
@@ -559,7 +560,7 @@ local function byggSlutt(rad, ctx)
 	local comcat = foersteLokale(args, { 'commonscat', 'commons' })
 	if comcat ~= 'uten' and comcat ~= '-' then
 		if not comcat and qid and ctx.wikidataAktiv then
-			local p373 = kjerne.hentBesteUtsagn(qid, 'P373')[1]
+			local p373 = utvalg.foerste(qid, 'P373', ctx.krevKildeAlle)
 			local sv = p373 and kjerne.lesSnakVerdi(p373.mainsnak)
 			if sv and sv.snaktype == 'value' and type(sv.verdi) == 'string' then
 				comcat = rensFilnavn(sv.verdi, '^[Cc]ategory%s*:%s*')

@@ -1,0 +1,41 @@
+# Integration guide · 0.2.0a1
+
+The public Lua facade is `Modul:WikidataKjerne`. Existing entry points still use Norwegian names. Keep them stable while localizing template names, parameters and messages. [Editor recipes](oppskrifter.md) and the [pilot checklist](pilot.md) are in Norwegian.
+
+## From statement to reader
+
+1. `WikidataKjerne/oppslag` owns the narrow Wikibase calls and per-parse caches. `snak` reads raw values, units and qualifiers without fetching data. Use `hentAlleUtsagn` when dates or filters require all non-deprecated statements. `hentBesteUtsagn` respects Wikibase best rank. The exceptional `medForeldet` option is for diagnostics or technical keys.
+2. `egenskaper.felt(name)` returns a fresh field definition. `utvalg.utvalg(qid, spec)` applies eligibility, source policy, grouping, ranking and sorting. It returns ordered groups with the selected original statements and a conflict flag. `utvalg.fakta(qid, pid, st, datePid, evaluate)` retains the subject, property, statement, raw value, qualifying date, precision, source status and origin. Evaluating sources is optional. `ikke_vurdert` means no check was requested.
+3. `formater.formaterSnak` and `formaterUtsagn` return text and optional ordering keys. Escape Wikidata strings at the output boundary. Preserve the original statement until `kilde.lagRefTagger` can use the real subject and property. For merged events, supply each contributing statement. Do not emit references for discarded rows.
+4. Infoboks handles local overrides, media, layout and categories. Tabell owns cells and sorting. Domain modules supply row sources, transformations and formatters. Wikidatatekst exposes named fields to prose. Datoside handles event semantics. Medaljer aggregates event results before rendering. Both use the common access and citation modules.
+5. `kun_kildebelagt=ja` applies independently of footnote visibility. Local values remain editorial input. Labels, sitelinks and technical routing keys do not establish that a claim has a source. Source scoring is a heuristic. It cannot establish that a source is reliable or actually supports a claim.
+
+## Adding a template
+
+Prefer `WikidataOppskrift` for an existing row type. Template settings are read from the invoke frame and article values from the parent. A numbered list replaces the defaults. Put a new reusable PID, format and selection rule in `egenskaper`. A new row source belongs in a domain module when the data shape changes. Never interpolate article parameters into module names or SPARQL.
+
+For structured definitions, use `{{#invoke:Infoboks/motor|vis|bygning.json}}` or `{{#invoke:Tabell/motor|vis|svomming.json}}`. These are independent minimal examples. The loader copies JSON before applying the same inheritance and validation rules used by the Lua definitions. The infobox permits one inheritance level. The table example inherits `løp`. Use `dok` to review warnings and inspect the real output before publishing. JSON cannot supply executable formatters.
+
+## Candidate indexes
+
+```wikitext
+{{Wikidataindeks/rad|gruppe=Q36661|antall=1|liste=Q669694@P50}}
+{{Datoside/radmal|kid=Q5|antall=1|liste=Q11973135@P39:P580 Q11973135@P39:P582}}
+```
+
+The first group is a target item, the second a class. Keys use `Qn`, `Qn@Pn` or `Qn@Pn:Pn`. Dates require a path. The count is distinct items within the row. `dataside.les` accepts a page title or a list and merges membership and unique paths in encounter order. An optional expiry warns about stale rows. The supported grammar is flat named arguments. Legacy mayor lists retain a separate adapter for position and person lists. Listeria discovers candidates outside page rendering. Recheck the current relationship or the exact date in Lua. An index does not guarantee completeness or freshness.
+
+Dates accept positive years 1–9999, day precision or better and Gregorian dates. Missing calendar metadata is treated as Gregorian for older extracts. Other calendar models are excluded. Each matching statement is considered, including multiple appointments with the same start date. The legacy linked-page suppression remains the default. Explicit suppression can address an item, a path or a statement ID.
+
+The medal modules accept the general and Olympic gold, silver and bronze P166 values mapped in `Medaljer.lua`. The optional placement fallback needs verified final events. One team earns one award, ties keep every winner, and missing P1268 prevents assignment to a delegation. Only direct edition parts are scanned. Check record codes, classes, mixed-team representation and local templates before extending to another competition.
+
+## Porting
+
+* Edit `data/sprak.json` to configure language priority, day punctuation, era and file namespace. The content language supplies number and month formatting, and Wikibase supplies the local sitelink. Tests exercise selected nb, nn and en behavior. Other languages need a profile.
+* Translate `data/i18n.json`, the field registry and template documentation. Review Norwegian local date parsing, category names, links, template calls, sports badges, Datoside prose, navigation, maps and newspaper links. `WikidataKjerne/rodliste` contains Norwegian red-list presentation. A locale profile alone does not translate these features.
+* Review `data/kildescore.json`, living-person policy, date linking and statement exclusions with the target community. Check the namespace alias for `Modul:` and `Mal:`, bot templates, page names and the sitelink host in the date query. Rehearse on an isolated wiki.
+* Run the checks in README. The offline benchmark measures first and repeated invocations in the same Lua runtime, with per-invoke caches reset. Each new pair starts with a fresh store. Timings exclude creating the Python harness. Counts and timings are diagnostic, and live parser limits must be checked separately.
+
+### Reading the Datoside benchmark
+
+The captured index for 14 October 2021 contains 194 distinct candidates. The small April 1940 entity fixture contains none of them, so the sparse case measures index processing and missing lookups. The synthetic case supplies 194 matching birth statements with distinct labels and URL references. A regression test checks that all 194 people and citations reach the output. Neither case estimates the real mix of events or live wiki latency.

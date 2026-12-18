@@ -4,3 +4,5 @@ __pycache__/
 .pytest_cache/
 reports/offline.html
 reports/live.html
+reports/pilot.zip
+reports/live-parameters.json

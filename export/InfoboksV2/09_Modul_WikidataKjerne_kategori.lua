@@ -183,7 +183,7 @@ function p.takson(frame, policyOverstyring)
 		return ''
 	end
 	local argQid = frame and frame.args and frame.args.qid and mw.text.trim(tostring(frame.args.qid)) or ''
-	local sidensQid = mw.wikibase.getEntityIdForCurrentPage()
+	local sidensQid = kjerne.sideElement()
 	if argQid ~= '' and sidensQid and argQid ~= sidensQid then
 		return ''
 	end

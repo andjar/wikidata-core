@@ -1,0 +1,130 @@
+{{Datoside/radmal
+| kid = Q109473326
+| antall = 1
+| liste = Q819274@P580
+}}
+{{Datoside/radmal
+| kid = Q113627831
+| antall = 1
+| liste = Q12323677@P7588
+}}
+{{Datoside/radmal
+| kid = Q1153376
+| antall = 1
+| liste = Q12000242@P571
+}}
+{{Datoside/radmal
+| kid = Q12057999
+| antall = 1
+| liste = Q26333499@P607:P580 Q26333499@P607:P582
+}}
+{{Datoside/radmal
+| kid = Q1261499
+| antall = 1
+| liste = Q1764599@P585
+}}
+{{Datoside/radmal
+| kid = Q174736
+| antall = 1
+| liste = Q571975@P730
+}}
+{{Datoside/radmal
+| kid = Q176799
+| antall = 1
+| liste = Q25438423@P159:P585
+}}
+{{Datoside/radmal
+| kid = Q1770849
+| antall = 1
+| liste = Q10976842@P571
+}}
+{{Datoside/radmal
+| kid = Q1785071
+| antall = 1
+| liste = Q6449654@P137:P580
+}}
+{{Datoside/radmal
+| kid = Q178561
+| antall = 2
+| liste = Q708217@P580 Q567787@P585
+}}
+{{Datoside/radmal
+| kid = Q182531
+| antall = 1
+| liste = Q177344@P793:P585
+}}
+{{Datoside/radmal
+| kid = Q188686
+| antall = 1
+| liste = Q819274@P580
+}}
+{{Datoside/radmal
+| kid = Q2065736
+| antall = 1
+| liste = Q6449654@P137:P580
+}}
+{{Datoside/radmal
+| kid = Q2304194
+| antall = 1
+| liste = Q1032119@P730
+}}
+{{Datoside/radmal
+| kid = Q2920921
+| antall = 1
+| liste = Q25438423@P159:P585
+}}
+{{Datoside/radmal
+| kid = Q402092
+| antall = 1
+| liste = Q2262424@P793:P585
+}}
+{{Datoside/radmal
+| kid = Q41767843
+| antall = 1
+| liste = Q2262424@P793:P585
+}}
+{{Datoside/radmal
+| kid = Q45382
+| antall = 1
+| liste = Q19398047@P585
+}}
+{{Datoside/radmal
+| kid = Q467011
+| antall = 1
+| liste = Q2308186@P585
+}}
+{{Datoside/radmal
+| kid = Q5
+| antall = 17
+| liste = Q959492@P570 Q7077396@P570 Q17106178@P570 Q865165@P793:P585 Q11976383@P607:P585 Q151364@P39:P580 Q284815@P569 Q4294973@P570 Q4579838@P7779:P580 Q47523191@P410:P585 Q11978448@P7779:P582 Q8079358@P570 Q6195287@P570 Q131758173@P7779:P582 Q131758173@P7779:P580 Q7166650@P793:P585 Q123334@P570 Q215678@P39:P580
+}}
+{{Datoside/radmal
+| kid = Q590490
+| antall = 1
+| liste = Q150939@P580
+}}
+{{Datoside/radmal
+| kid = Q778129
+| antall = 1
+| liste = Q663558@P730 Q663558@P793:P585
+}}
+{{Datoside/radmal
+| kid = Q831663
+| antall = 1
+| liste = Q150939@P580
+}}
+{{Datoside/radmal
+| kid = Q852190
+| antall = 2
+| liste = Q663558@P730 Q663558@P793:P585 Q161346@P793:P585
+}}
+{{Datoside/radmal
+| kid = Q861911
+| antall = 1
+| liste = Q19398047@P585
+}}
+{{Datoside/radmal
+| kid = Q898771
+| antall = 1
+| liste = Q161346@P793:P585
+}}

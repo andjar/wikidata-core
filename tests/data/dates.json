@@ -1,0 +1,597 @@
+{
+  "Q11973135": {
+    "id": "Q11973135",
+    "lastrevid": 2581017980,
+    "labels": {
+      "nb": {
+        "language": "nb",
+        "value": "Gudbrand Østbye"
+      },
+      "en": {
+        "language": "en",
+        "value": "Gudbrand Østbye"
+      }
+    },
+    "claims": {
+      "P569": [],
+      "P570": [],
+      "P166": [],
+      "P39": [
+        {
+          "mainsnak": {
+            "snaktype": "value",
+            "property": "P39",
+            "hash": "72d6ab4c937ed3436a36950843214d96c94efb16",
+            "datavalue": {
+              "value": {
+                "entity-type": "item",
+                "numeric-id": 4229151,
+                "id": "Q4229151"
+              },
+              "type": "wikibase-entityid"
+            },
+            "datatype": "wikibase-item"
+          },
+          "type": "statement",
+          "qualifiers": {
+            "P580": [
+              {
+                "snaktype": "value",
+                "property": "P580",
+                "hash": "8977656e2b38930f2c6fe34cd0504c49d0494711",
+                "datavalue": {
+                  "value": {
+                    "time": "+1937-09-01T00:00:00Z",
+                    "timezone": 0,
+                    "before": 0,
+                    "after": 0,
+                    "precision": 11,
+                    "calendarmodel": "http://www.wikidata.org/entity/Q1985727"
+                  },
+                  "type": "time"
+                },
+                "datatype": "time"
+              }
+            ],
+            "P582": [
+              {
+                "snaktype": "value",
+                "property": "P582",
+                "hash": "fa0ce26e3287bce3afebe17171d73a9146b23c75",
+                "datavalue": {
+                  "value": {
+                    "time": "+1940-04-10T00:00:00Z",
+                    "timezone": 0,
+                    "before": 0,
+                    "after": 0,
+                    "precision": 11,
+                    "calendarmodel": "http://www.wikidata.org/entity/Q1985727"
+                  },
+                  "type": "time"
+                },
+                "datatype": "time"
+              }
+            ]
+          },
+          "qualifiers-order": [
+            "P580",
+            "P582"
+          ],
+          "id": "Q11973135$56104ba4-4487-9c6d-57da-005b9f56d70e",
+          "rank": "normal"
+        },
+        {
+          "mainsnak": {
+            "snaktype": "value",
+            "property": "P39",
+            "hash": "753f063369a5934bfff0c1849792278aaaf91dd8",
+            "datavalue": {
+              "value": {
+                "entity-type": "item",
+                "numeric-id": 9210437,
+                "id": "Q9210437"
+              },
+              "type": "wikibase-entityid"
+            },
+            "datatype": "wikibase-item"
+          },
+          "type": "statement",
+          "qualifiers": {
+            "P580": [
+              {
+                "snaktype": "value",
+                "property": "P580",
+                "hash": "9a665bee42dc329df6b3cc7ab6d2b560de896542",
+                "datavalue": {
+                  "value": {
+                    "time": "+1940-04-10T00:00:00Z",
+                    "timezone": 0,
+                    "before": 0,
+                    "after": 0,
+                    "precision": 11,
+                    "calendarmodel": "http://www.wikidata.org/entity/Q1985727"
+                  },
+                  "type": "time"
+                },
+                "datatype": "time"
+              }
+            ],
+            "P582": [
+              {
+                "snaktype": "value",
+                "property": "P582",
+                "hash": "a04154a3db4498cc2467fe4add3a24b9aa166887",
+                "datavalue": {
+                  "value": {
+                    "time": "+1940-05-01T00:00:00Z",
+                    "timezone": 0,
+                    "before": 0,
+                    "after": 0,
+                    "precision": 11,
+                    "calendarmodel": "http://www.wikidata.org/entity/Q1985727"
+                  },
+                  "type": "time"
+                },
+                "datatype": "time"
+              }
+            ]
+          },
+          "qualifiers-order": [
+            "P580",
+            "P582"
+          ],
+          "id": "Q11973135$6f91ee98-482a-854c-61d2-87c1883eeff1",
+          "rank": "normal"
+        }
+      ]
+    },
+    "sitelinks": {
+      "nowiki": {
+        "site": "nowiki",
+        "title": "Gudbrand Østbye",
+        "badges": [],
+        "url": "https://no.wikipedia.org/wiki/Gudbrand_%C3%98stbye"
+      }
+    }
+  },
+  "Q475557": {
+    "id": "Q475557",
+    "lastrevid": 2579105352,
+    "labels": {
+      "en": {
+        "language": "en",
+        "value": "SS Rio de Janeiro"
+      },
+      "nb": {
+        "language": "nb",
+        "value": "MS «Rio de Janeiro»"
+      }
+    },
+    "claims": {
+      "P730": [
+        {
+          "mainsnak": {
+            "snaktype": "value",
+            "property": "P730",
+            "hash": "fad2f65d07b36d7da0c7a922cc66f19cdc8ea18b",
+            "datavalue": {
+              "value": {
+                "time": "+1940-04-08T00:00:00Z",
+                "timezone": 0,
+                "before": 0,
+                "after": 0,
+                "precision": 11,
+                "calendarmodel": "http://www.wikidata.org/entity/Q1985727"
+              },
+              "type": "time"
+            },
+            "datatype": "time"
+          },
+          "type": "statement",
+          "id": "Q475557$58AB0B27-5251-477B-A1E5-9C9F9A42B0B3",
+          "rank": "normal",
+          "references": [
+            {
+              "hash": "fa278ebfc458360e5aed63d5058cca83c46134f1",
+              "snaks": {
+                "P143": [
+                  {
+                    "snaktype": "value",
+                    "property": "P143",
+                    "hash": "e4f6d9441d0600513c4533c672b5ab472dc73694",
+                    "datavalue": {
+                      "value": {
+                        "entity-type": "item",
+                        "numeric-id": 328,
+                        "id": "Q328"
+                      },
+                      "type": "wikibase-entityid"
+                    },
+                    "datatype": "wikibase-item"
+                  }
+                ]
+              },
+              "snaks-order": [
+                "P143"
+              ]
+            }
+          ]
+        }
+      ],
+      "P793": [
+        {
+          "mainsnak": {
+            "snaktype": "value",
+            "property": "P793",
+            "hash": "0acb0a22deecf47461e2cfa973af6f93c59807ee",
+            "datavalue": {
+              "value": {
+                "entity-type": "item",
+                "numeric-id": 906512,
+                "id": "Q906512"
+              },
+              "type": "wikibase-entityid"
+            },
+            "datatype": "wikibase-item"
+          },
+          "type": "statement",
+          "qualifiers": {
+            "P585": [
+              {
+                "snaktype": "value",
+                "property": "P585",
+                "hash": "06e5486b2b425f27d30370d84b4a18edc6dab8b3",
+                "datavalue": {
+                  "value": {
+                    "time": "+1940-04-08T00:00:00Z",
+                    "timezone": 0,
+                    "before": 0,
+                    "after": 0,
+                    "precision": 11,
+                    "calendarmodel": "http://www.wikidata.org/entity/Q1985727"
+                  },
+                  "type": "time"
+                },
+                "datatype": "time"
+              }
+            ],
+            "P1120": [
+              {
+                "snaktype": "value",
+                "property": "P1120",
+                "hash": "85b31ae7b5f9f3625ea69ee4c4e1f50e22aa8d37",
+                "datavalue": {
+                  "value": {
+                    "amount": "+200",
+                    "unit": "1"
+                  },
+                  "type": "quantity"
+                },
+                "datatype": "quantity"
+              }
+            ],
+            "P710": [
+              {
+                "snaktype": "value",
+                "property": "P710",
+                "hash": "a8d72c570be45b3b247e39e6f906c7cb34c17254",
+                "datavalue": {
+                  "value": {
+                    "entity-type": "item",
+                    "numeric-id": 912950,
+                    "id": "Q912950"
+                  },
+                  "type": "wikibase-entityid"
+                },
+                "datatype": "wikibase-item"
+              }
+            ],
+            "P1478": [
+              {
+                "snaktype": "value",
+                "property": "P1478",
+                "hash": "761c49d69956184d7a5d63d1155224a6d367297c",
+                "datavalue": {
+                  "value": {
+                    "entity-type": "item",
+                    "numeric-id": 165363,
+                    "id": "Q165363"
+                  },
+                  "type": "wikibase-entityid"
+                },
+                "datatype": "wikibase-item"
+              }
+            ]
+          },
+          "qualifiers-order": [
+            "P585",
+            "P1120",
+            "P710",
+            "P1478"
+          ],
+          "id": "Q475557$ea202f9b-4f7e-3701-604f-ae369b985abe",
+          "rank": "normal"
+        }
+      ]
+    },
+    "sitelinks": {
+      "nowiki": {
+        "site": "nowiki",
+        "title": "MS «Rio de Janeiro»",
+        "badges": [],
+        "url": "https://no.wikipedia.org/wiki/MS_%C2%ABRio_de_Janeiro%C2%BB"
+      }
+    }
+  },
+  "Q710732": {
+    "id": "Q710732",
+    "lastrevid": 2573640691,
+    "labels": {
+      "en": {
+        "language": "en",
+        "value": "HMS Glowworm"
+      },
+      "nb": {
+        "language": "nb",
+        "value": "HMS «Glowworm»"
+      }
+    },
+    "claims": {
+      "P793": [
+        {
+          "mainsnak": {
+            "snaktype": "value",
+            "property": "P793",
+            "hash": "0acb0a22deecf47461e2cfa973af6f93c59807ee",
+            "datavalue": {
+              "value": {
+                "entity-type": "item",
+                "numeric-id": 906512,
+                "id": "Q906512"
+              },
+              "type": "wikibase-entityid"
+            },
+            "datatype": "wikibase-item"
+          },
+          "type": "statement",
+          "qualifiers": {
+            "P585": [
+              {
+                "snaktype": "value",
+                "property": "P585",
+                "hash": "06e5486b2b425f27d30370d84b4a18edc6dab8b3",
+                "datavalue": {
+                  "value": {
+                    "time": "+1940-04-08T00:00:00Z",
+                    "timezone": 0,
+                    "before": 0,
+                    "after": 0,
+                    "precision": 11,
+                    "calendarmodel": "http://www.wikidata.org/entity/Q1985727"
+                  },
+                  "type": "time"
+                },
+                "datatype": "time"
+              }
+            ],
+            "P770": [
+              {
+                "snaktype": "value",
+                "property": "P770",
+                "hash": "1c6c2fc161b5b3072bece130adaf8b5a8fed2eb9",
+                "datavalue": {
+                  "value": {
+                    "entity-type": "item",
+                    "numeric-id": 1261499,
+                    "id": "Q1261499"
+                  },
+                  "type": "wikibase-entityid"
+                },
+                "datatype": "wikibase-item"
+              }
+            ],
+            "P625": [
+              {
+                "snaktype": "value",
+                "property": "P625",
+                "hash": "94cbd976b7455beb7ca08b165a2e2c3d1b8c865f",
+                "datavalue": {
+                  "value": {
+                    "latitude": 64.45,
+                    "longitude": 6.466666666666667,
+                    "altitude": null,
+                    "precision": 0.0002777777777777778,
+                    "globe": "http://www.wikidata.org/entity/Q2"
+                  },
+                  "type": "globecoordinate"
+                },
+                "datatype": "globe-coordinate"
+              }
+            ],
+            "P1120": [
+              {
+                "snaktype": "value",
+                "property": "P1120",
+                "hash": "e53f1e12c7b8f610b8158fbe3b5391e07305f59f",
+                "datavalue": {
+                  "value": {
+                    "amount": "+115",
+                    "unit": "1"
+                  },
+                  "type": "quantity"
+                },
+                "datatype": "quantity"
+              }
+            ]
+          },
+          "qualifiers-order": [
+            "P585",
+            "P770",
+            "P625",
+            "P1120"
+          ],
+          "id": "Q710732$22062620-4442-a165-5b37-beabdc297806",
+          "rank": "normal"
+        }
+      ]
+    },
+    "sitelinks": {
+      "nowiki": {
+        "site": "nowiki",
+        "title": "HMS «Glowworm»",
+        "badges": [],
+        "url": "https://no.wikipedia.org/wiki/HMS_%C2%ABGlowworm%C2%BB"
+      }
+    }
+  },
+  "Q3435565": {
+    "id": "Q3435565",
+    "lastrevid": 2579105115,
+    "labels": {
+      "en": {
+        "language": "en",
+        "value": "Irina Egorova"
+      },
+      "nb": {
+        "language": "nb",
+        "value": "Irina Jegorova"
+      }
+    },
+    "claims": {
+      "P569": [
+        {
+          "mainsnak": {
+            "snaktype": "value",
+            "property": "P569",
+            "hash": "8f84e9d7ec9ea9f8038c535b6ef87f3f2e993f63",
+            "datavalue": {
+              "value": {
+                "time": "+1940-04-08T00:00:00Z",
+                "timezone": 0,
+                "before": 0,
+                "after": 0,
+                "precision": 11,
+                "calendarmodel": "http://www.wikidata.org/entity/Q1985727"
+              },
+              "type": "time"
+            },
+            "datatype": "time"
+          },
+          "type": "statement",
+          "id": "Q3435565$34E9AAF7-99D7-4937-AD6A-70AD29A5FFC2",
+          "rank": "normal",
+          "references": [
+            {
+              "hash": "fa278ebfc458360e5aed63d5058cca83c46134f1",
+              "snaks": {
+                "P143": [
+                  {
+                    "snaktype": "value",
+                    "property": "P143",
+                    "hash": "e4f6d9441d0600513c4533c672b5ab472dc73694",
+                    "datavalue": {
+                      "value": {
+                        "entity-type": "item",
+                        "numeric-id": 328,
+                        "id": "Q328"
+                      },
+                      "type": "wikibase-entityid"
+                    },
+                    "datatype": "wikibase-item"
+                  }
+                ]
+              },
+              "snaks-order": [
+                "P143"
+              ]
+            }
+          ]
+        }
+      ],
+      "P166": []
+    },
+    "sitelinks": {
+      "nowiki": {
+        "site": "nowiki",
+        "title": "Irina Jegorova",
+        "badges": [],
+        "url": "https://no.wikipedia.org/wiki/Irina_Jegorova"
+      }
+    }
+  },
+  "Q4439172": {
+    "id": "Q4439172",
+    "lastrevid": 2579104780,
+    "labels": {
+      "en": {
+        "language": "en",
+        "value": "William Styles"
+      },
+      "nb": {
+        "language": "nb",
+        "value": "William Styles"
+      }
+    },
+    "claims": {
+      "P569": [],
+      "P570": [
+        {
+          "mainsnak": {
+            "snaktype": "value",
+            "property": "P570",
+            "hash": "598b1772a089cb64ce8009c91a1176e68e5c8235",
+            "datavalue": {
+              "value": {
+                "time": "+1940-04-08T00:00:00Z",
+                "timezone": 0,
+                "before": 0,
+                "after": 0,
+                "precision": 11,
+                "calendarmodel": "http://www.wikidata.org/entity/Q1985727"
+              },
+              "type": "time"
+            },
+            "datatype": "time"
+          },
+          "type": "statement",
+          "id": "Q4439172$36B625A9-07A9-409F-B474-C0E96273E831",
+          "rank": "normal",
+          "references": [
+            {
+              "hash": "288ab581e7d2d02995a26dfa8b091d96e78457fc",
+              "snaks": {
+                "P143": [
+                  {
+                    "snaktype": "value",
+                    "property": "P143",
+                    "hash": "6a164248fc96bfa583bbb495cb63ae6401ec203c",
+                    "datavalue": {
+                      "value": {
+                        "entity-type": "item",
+                        "numeric-id": 206855,
+                        "id": "Q206855"
+                      },
+                      "type": "wikibase-entityid"
+                    },
+                    "datatype": "wikibase-item"
+                  }
+                ]
+              },
+              "snaks-order": [
+                "P143"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "sitelinks": {
+      "nowiki": {
+        "site": "nowiki",
+        "title": "William Styles",
+        "badges": [],
+        "url": "https://no.wikipedia.org/wiki/William_Styles"
+      }
+    }
+  }
+}

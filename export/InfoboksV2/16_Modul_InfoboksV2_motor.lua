@@ -77,7 +77,7 @@ end
 local LISTE_AV_TEKST = { liste = 'string', eller = 'string' }
 local UTVALG_SKJEMA = {
 	felt = {
-		property = 'string', hvor = 'table', velg = 'string|number|table', format = 'string',
+		property = 'string', utenKvalifikator = 'string', hvor = 'table', velg = 'string|number|table', format = 'string',
 		kilde = { verdier = { 'vis', 'krev', 'skjul' } }, navnPaa = LISTE_AV_TEKST,
 		kvalifikatorer = LISTE_AV_TEKST, gruppenavn = 'table', grupper = 'string',
 		gruppeRekkefolge = LISTE_AV_TEKST, maksKilder = 'number', konflikt = 'string',
@@ -281,7 +281,7 @@ local function erLegacySlotParam(k)
 end
 
 --- Leser alle argumenter fra mal- og forelder-rammen i én gjennomgang (forelder vinner).
-local function lesArgumenterEnPass(frame, skjema)
+local function lesArgumenterEnPass(frame, skjema, oppskrift)
 	local kjente = {}
 	for k, v in pairs(GLOBALE_PARAMETRE) do kjente[k] = v end
 	if skjema.bilde then
@@ -313,7 +313,7 @@ local function lesArgumenterEnPass(frame, skjema)
 		kjente[pn] = true
 	end
 
-	return definisjon.lesArgumenter(frame, { kjente = kjente, ignorer = erLegacySlotParam })
+	return definisjon.lesArgumenter(frame, { kunForelder = oppskrift, kjente = kjente, ignorer = erLegacySlotParam })
 end
 
 local function foersteLokale(args, param)
@@ -451,7 +451,7 @@ local function renderBilde(tbl, skjema, ctx)
 	end
 
 	if not filnavn and bKonf.property and ctx.qid and ctx.wikidataAktiv then
-		local p18 = kjerne.hentBesteUtsagn(ctx.qid, bKonf.property)[1]
+		local p18 = utvalg.foerste(ctx.qid, bKonf.property, ctx.krevKildeAlle)
 		local sv = p18 and kjerne.lesSnakVerdi(p18.mainsnak)
 		if sv and sv.snaktype == 'value' and type(sv.verdi) == 'string' then
 			local renFil = mw.text.trim(sv.verdi):gsub('^[Ff]il%s*:%s*', ''):gsub('^[Ff]ile%s*:%s*', ''):gsub('^[Ii]mage%s*:%s*', ''):gsub('[|%[%]\r\n]', '')
@@ -459,7 +459,7 @@ local function renderBilde(tbl, skjema, ctx)
 				filnavn = mw.text.trim(renFil)
 			end
 			if not tekst then
-				local prio = { nb = 1, no = 2, nn = 3 }
+				local prio = require('Modul:WikidataKjerne/sprak').prioritet
 				local bestePrio = 99
 				for _, sn in ipairs(kjerne.kvalifikatorer(p18, 'P2096')) do
 					local qv = kjerne.lesSnakVerdi(sn)
@@ -478,7 +478,7 @@ local function renderBilde(tbl, skjema, ctx)
 	local tr = tbl:tag('tr'):addClass('ib-bilde')
 	local td = tr:tag('td'):addClass('ib-bilde-celle'):attr('colspan', 2)
 	local filLenke = filnavn:find('%[%[') and filnavn
-		or ('[[Fil:' .. filnavn .. '|' .. bredde .. (alt and ('|alt=' .. alt) or '') .. ']]')
+		or ('[[' .. require('Modul:WikidataKjerne/sprak').profil.fil .. ':' .. filnavn .. '|' .. bredde .. (alt and ('|alt=' .. alt) or '') .. ']]')
 	td:wikitext(filLenke)
 	if tekst and tekst ~= 'uten' and tekst ~= '-' then
 		td:tag('div'):addClass('ib-bildetekst'):wikitext(tekst)
@@ -555,15 +555,16 @@ local function hoistStripOgKategorier(htmlStr)
 end
 
 --- Hovedrendrer for én infoboks.
-function p.tegn(frame, skjemaNavn, testOpt)
+function p.tegn(frame, skjemaNavn, testOpt, oppskrift)
 	local parent = frame:getParent()
 	local pBlokker = parent and parent.args and parent.args.blokker and mw.text.trim(tostring(parent.args.blokker)) or ''
 	local fBlokker = frame and frame.args and frame.args.blokker and mw.text.trim(tostring(frame.args.blokker)) or ''
 	local blokkerStr = (pBlokker ~= '' and pBlokker) or (fBlokker ~= '' and fBlokker) or nil
-	local skjema, ugyldigeBlokker, skjemaProblemer = p.losSkjema(skjemaNavn, blokkerStr)
+	local skjema, ugyldigeBlokker, skjemaProblemer = oppskrift, {}, {}
+	if not skjema then skjema, ugyldigeBlokker, skjemaProblemer = p.losSkjema(skjemaNavn, blokkerStr) end
 	definisjon.advar(skjemaProblemer, 'Modul:InfoboksV2/' .. skjemaNavn)
 
-	local args, ukjente = lesArgumenterEnPass(frame, skjema)
+	local args, ukjente = lesArgumenterEnPass(frame, skjema, oppskrift)
 	local malNavn = skjema.malNavn or ('Infoboks ' .. skjemaNavn)
 	local qid, qidInfo = definisjon.finnElement(frame, args)
 	local harEgendefinertQid = qidInfo.egendefinert
@@ -653,7 +654,7 @@ function p.tegn(frame, skjemaNavn, testOpt)
 	elseif args.bredde == 'ekstrabred' then tbl:addClass('ib--ekstrabred') end
 
 	local tittelTekst = args.navn
-	if not tittelTekst and qid then
+	if not tittelTekst and qid and wikidataAktiv then
 		local etikett = kjerne.hentEtikettRen(qid)
 		tittelTekst = etikett and kjerne.rensTekst(etikett) or nil
 	end
@@ -694,16 +695,15 @@ function p.tegn(frame, skjemaNavn, testOpt)
 				elseif lokal then
 					local badge = ''
 					if rad.wikidata and qid and wikidataAktiv then
-						local grupper = utvalg.utvalg(qid, {
-							property = rad.wikidata.property,
-							hvor = rad.wikidata.hvor,
-							velg = rad.wikidata.velg or 'beste',
-						})
+						-- Samme filtre og kildekrav gjelder også teksten i verktøytipset.
+						local spec = kopierTabell(rad.wikidata)
+						if krevKildeAlle then spec.kilde = 'krev' end
+						local grupper = utvalg.utvalg(qid, spec)
 						local wdTekster = {}
 						for _, gr in ipairs(grupper) do
 							for _, st in ipairs(gr.utsagn or {}) do
 								if #wdTekster >= 5 then break end
-								local fmt = formater.formaterUtsagn(st, rad.wikidata.format)
+								local fmt = formater.formaterUtsagn(st, spec.format, { krevKilde = spec.kilde == 'krev' })
 								if fmt and fmt.tekst then table.insert(wdTekster, fmt.tekst) end
 							end
 							if #wdTekster >= 5 then break end
@@ -715,7 +715,8 @@ function p.tegn(frame, skjemaNavn, testOpt)
 					visRadMedOverskrift({ id = rad.id, label = rad.label, innhold = lokal .. badge })
 				elseif rad.wikidata and qid and wikidataAktiv then
 					local spec = kopierTabell(rad.wikidata)
-					local erKrev = (spec.kilde == 'krev') or (krevKildeAlle and spec.kilde ~= 'skjul')
+					local erKrev = (spec.kilde == 'krev') or krevKildeAlle
+					local skjulRef = spec.kilde == 'skjul'
 					if erKrev then spec.kilde = 'krev' end
 					spec.sporing = sporing
 
@@ -729,7 +730,7 @@ function p.tegn(frame, skjemaNavn, testOpt)
 							end
 							local item = formater.formaterUtsagn(s, spec.format, {
 								frame = frame,
-								navnPaa = spec.navnPaa,
+								navnPaa = spec.navnPaa, krevKilde = erKrev,
 								artikkelQid = qid,
 								kvalifikatorer = spec.kvalifikatorer,
 								datoLenke = ctx.datoLenke,
@@ -752,7 +753,7 @@ function p.tegn(frame, skjemaNavn, testOpt)
 							end
 						end
 						local plist = type(rad.param) == 'table' and rad.param or (rad.param and { rad.param } or {})
-						local skalRef = (spec.kilde ~= 'skjul') and kanHaRef(rad.id, plist, { rad.label })
+						local skalRef = not skjulRef and kanHaRef(rad.id, plist, { rad.label })
 						local refFn = skalRef and function(s)
 							return (kilde.lagRefTagger(frame, s, {
 								qid = qid,
@@ -863,9 +864,10 @@ local function somListe(v)
 	return type(v) == 'table' and v or { v }
 end
 
-function p.dok(frame)
+function p.dok(frame, oppskrift)
 	local skjemaNavn = mw.text.trim(tostring(frame.args[1] or ''))
-	local skjema, _, problemer = p.losSkjema(skjemaNavn, nil)
+	local skjema, problemer = oppskrift, {}
+	if not skjema then local ignorer; skjema, ignorer, problemer = p.losSkjema(skjemaNavn, nil) end
 	local ut = {
 		definisjon.dokProblemer(problemer) .. '{| class="wikitable sortable"',
 		'! Parameter !! Aliasser !! Etikett !! Wikidata !! Kildekrav !! Opprinnelse',
@@ -889,8 +891,8 @@ function p.dok(frame)
 end
 
 --- Returnerer kanonisk TemplateData-struktur for statisk JSON-generering og synk-test.
-function p.templatedataData(skjemaNavn)
-	local skjema = p.losSkjema(skjemaNavn, nil)
+function p.templatedataData(skjemaNavn, oppskrift)
+	local skjema = oppskrift or p.losSkjema(skjemaNavn, nil)
 	local params = {}
 	local order = {}
 	local wdMaps = {}

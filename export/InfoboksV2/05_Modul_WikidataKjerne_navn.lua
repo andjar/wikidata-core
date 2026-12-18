@@ -5,8 +5,9 @@ local dato = require('Modul:WikidataKjerne/dato')
 local snak = require('Modul:WikidataKjerne/snak')
 
 local p = {}
+local oppslag = require('Modul:WikidataKjerne/oppslag')
 
-local SPRAAK_PRIO = { nb = 1, no = 2, nn = 3 }
+local SPRAAK_PRIO = require('Modul:WikidataKjerne/sprak').prioritet
 
 local function tidTilIntervall(tidVerdi)
 	local parsed = dato.parsTid(tidVerdi)
@@ -46,7 +47,7 @@ end
 -- @param artikkelQid string|nil
 -- @param kjerne table|nil Modul:WikidataKjerne (sendes inn for å unngå sirkulær require)
 -- @param overstyrTidVerdi table|nil eksplisitt Wikibase tid-verdi (f.eks. fra valgt eller lokal dato)
-function p.referansedato(kilder, utsagn, artikkelQid, kjerne, overstyrTidVerdi)
+function p.referansedato(kilder, utsagn, artikkelQid, kjerne, overstyrTidVerdi, krav)
 	for _, k in ipairs(kilder or {}) do
 		if type(k) == 'table' and k.tid then
 			local t = tidTilIntervall(k.tid)
@@ -58,11 +59,10 @@ function p.referansedato(kilder, utsagn, artikkelQid, kjerne, overstyrTidVerdi)
 			local t = tidTilIntervall(overstyrTidVerdi)
 			if t then return t end
 		elseif k ~= 'utsagn' and artikkelQid then
-			local stmts = kjerne and kjerne.hentBesteUtsagn(artikkelQid, k)
-				or mw.wikibase.getBestStatements(artikkelQid, k)
+			local stmts = (kjerne or oppslag).hentBesteUtsagn(artikkelQid, k)
 			local valgtTid = nil
 			for _, st in ipairs(stmts or {}) do
-				if st.mainsnak and st.mainsnak.snaktype == 'value' and st.mainsnak.datavalue then
+				if (not krav or krav(st)) and st.mainsnak and st.mainsnak.snaktype == 'value' and st.mainsnak.datavalue then
 					local t = tidTilIntervall(st.mainsnak.datavalue.value)
 					if t then
 						if type(st.references) == 'table' and #st.references > 0 then
@@ -85,12 +85,11 @@ end
 --- Finner historisk navn på `stedQid` som gjaldt på `refDato`.
 -- @return string|nil historisk navn (nil = bruk dagens etikett)
 -- @return boolean true hvis årspresisjon overlapper et navneskifte (tvetydig)
-function p.navnPaa(stedQid, refDato, kjerne)
+function p.navnPaa(stedQid, refDato, kjerne, krav)
 	if not stedQid or not refDato then
 		return nil, false
 	end
-	local stmts = kjerne and kjerne.hentAlleUtsagn(stedQid, 'P1448')
-		or mw.wikibase.getAllStatements(stedQid, 'P1448')
+	local stmts = (kjerne or oppslag).hentAlleUtsagn(stedQid, 'P1448')
 	local beste = nil
 	local tvetydig = false
 
@@ -105,7 +104,7 @@ function p.navnPaa(stedQid, refDato, kjerne)
 	end
 
 	for _, s in ipairs(stmts or {}) do
-		if s.rank ~= 'deprecated' and s.mainsnak and s.mainsnak.snaktype == 'value' and s.mainsnak.datavalue then
+		if (not krav or krav(s)) and s.rank ~= 'deprecated' and s.mainsnak and s.mainsnak.snaktype == 'value' and s.mainsnak.datavalue then
 			local v = s.mainsnak.datavalue.value
 			local prio = type(v) == 'table' and SPRAAK_PRIO[v.language] or nil
 			local fra = kvalTid(s, 'P580')

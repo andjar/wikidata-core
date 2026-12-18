@@ -28,7 +28,7 @@ function p.lesArgumenter(frame, opt)
 	opt = opt or {}
 	local parent = frame and frame:getParent()
 	local kilder = {}
-	if frame and frame.args then table.insert(kilder, { args = frame.args, erForelder = false }) end
+	if not opt.kunForelder and frame and frame.args then table.insert(kilder, { args = frame.args, erForelder = false }) end
 	if parent and parent.args then table.insert(kilder, { args = parent.args, erForelder = true }) end
 	local args, ukjente, ukjentSett = {}, {}, {}
 	for _, kilde in ipairs(kilder) do
@@ -56,7 +56,7 @@ end
 -- @return qid|nil, info { sidensQid, egendefinert = bool, ugyldig = tekst|nil }
 function p.finnElement(frame, args, opt)
 	local kjerne = require('Modul:WikidataKjerne')
-	local sidensQid = mw.wikibase.getEntityIdForCurrentPage()
+	local sidensQid = kjerne.sideElement()
 	local info = { sidensQid = sidensQid, egendefinert = false }
 	local oppgitt = args and args.qid
 	if not oppgitt and opt and opt.posisjon then
@@ -68,7 +68,7 @@ function p.finnElement(frame, args, opt)
 	end
 	if oppgitt and oppgitt ~= '' then
 		oppgitt = mw.text.trim(oppgitt)
-		if kjerne.erGyldigId(oppgitt) then
+		if oppgitt:match('^Q[1-9]%d*$') and kjerne.erGyldigId(oppgitt) then
 			info.egendefinert = (sidensQid ~= nil and oppgitt ~= sidensQid)
 			return oppgitt, info
 		end
@@ -131,7 +131,12 @@ function p.last(prefiks, navn, opt)
 			error(motor .. ': Sirkulær arv i definisjonen «' .. n .. '»', 0)
 		end
 		sett[n] = true
-		local raa = require(prefiks .. n)
+		local raa
+		if n:match('%.json$') then
+			raa = dypKopi(mw.loadJsonData(prefiks .. n))
+		else
+			raa = require(prefiks .. n)
+		end
 		if type(raa) ~= 'table' then
 			error(motor .. ': «' .. prefiks .. n .. '» returnerer ikke en tabell', 0)
 		end

@@ -33,7 +33,7 @@ end
 -- @param |qid=, |format=tall_og_år|tall|år|dato|kilde, |ref=ja|nei, |maks_alder=10, |fallback=
 function p.vis(frame)
 	local args = hentArgs(frame)
-	local qid = args.qid or mw.wikibase.getEntityIdForCurrentPage()
+	local qid = args.qid or kjerne.sideElement()
 	if args.qid and not kjerne.erGyldigId(args.qid) then
 		if mw.addWarning then
 			mw.addWarning(kjerne.formaterMal(i18n.advarsler.ugyldigVerdi, args.qid, 'qid', 'Befolkning'))
@@ -100,7 +100,7 @@ end
 function p.kilde(frame)
 	local args = hentArgs(frame)
 	local pid = args[1] or args.egenskap or args.pid or 'P1082'
-	local qid = args.qid or mw.wikibase.getEntityIdForCurrentPage()
+	local qid = args.qid or kjerne.sideElement()
 	if not kjerne.erGyldigId(qid) or not kjerne.erGyldigId(pid) then return '' end
 
 	if pid == 'P1082' then

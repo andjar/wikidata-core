@@ -89,4 +89,18 @@ function p.kvalifikatorIder(utsagn, pids)
 	return ut
 end
 
+--- Sammenlign råverdier uten lokal avrunding eller etiketter.
+function p.noekkel(sn)
+	local v = p.verdi(sn)
+	if v == nil then return sn and sn.snaktype or 'missing' end
+	if type(v) ~= 'table' then return type(v) .. ':' .. tostring(v) end
+	if v.id then return v.id end
+	if v.time then
+		return table.concat({ v.time, v.precision or 11, v.calendarmodel or '' }, ':')
+	end
+	if v.amount then return p.belop(sn) .. ':' .. tostring(v.unit or '1') end
+	if v.text then return (v.language or '') .. ':' .. v.text end
+	return mw.text.jsonEncode(v)
+end
+
 return p

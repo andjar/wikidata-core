@@ -1,0 +1,12 @@
+{
+  "klasse": "bygning",
+  "malNavn": "Infoboks bygning",
+  "rader": [
+    {
+      "id": "arkitekt",
+      "label": "Arkitekt",
+      "param": ["arkitekt"],
+      "wikidata": {"property": "P84", "velg": "alle", "format": "lenke", "kilde": "vis"}
+    }
+  ]
+}

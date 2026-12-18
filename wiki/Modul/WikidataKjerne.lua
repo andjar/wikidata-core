@@ -7,16 +7,10 @@ local snak = require('Modul:WikidataKjerne/snak')
 local i18n = mw.loadJsonData('Modul:WikidataKjerne/data/i18n.json')
 
 local p = {}
+local oppslag = require('Modul:WikidataKjerne/oppslag')
+for navn, fn in pairs(oppslag) do p[navn] = fn end
 
-local besteCache = {}
-local alleCache = {}
-local etikettCache = {}
-local lenkeCache = {}
-local instansCache = {}
-local spraakEtikettCache = {}
-local foreldetCache = {}
-
-local NORSKE_SPRAAK = { nb = true, nn = true, no = true, mul = true }
+local sprak = require('Modul:WikidataKjerne/sprak')
 
 --- Erstatter $1, $2, ... bokstavelig i én passasje (sikker mot %-tegn og $2 i verdier).
 function p.formaterMal(mal, ...)
@@ -26,26 +20,6 @@ function p.formaterMal(mal, ...)
 		local v = verdier[tonumber(idx)]
 		return v ~= nil and tostring(v) or ('$' .. idx)
 	end))
-end
-
---- Sjekker om en streng er en gyldig Wikibase entitets-ID (Q... eller P...).
-function p.erGyldigId(id)
-	if type(id) ~= 'string' or id == '' then return false end
-	if mw and mw.wikibase and mw.wikibase.isValidEntityId then
-		return mw.wikibase.isValidEntityId(id)
-	end
-	return id:match('^[QP][1-9]%d*$') ~= nil
-end
-
---- Nullstiller per-parse cacher (nyttig for enhetstester som gjenbruker samme Lua-instans).
-function p.nullstillCache()
-	besteCache = {}
-	alleCache = {}
-	etikettCache = {}
-	lenkeCache = {}
-	instansCache = {}
-	spraakEtikettCache = {}
-	foreldetCache = {}
 end
 
 -- Lesere for snaks og kvalifikatorer (se Modul:WikidataKjerne/snak), eksportert her for moduler utenfor kjernen
@@ -58,45 +32,6 @@ p.kvalifikatorer = snak.kvalifikatorer
 p.kvalifikator = snak.kvalifikator
 p.kvalifikatorVerdi = snak.kvalifikatorVerdi
 p.kvalifikatorIder = snak.kvalifikatorIder
-
---- Henter beste utsagn (C.Px) med per-parse memoisering.
-function p.hentBesteUtsagn(qid, pid)
-	if not p.erGyldigId(qid) or not p.erGyldigId(pid) then
-		return {}
-	end
-	local k = qid .. ':' .. pid
-	if not besteCache[k] then
-		besteCache[k] = mw.wikibase.getBestStatements(qid, pid) or {}
-	end
-	return besteCache[k]
-end
-
---- Henter alle ikke-utdaterte (ikke-deprecated) utsagn (C.Px) med per-parse memoisering.
--- @param opt table|nil { medForeldet = true } tar også med utsagn med foreldet rang. Bare for oppslag der
---   verdien brukes som teknisk nøkkel (f.eks. landkode til flagg), aldri for opplysninger som vises.
-function p.hentAlleUtsagn(qid, pid, opt)
-	if not p.erGyldigId(qid) or not p.erGyldigId(pid) then
-		return {}
-	end
-	local k = qid .. ':' .. pid
-	if opt and opt.medForeldet then
-		if not foreldetCache[k] then
-			foreldetCache[k] = mw.wikibase.getAllStatements(qid, pid) or {}
-		end
-		return foreldetCache[k]
-	end
-	if not alleCache[k] then
-		local alle = mw.wikibase.getAllStatements(qid, pid) or {}
-		local filtrert = {}
-		for _, s in ipairs(alle) do
-			if s.rank ~= 'deprecated' then
-				table.insert(filtrert, s)
-			end
-		end
-		alleCache[k] = filtrert
-	end
-	return alleCache[k]
-end
 
 --- Leser en snak trygt med eksplisitt håndtering av value / somevalue / novalue.
 function p.lesSnakVerdi(snak)
@@ -118,26 +53,7 @@ function p.lesSnakVerdi(snak)
 	return { snaktype = 'invalid', verdi = nil }
 end
 
---- Henter ren etikett + språkkode via getLabelWithLang (L.xx) med memoisering.
-function p.hentEtikettMedSpraak(qid)
-	if not p.erGyldigId(qid) then
-		return nil, nil
-	end
-	if not etikettCache[qid] then
-		local tekst, spraak = mw.wikibase.getLabelWithLang(qid)
-		etikettCache[qid] = { tekst = tekst or false, spraak = spraak or false }
-	end
-	local c = etikettCache[qid]
-	return c.tekst or nil, c.spraak or nil
-end
-
---- Henter ren etiketttekst (uten HTML lang-span; egnet til sitater og sorteringsnøkler).
-function p.hentEtikettRen(qid)
-	local tekst = p.hentEtikettMedSpraak(qid)
-	return tekst
-end
-
---- Henter etikett med <span lang="..."> når språket faller tilbake utenfor nb/nn/no.
+--- Henter etikett med <span lang="..."> når språket faller tilbake utenfor de lokale språkene.
 --- Gjør ren tekst fra Wikidata (etiketter, enspråklig tekst, strenger) trygg å sette inn som wikitekst.
 -- Uten dette kan en etikett som «X[[Kategori:Y]]__NOINDEX__» legge artikkelen i kategorier,
 -- skjule den for søkemotorer eller ødelegge lenken den står i.
@@ -151,16 +67,6 @@ end
 function p.rensAttributt(s)
 	if s == nil then return nil end
 	return mw.text.encode(tostring(s))
-end
-
---- Etikett på ett bestemt språk (L.xx), uten reservespråk; nil hvis den mangler.
-function p.hentEtikettPaaSpraak(qid, spraak)
-	if not p.erGyldigId(qid) or not spraak then return nil end
-	local k = qid .. ':' .. spraak
-	if spraakEtikettCache[k] == nil then
-		spraakEtikettCache[k] = mw.wikibase.getLabelByLang(qid, spraak) or false
-	end
-	return spraakEtikettCache[k] or nil
 end
 
 --- Formaterer et tall med innholdsspråkets skilletegn (desimalkomma, tusenskille fra fem siffer).
@@ -198,19 +104,10 @@ end
 function p.hentEtikett(qid)
 	local tekst, spraak = p.hentEtikettMedSpraak(qid)
 	if not tekst then return nil end
-	if spraak and not NORSKE_SPRAAK[spraak] then
+	if spraak and not sprak.lokale[spraak] then
 		return '<span lang="' .. mw.text.encode(spraak) .. '">' .. p.rensTekst(tekst) .. '</span>'
 	end
 	return p.rensTekst(tekst)
-end
-
---- Henter sitelink for nowiki (S) med memoisering.
-function p.hentSitelink(qid)
-	if not p.erGyldigId(qid) then return nil end
-	if lenkeCache[qid] == nil then
-		lenkeCache[qid] = mw.wikibase.getSitelink(qid) or false
-	end
-	return lenkeCache[qid] or nil
 end
 
 --- Bygger intern lenke [[Side|Visning]] eller [[Side]] eller etikett.
@@ -230,7 +127,7 @@ function p.hentLenke(qid, overstyrTekst)
 	if side then
 		local tekst, spraak = p.hentEtikettMedSpraak(qid)
 		local visning
-		if tekst and tekst ~= '' and (not spraak or NORSKE_SPRAAK[spraak]) then
+		if tekst and tekst ~= '' and (not spraak or sprak.lokale[spraak]) then
 			visning = tekst
 		else
 			visning = (side:gsub('%s+%b()$', ''))
@@ -241,27 +138,6 @@ function p.hentLenke(qid, overstyrTekst)
 		return '[[' .. side .. ']]'
 	end
 	return p.hentEtikett(qid)
-end
-
---- Sjekker P31-klasse med trygg håndtering av 3-veis retur fra getReferencedEntityId:
--- string = treff, nil = ikke treff, false = ressursgrense nådd (fail-open).
-function p.sjekkInstansAv(qid, maalKlasser)
-	if not p.erGyldigId(qid) then
-		return false, false
-	end
-	local key = qid .. ':' .. table.concat(maalKlasser, ',')
-	if instansCache[key] == nil then
-		local res = mw.wikibase.getReferencedEntityId(qid, 'P31', maalKlasser)
-		if res == false then
-			instansCache[key] = { treff = false, uavklart = true }
-		elseif type(res) == 'string' then
-			instansCache[key] = { treff = res, uavklart = false }
-		else
-			instansCache[key] = { treff = false, uavklart = false }
-		end
-	end
-	local c = instansCache[key]
-	return c.treff, c.uavklart
 end
 
 local MAKS_LEVEALDER = 115
@@ -382,130 +258,36 @@ function p.hentSisteMedDato(qid, pid, datoKvalPid, valg)
 		return nil
 	end
 	local kildeMod = require('Modul:WikidataKjerne/kilde')
-	local stmts = p.hentAlleUtsagn(qid, pid)
-	local datoKval = datoKvalPid or 'P585'
-	local krevKilde = (valg.krevKilde ~= false)
-
-	-- 1. Ekskluder delmengder (P518) for befolkning når minst ett totalutsagn finnes,
-	-- og sorter etter (preferred, datert før udatert, nyeste dato) UTEN å berøre referanser ennå.
-	local ekskluderP518 = (pid == 'P1082' and valg.ekskluderDeler ~= false)
-	local harHelhet = false
-	if ekskluderP518 then
-		for _, s in ipairs(stmts) do
-			local sv = p.lesSnakVerdi(s.mainsnak)
-			if sv.snaktype == 'value' and #snak.kvalifikatorer(s, 'P518') == 0 then
-				harHelhet = true
-				break
-			end
-		end
+	local utvalg = require('Modul:WikidataKjerne/utvalg')
+	local spec = { property = pid, rang = 'alle', velg = { nyeste = datoKvalPid or 'P585' } }
+	if pid == 'P1082' and valg.ekskluderDeler ~= false then
+		spec.utenKvalifikator = require('Modul:WikidataKjerne/egenskaper').felt('befolkning').wikidata.utenKvalifikator
 	end
-
-	local kandidater = {}
-	for idx, s in ipairs(stmts) do
-		local sv = p.lesSnakVerdi(s.mainsnak)
-		local erDel = harHelhet and #snak.kvalifikatorer(s, 'P518') > 0
-		if sv.snaktype == 'value' and not erDel then
-			local tidV = snak.kvalifikatorVerdi(s, datoKval)
-			local parsed = tidV and dato.parsTid(tidV) or nil
-			table.insert(kandidater, {
-				utsagn = s,
-				snak = sv,
-				tidVerdi = tidV,
-				harDato = (parsed ~= nil),
-				sortTall = parsed and parsed.sortTall or 0,
-				presisjon = parsed and parsed.presisjon or 0,
-				pref = (s.rank == 'preferred'),
-				idx = idx,
-			})
-		end
-	end
-
-	if #kandidater == 0 then
-		return nil
-	end
-
-	table.sort(kandidater, function(a, b)
-		if a.pref ~= b.pref then return a.pref end
-		if a.harDato ~= b.harDato then return a.harDato end
-		if a.harDato and a.sortTall ~= b.sortTall then return a.sortTall > b.sortTall end
-		return a.idx < b.idx
-	end)
-
-	local function raaNoekkel(snak)
-		local v = snak and snak.verdi
-		if type(v) == 'table' then
-			return (tostring(v.amount or v.id or v.time or v.text or ''):gsub('^%+', ''))
-		end
-		return tostring(v or '')
-	end
-
-	-- 2. Evaluer kilder bare i øverste datonivå (og fall kun tilbake til eldre nivå hvis krevKilde krever det)
-	local valgt = nil
-	local valgtHarKilde = false
-	local harKonflikt = false
-	local i = 1
-	while i <= #kandidater do
-		local nivPref = kandidater[i].pref
-		local nivHarDato = kandidater[i].harDato
-		local nivTall = kandidater[i].sortTall
-		local j = i
-		while j < #kandidater and kandidater[j + 1].pref == nivPref and kandidater[j + 1].harDato == nivHarDato and kandidater[j + 1].sortTall == nivTall do
-			j = j + 1
-		end
-
-		local godkjente = {}
-		local trengerScore = krevKilde or (j > i) or (valg.medRef ~= false)
-		for k = i, j do
-			local cand = kandidater[k]
-			local sc = trengerScore and kildeMod.besteScore(cand.utsagn) or nil
-			cand.harKilde = (sc ~= nil)
-			cand.kildeScore = sc or 999999
-			if (not krevKilde) or cand.harKilde then
-				table.insert(godkjente, cand)
-			end
-		end
-
-		if #godkjente > 0 then
-			table.sort(godkjente, function(a, b)
-				if a.harKilde ~= b.harKilde then return a.harKilde end
-				if a.kildeScore ~= b.kildeScore then return a.kildeScore < b.kildeScore end
-				return a.idx < b.idx
-			end)
-			valgt = godkjente[1]
-			valgtHarKilde = valgt.harKilde
-			local vKey = raaNoekkel(valgt.snak)
-			for k = 2, #godkjente do
-				if raaNoekkel(godkjente[k].snak) ~= vKey then
-					harKonflikt = true
-					break
-				end
-			end
-			break
-		end
-		i = j + 1
-	end
-
-	if not valgt then
-		return nil
-	end
+	spec.kilde = valg.krevKilde ~= false and 'krev' or 'vis'
+	spec.sporing = {}
+	local gruppe = utvalg.utvalg(qid, spec)[1]
+	if not gruppe then return nil end
+	local st = gruppe.utsagn[1]
+	local valgt = utvalg.fakta(qid, pid, st, datoKvalPid or 'P585', valg.medRef ~= false or spec.kilde == 'krev')
+	local valgtHarKilde = valgt.kildestatus == 'ok'
+	local harKonflikt = gruppe.konflikt
 	if harKonflikt and valg.sporing then
 		valg.sporing.motstridendeWikidata = true
 	end
 	local belopStr = nil
 	local formatert = nil
-	if type(valgt.snak.verdi) == 'table' and valgt.snak.verdi.amount then
-		belopStr = tostring(valgt.snak.verdi.amount):gsub('^%+', '')
-		local belopTall = tonumber(belopStr)
-		formatert = belopTall and mw.language.getContentLanguage():formatNum(belopTall) or belopStr
+	if type(valgt.verdi) == 'table' and valgt.verdi.amount then
+		belopStr = tostring(valgt.verdi.amount):gsub('^%+', '')
+		formatert = p.formaterTall(belopStr) or belopStr
 	else
-		formatert = tostring(valgt.snak.verdi or '')
+		formatert = tostring(valgt.verdi or '')
 	end
 
-	local aar = valgt.tidVerdi and dato.hentAar(valgt.tidVerdi) or nil
-	local datoFormatert = valgt.tidVerdi and dato.formaterTid(valgt.tidVerdi) or nil
+	local aar = valgt.tidspunkt and dato.hentAar(valgt.tidspunkt) or nil
+	local datoFormatert = valgt.tidspunkt and dato.formaterTid(valgt.tidspunkt) or nil
 	local erGammel = false
-	if valgt.tidVerdi and valg.maksAlder and valg.maksAlder > 0 then
-		erGammel = dato.erEldreEnn(valgt.tidVerdi, valg.maksAlder)
+	if valgt.tidspunkt and valg.maksAlder and valg.maksAlder > 0 then
+		erGammel = dato.erEldreEnn(valgt.tidspunkt, valg.maksAlder)
 	end
 
 	local refTag = ''
@@ -526,7 +308,7 @@ function p.hentSisteMedDato(qid, pid, datoKvalPid, valg)
 		presisjon = valgt.presisjon,
 		refTag = refTag,
 		erGammel = erGammel,
-		kildeStatus = valgtHarKilde and 'ok' or 'ukildebelagt',
+		kildeStatus = valgt.kildestatus,
 		harKonflikt = harKonflikt,
 		utsagn = valgt.utsagn,
 	}
@@ -537,10 +319,45 @@ function p.hentBefolkning(valg)
 	valg = valg or {}
 	local qid = valg.qid
 	if not qid or qid == '' then
-		qid = mw.wikibase.getEntityIdForCurrentPage()
+		qid = p.sideElement()
 	end
 	if not qid then return nil end
 	return p.hentSisteMedDato(qid, 'P1082', 'P585', valg)
+end
+
+-- Redaktørverktøy. Bruk samme utvalg som feltet, uten å registrere referanser.
+function p.forklar(frame)
+	local a = require('Modul:WikidataKjerne/definisjon').lesArgumenter(frame)
+	local id = a.qid or p.sideElement()
+	local felt = a.felt and require('Modul:WikidataKjerne/egenskaper').felt(a.felt)
+	local spec = felt and felt.wikidata or { property = a.egenskap, velg = 'beste' }
+	local pid = spec.property
+	if not id or not id:match('^Q[1-9]%d*$') or not pid or not pid:match('^P[1-9]%d*$') or (a.felt and not felt) then
+		return 'Velg et gyldig element og et kjent felt eller en egenskap.'
+	end
+	if a.kun_kildebelagt == 'ja' then spec.kilde = 'krev' end
+	local utvalg = require('Modul:WikidataKjerne/utvalg')
+	local valgt = {}
+	for _, gr in ipairs(utvalg.utvalg(id, spec)) do
+		for _, st in ipairs(gr.utsagn) do valgt[st.id or st] = true end
+	end
+	local ut = { p.redigeringslenke(id, pid, id .. ' · ' .. pid) }
+	local datoPid = type(spec.velg) == 'table' and spec.velg.nyeste or nil
+	for i, st in ipairs(p.hentAlleUtsagn(id, pid, { medForeldet = true })) do
+		local f = utvalg.fakta(id, pid, st, datoPid, true)
+		local status = 'ikke valgt'
+		if valgt[st.id or st] then status = 'valgt'
+		elseif st.rank == 'deprecated' then status = 'foreldet rang'
+		elseif f.verdi == nil then status = 'mangler konkret verdi'
+		elseif spec.utenKvalifikator and p.kvalifikator(st, spec.utenKvalifikator) then
+			status = 'utelatt på grunn av ' .. spec.utenKvalifikator
+		elseif spec.kilde == 'krev' and f.kildestatus ~= 'ok' then status = 'mangler godkjent kilde' end
+		local tid = f.tidspunkt and dato.tilIso(f.tidspunkt)
+		table.insert(ut, '* ' .. p.rensTekst(st.id or i) .. ' – ' .. status .. ' (' .. f.kildestatus
+			.. (tid and (', ' .. tid) or '') .. ')')
+	end
+	if #ut == 1 then table.insert(ut, '* Ingen utsagn.') end
+	return table.concat(ut, '\n')
 end
 
 return p

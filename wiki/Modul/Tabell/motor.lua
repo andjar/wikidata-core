@@ -73,7 +73,8 @@ local definisjon = require('Modul:WikidataKjerne/definisjon')
 local PIDER = { liste = 'string', eller = 'string' }
 local VERDI = {
 	felt = {
-		hoved = 'boolean', kvalifikator = PIDER, element = 'boolean', felt = 'string', egenskap = 'string',
+		hoved = 'boolean', kvalifikator = PIDER, element = 'boolean', felt = 'string', egenskap = 'string', krevKilde = 'boolean', visKilde = 'boolean',
+		registerfelt = 'string',
 		velg = { verdier = { 'første', 'alle', 'første treff', 'eneste' } },
 	},
 }
@@ -105,7 +106,7 @@ local SKJEMA = {
 		rader = {
 			felt = {
 				egenskap = 'string', hvor = 'table', rang = { verdier = { 'beste', 'alle' } },
-				kilde = 'string', behandle = 'string',
+				kilde = 'string', behandle = 'string', utenKvalifikator = 'string',
 			},
 		},
 		deltabeller = { felt = { egenskap = 'string', klasse = 'string', tittel = 'string' } },
@@ -177,7 +178,13 @@ end
 
 --- Laster en definisjon med arv og kontroll. Returnerer definisjon, domenemodul, problemer.
 function p.lastDefinisjon(navn)
-	local def, problemer = definisjon.last('Modul:Tabell/', navn, { skjema = SKJEMA, motor = 'Modul:Tabell/motor' })
+	local def, problemer
+	if type(navn) == 'table' then
+		def, navn = navn, 'oppskrift'
+		problemer = definisjon.valider(def, SKJEMA, navn)
+	else
+		def, problemer = definisjon.last('Modul:Tabell/', navn, { skjema = SKJEMA, motor = 'Modul:Tabell/motor' })
+	end
 	local domene = def.formater and require('Modul:Tabell/format/' .. def.formater) or nil
 	for _, pr in ipairs(kontrollerInnhold(def, domene, navn)) do table.insert(problemer, pr) end
 	return def, domene, problemer
@@ -193,7 +200,7 @@ end
 
 --- Hvilke snaks (med tilhørende utsagn og element) en verdispesifikasjon gir for en rad.
 -- @return { { snak, utsagn, element }, … }
-local function verdierFor(verdi, rad)
+local function verdierFor(verdi, rad, krev)
 	if not verdi or not rad then return {} end
 	local ut = {}
 	local u = rad.utsagn
@@ -212,8 +219,22 @@ local function verdierFor(verdi, rad)
 	for _, v in ipairs(ut) do
 		local maal = kjerne.snakId(v.snak)
 		if maal then
-			for _, st in ipairs(kjerne.hentBesteUtsagn(maal, verdi.egenskap)) do
+			local function leggTil(st)
 				table.insert(oppslag, { snak = st.mainsnak, utsagn = st, element = maal })
+			end
+			if verdi.registerfelt then
+				local felt = require('Modul:WikidataKjerne/egenskaper').felt(verdi.registerfelt)
+				if felt and felt.wikidata.property == verdi.egenskap then
+					local spec = felt.wikidata
+					if krev then spec.kilde = 'krev' end
+					for _, gruppe in ipairs(utvalg.utvalg(maal, spec)) do
+						for _, st in ipairs(gruppe.utsagn) do leggTil(st) end
+					end
+				end
+			else
+				for _, st in ipairs(kjerne.hentBesteUtsagn(maal, verdi.egenskap)) do
+					if not krev or kilde.harGyldigKilde(st) then leggTil(st) end
+				end
 			end
 		end
 	end
@@ -229,7 +250,7 @@ local function formaterDel(spec, rad, ctx)
 		if type(f) == 'table' then return f.tekst, nil, f.sortering, f.css end
 		return f, nil, nil, nil
 	end
-	local verdier = verdierFor(verdi, rad)
+	local verdier = verdierFor(verdi, rad, ctx.krevKilde or (verdi and verdi.krevKilde))
 	if #verdier == 0 then return nil end
 	local velg = verdi.velg or 'første'
 	if velg == 'eneste' and #verdier ~= 1 then return nil end
@@ -237,11 +258,17 @@ local function formaterDel(spec, rad, ctx)
 	for i, v in ipairs(verdier) do
 		if (velg == 'første' or velg == 'eneste') and i > 1 then break end
 		local r = formater.formaterSnak(v.snak, spec.format, {
-			utsagn = v.utsagn, element = v.element, frame = ctx.frame, formatere = ctx.domene,
+			utsagn = v.utsagn, element = v.element, frame = ctx.frame, formatere = ctx.domene, krevKilde = ctx.krevKilde,
 			desimaler = spec.desimaler, storrelse = spec.storrelse, datoLenke = false,
 		})
 		if r then
-			table.insert(deler, r.tekst)
+			local tekst = r.tekst
+			if verdi.visKilde and verdi.egenskap and v.utsagn then
+				tekst = tekst .. (kilde.lagRefTagger(ctx.frame, v.utsagn, {
+					qid = v.element, pid = verdi.egenskap, kontekst = ctx.kildeKontekst,
+				}) or '')
+			end
+			table.insert(deler, tekst)
 			sortering = sortering or r.sortering
 			css = css or r.css
 			if velg == 'første treff' then break end
@@ -293,7 +320,7 @@ end
 
 -- Deler og dynamiske kolonner -------------------------------------------------------------------------
 
-local ETIKETT_SPRAAK = { 'nb', 'nn', 'en' }
+local ETIKETT_SPRAAK = require('Modul:WikidataKjerne/sprak').etiketter
 
 --- Delene (P527) av et element, eventuelt filtrert på P31-klasse eller et etikettmønster.
 -- @return { { qid = 'Q…', fangst = tekst fra mønsteret | qid }, … }
@@ -305,10 +332,13 @@ local function delerAv(qid, spec)
 			local treff
 			if spec.klasse then
 				local funnet, uavklart = kjerne.sjekkInstansAv(del, { spec.klasse })
-				-- Ved nådd ressursgrense tas delen med (samme fail-open-regel som kjernen ellers)
-				if funnet or uavklart then treff = del end
+				if uavklart then mw.addWarning('Kunne ikke kontrollere klassen for ' .. del .. '. Delen er utelatt.') end
+				if funnet then treff = del end
 			elseif spec.etikett then
+				local nummer = kjerne.kvalifikatorVerdi(st, 'P1545')
+				if type(nummer) == 'string' and nummer:match('^[1-9]%d*$') then treff = nummer end
 				for _, spraak in ipairs(ETIKETT_SPRAAK) do
+					if treff then break end
 					local lbl = kjerne.hentEtikettPaaSpraak(del, spraak)
 					local fangst = lbl and lbl:match(spec.etikett)
 					if fangst then treff = fangst break end
@@ -322,7 +352,7 @@ local function delerAv(qid, spec)
 	return ut
 end
 
-local function utvidDynamiske(kolonner, qid)
+local function utvidDynamiske(kolonner, qid, krev)
 	local ut = {}
 	for _, kol in ipairs(kolonner) do
 		if kol.dynamisk then
@@ -341,9 +371,12 @@ local function utvidDynamiske(kolonner, qid)
 				k.overskrift = kjerne.formaterMal(dyn.overskrift or kol.overskrift or '$1', nr)
 				-- Utsagnene i delen, slått opp på hovedverdien (f.eks. utøveren)
 				k._oppslag = {}
+				k._element, k._egenskap = d.qid, dyn.rader or 'P710'
 				for _, st in ipairs(kjerne.hentBesteUtsagn(d.qid, dyn.rader or 'P710')) do
 					local id = kjerne.snakId(st.mainsnak)
-					if id and not k._oppslag[id] then k._oppslag[id] = st end
+					if id and not k._oppslag[id] and (not krev or kilde.harGyldigKilde(st)) then
+						k._oppslag[id] = st
+					end
 				end
 				table.insert(ut, k)
 			end
@@ -385,6 +418,8 @@ local function hentRader(def, qid, ctx)
 	local sortering = sorteringsSpec(def)
 	local spec = {
 		property = def.rader.egenskap,
+		utenKvalifikator = def.rader.utenKvalifikator,
+		kilde = ctx.krevKilde and 'krev' or nil,
 		hvor = hvor,
 		rang = def.rader.rang or 'beste',
 		velg = 'alle',
@@ -422,7 +457,7 @@ local function byggTabell(def, qid, ctx)
 	for _, r in ipairs(rader) do if not r.merknad then harData = true break end end
 	if not harData then return nil end
 
-	local kolonner = utvidDynamiske(def.kolonner, qid)
+	local kolonner = utvidDynamiske(def.kolonner, qid, ctx.krevKilde)
 
 	-- Lag alle celler først, så tomme kolonner (skjulTom) kan utelates
 	local celler = {}
@@ -434,7 +469,7 @@ local function byggTabell(def, qid, ctx)
 				local r = rad
 				if kol._oppslag then
 					local u = hovedId and kol._oppslag[hovedId] or nil
-					r = { utsagn = u, element = u and rad.element, egenskap = rad.egenskap, felt = rad.felt }
+					r = { utsagn = u, element = u and kol._element, egenskap = kol._egenskap, felt = rad.felt }
 				end
 				local tekst, sortering, css = lagCelle(kol, r, ctx)
 				celler[i][j] = { tekst = tekst, sortering = sortering, css = css }
@@ -460,7 +495,7 @@ local function byggTabell(def, qid, ctx)
 		local spec = type(def.tittel) == 'table' and def.tittel or { tekst = def.tittel }
 		local navn
 		if spec.format then
-			local r = formater.formaterSnak(elementSnak(qid), spec.format, { element = qid, formatere = ctx.domene, frame = ctx.frame })
+			local r = formater.formaterSnak(elementSnak(qid), spec.format, { element = qid, formatere = ctx.domene, krevKilde = ctx.krevKilde, frame = ctx.frame })
 			navn = r and r.tekst
 		end
 		tbl:tag('caption'):wikitext(kjerne.formaterMal(spec.tekst, navn or kjerne.hentLenke(qid) or qid))
@@ -484,7 +519,7 @@ local function byggTabell(def, qid, ctx)
 			for k, v in pairs(rad.css or {}) do tr:css(k, v) end
 			if stilKol then
 				local v = verdierFor(stilKol.verdi, rad)[1]
-				local r = v and formater.formaterSnak(v.snak, def.radstil.format, { formatere = ctx.domene, utsagn = v.utsagn })
+				local r = v and formater.formaterSnak(v.snak, def.radstil.format, { formatere = ctx.domene, krevKilde = ctx.krevKilde, utsagn = v.utsagn })
 				if r then tr:css('background-color', r.tekst) end
 			end
 			for _, j in ipairs(synlige) do
@@ -509,12 +544,12 @@ local function feilmelding(tekst)
 	return '<span class="error">' .. tekst .. '</span>'
 end
 
-function p.vis(frame)
+function p.vis(frame, oppskrift)
 	local navn = mw.text.trim(tostring(frame.args[1] or ''))
-	local def, domene, problemer = p.lastDefinisjon(navn)
+	local def, domene, problemer = p.lastDefinisjon(oppskrift or navn)
 	definisjon.advar(problemer, 'Modul:Tabell/' .. navn)
 
-	local args = definisjon.lesArgumenter(frame, { posisjonelle = true })
+	local args = definisjon.lesArgumenter(frame, { posisjonelle = true, kunForelder = oppskrift })
 	if def.parametre and def.parametre.element and args[def.parametre.element] and not args.qid then
 		args.qid = args[def.parametre.element]
 	end
@@ -536,6 +571,7 @@ function p.vis(frame)
 		domene = domene,
 		def = def,
 		kildeKontekst = kilde.nyKontekst(qid),
+		krevKilde = args.kun_kildebelagt == 'ja',
 		visTittel = args.tittel ~= 'nei',
 		rediger = args.rediger ~= 'nei',
 	}
@@ -576,9 +612,9 @@ function p.vis(frame)
 end
 
 --- Dokumentasjon av en definisjon: feil først, så én rad per kolonne.
-function p.dok(frame)
+function p.dok(frame, oppskrift)
 	local navn = mw.text.trim(tostring(frame.args[1] or ''))
-	local def, _, problemer = p.lastDefinisjon(navn)
+	local def, _, problemer = p.lastDefinisjon(oppskrift or navn)
 	local function beskriv(spec)
 		local v = spec and spec.verdi
 		if not v then return '' end

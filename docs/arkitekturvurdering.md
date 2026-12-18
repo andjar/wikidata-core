@@ -1,5 +1,7 @@
 # Arkitekturvurdering av WikidataKjerne
 
+> Historisk vurdering fra før pilotendringene. Se [endringsloggen](../CHANGELOG.md) og [prøveplanen](pilot.md) for dagens status.
+
 **Konklusjon.** Behold de tre visningsformene og samle reglene for hvilke utsagn de kan bruke. Dagens kode deler allerede det meste av Wikidata-tilgangen. Det som kan gi leserne forskjellige svar, er at flere moduler avgjør på egen hånd hva som teller som en total, en konflikt eller en gyldig kilde.
 
 Vurderingen gjelder `main` ved `1eca6a5` og endringsgrenen ved `8eb32f1`. Kodehenvisningene gjelder sistnevnte. Eksemplene er undersøkt i det lokale Scribunto-miljøet. De beskriver mulige utfall på konstruerte data og lagrede uttrekk. De er ikke observasjoner av feil i publiserte artikler.
