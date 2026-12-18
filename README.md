@@ -6,12 +6,12 @@ A shared Wikidata toolkit for Wikipedia infoboxes, tables, date pages and runnin
 |---|---|
 | Make a template without Lua | [Norske oppskrifter](docs/oppskrifter.md) · [On-wiki help](wiki/Hjelp_Wikidataoppskrift.wikitext) |
 | Show team membership, officeholders or works as a list | [Samlinger og tidsrom](docs/samlinger.md) |
-
+| Create or check a candidate index | [Wikidataindeks v1](docs/indeksformat.md) · [Test plan](docs/pilot.md) |
 | Try Listeria and Datoside or plan a migration | [Prøvedrift og tilbakeføring](docs/pilot.md) · [60-article inventory](reports/parameter-audit.json) |
 | Extend the core or port it to another wiki | [Integration guide](docs/architecture.md) · [Norwegian maintainer guide](docs/vedlikeholderguide.md) |
 | Review the release | [Changes](CHANGELOG.md) · [Source history and licensing](ATTRIBUTION.md) |
 
-The compact Listeria format is a pilot option. The bot supplies candidate IDs. Lua reads the corresponding Wikidata statements again and applies the template’s selection and source rules.
+Templates can start with the current page, explicit IDs or a candidate list prepared by ListeriaBot. The same Lua selection code checks the underlying statements before a view formats them. **Wikidataindeks v1 is opt-in.** The existing index formats and default page titles remain available while the new queries await a full bot trial.
 
 ## Quickstart
 

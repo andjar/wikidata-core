@@ -59,7 +59,8 @@ def build(output):
         files[path] = content.encode("utf-8")
         manifest.append(dict(title=title, model=model, file=path, sha256=hashlib.sha256(files[path]).hexdigest()))
     files["manifest.json"] = json.dumps(dict(version=version, pages=manifest), ensure_ascii=False, indent=2).encode()
-    for doc in ("ATTRIBUTION.md", "docs/pilot.md", "docs/oppskrifter.md", "docs/samlinger.md", "docs/architecture.md"):
+    for doc in ("ATTRIBUTION.md", "docs/pilot.md", "docs/oppskrifter.md", "docs/samlinger.md",
+                "docs/indeksformat.md", "docs/architecture.md"):
         files[doc] = (ROOT / doc).read_bytes()
     output.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(output, "w") as archive:

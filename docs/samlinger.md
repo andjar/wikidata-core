@@ -98,6 +98,12 @@ Du velger egenskap, tidsregel og kolonner **i malen**. Med `|beskrivelse=Viser h
 
 Med `rad=utsagn` får du én rad for hver periode som passer. Dette er standard. Med `rad=element` ber du om én rad per element. Hvis to utsagn fortsatt passer etter at tidsrom og kildekrav er sjekket, utelater malen elementet og varsler i forhåndsvisningen. Bruk `rad=utsagn` for å se de ulike treffene.
 
+### Rett et enkelt treff
+
+Bruk `utelat=Q57665` hvis du vil fjerne alle periodene til én person. Vil du beholde den ene perioden, kan du i stedet skrive `utelat_hendelse=` og lime inn ID-en til utsagnet du vil skjule. En slik ID begynner med elementets Q-ID etterfulgt av et dollartegn. Du finner den i feltet `id` på utsagnet i [Wikidatas JSON-visning](https://www.wikidata.org/wiki/Special:EntityData/Q57665.json). Med `utelat_hendelse=Q57665@P39` skjuler du alle vervene til personen i denne listen.
+
+Skill flere unntak med mellomrom. De gjelder både håndskrevne lister og datasider. Malen tar hensyn til unntakene før den sjekker om flere perioder passer. Dette gjelder oppskrifter med `grunnlag=samling`.
+
 ### Velg tidspunkt eller tidsrom
 
 | Tidsregel i malen | Fyll ut i artikkelen | Hva kommer med? |
@@ -112,6 +118,8 @@ Med `rad=utsagn` får du én rad for hver periode som passer. Dette er standard.
 De tre første reglene bruker startdato (P580) og sluttdato (P582). De øvrige bruker tidspunkt (P585). Malen leser datoene fra kvalifikatorene på det enkelte utsagnet. Bruk datoer på formen ÅÅÅÅ-MM-DD. Uten tidsregel får du alle perioder, og malen gir beskjed hvis du likevel oppgir datoer.
 
 Denne prøveversjonen er forsiktig. Den utelater perioder som mangler start eller slutt, også når et medlemskap kan være pågående. Den bruker gregorianske datoer fra år 1 til 9999. Usikre datoer, flere startdatoer på samme utsagn og andre kalendere kan føre til at en rad utelates. Med `siste_før` må tidspunktet kunne avgjøres på dagen. Hvis en annen opplysning for samme element ikke kan tidfestes, kan hele elementet bli utelatt. Sjekk varslene i forhåndsvisningen.
+
+Tenk deg at en person tiltrådte 15. august og gikk av i august samme år. Hvis opplysningene stemmer, kan personen tidligst ha gått av den 15. Med `på_dato` får du derfor treff den dagen. For 16. august er svaret usikkert. Har Wikidata derimot en sluttdato før første mulige start, får du varsel om at perioden ikke kunne avgjøres.
 
 ### Velg kolonner
 
@@ -140,6 +148,8 @@ Modulen kaller malen én gang per rad med ferdig formaterte verdier. Du kan bruk
 
 ## La ListeriaBot finne spillerne
 
+Nedenfor bruker vi det opprinnelige formatet. For en ny prøveside kan du bruke [Wikidataindeks v1](indeksformat.md). Det nye søket tar hensyn til datopresisjon, og raden oppgir både egenskap og tidsregel. En liste for én bestemt dag kan dermed ikke forveksles med en oversikt over hele sesongen.
+
 Begynn gjerne med en håndskrevet rad i sandkassen. Denne raden sier at vi skal undersøke Ronaldos tilknytning til Manchester United 1. desember 2021.
 
 ```wikitext
@@ -158,7 +168,7 @@ Når du har avtalt kjøring med den som driver boten, kan du legge [spørringen 
 
 Spørringen finner mulige spillere ut fra årstallet. Den krever både start og slutt på perioden. Spillere som fortsatt er på laget, kan derfor mangle i listen. Den bruker `p:P54` og `ps:P54` for også å få med tidligere perioder med normal rang. Lua sjekker så datoene for hvert enkelt utsagn. To perioder for samme spiller teller som ett element i `antall`, selv når det blir to rader i tabellen.
 
-* Sjekk at boten leser lagets Q-ID og datoen fra sidetittelen, og at en tom liste gir `antall=0` og `liste=`. Prøv først på en testwiki.
+* Sjekk at boten leser lagets Q-ID og datoen fra sidetittelen, og at en tom liste gir `antall=0` selv om boten utelater `liste`. Prøv først på en testwiki.
 * `dato` på raden er dagen listen gjelder. Bruk en egen dataside for en annen dag. `gyldig_til` angir når det skal varsles om en gammel liste. Ingen av disse datoene sier når boten sist kjørte.
 * For en oversikt over flere perioder trenger du en liste uten datoavgrensning. En datert indeks kan utelate personer som var med på andre tidspunkt.
 * Med `grunnlag=samling` kan du kombinere `data` og `elementer` for å legge til kandidater mellom to oppdateringer. Bruk `utelat=Q…` for å fjerne noen fra begge listene. Alle må fortsatt ha et utsagn som viser til riktig lag eller verv.

@@ -143,6 +143,8 @@ Vil du vise hvem som spilte for et lag på en bestemt dato, eller bruke samme li
 
 ## Lag en bibliografi med en dataside
 
+Her bruker vi det opprinnelige radformatet. Vil du prøve det nye formatet, kan du følge [eksemplet med *Et dukkehjem*](indeksformat.md). Der får du også se hvordan en tabell og en punktliste kan dele en dataside.
+
 Prøv først `{{Infoboks bok|qid=Q669694}}`. Her ser du forfatteren av *Et dukkehjem*. Hvordan går du motsatt vei og finner verkene til Henrik Ibsen?
 
 Til det trenger malen en **dataside**, en side med en liste over verk den skal undersøke. Vanligvis oppdaterer ListeriaBot listen. Du kan prøve med ett verk uten å vente på boten.

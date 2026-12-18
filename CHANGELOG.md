@@ -1,5 +1,12 @@
 # Release notes
 
+## Unreleased
+
+* Share candidate and statement selection across infoboxes, prose, tables, lists and date pages. Keep sources with their original statements and support single-statement exclusions in collection recipes.
+* Correct interval selection when the start and end have different precision. Reject contradictory dates and retain historical statements of normal rank for dated queries.
+* Add opt-in [Wikidataindeks v1](docs/indeksformat.md), four example queries and maintenance categories. Legacy indexes now need an explicit zero count when the list is empty.
+* Update the isolated InfoboksV2 export, editor help and [pilot checklist](docs/pilot.md). A live ListeriaBot trial is still pending.
+
 ## 0.2.0a1 · pilot
 
 * Unified narrow Wikibase access, date-based selection, quantity and time comparison, statement provenance and per-subject citation titles. Population totals exclude P518 parts even when no total exists. Strict sourcing also applies to images, secondary lookups and fields with hidden footnotes.

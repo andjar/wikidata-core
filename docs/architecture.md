@@ -2,6 +2,16 @@
 
 The public Lua facade is `Modul:WikidataKjerne`. Existing entry points still use Norwegian names. Keep them stable while localizing template names, parameters and messages. [Editor recipes](oppskrifter.md) and the [pilot checklist](pilot.md) are in Norwegian.
 
+## Three steps shared by the views
+
+| Step | Interface | Responsibility |
+| --- | --- | --- |
+| A · Find candidates | `definisjon.finnKandidat`, `samling.finn`, `dataside.hent` | Resolve an explicit or page ID, combine manual IDs with an index, or read date groups. Each candidate has `element` and may carry a path (`sti`) and group context. |
+| B · Select statements | `utvalg.treff(candidate, spec, options)` | Return facts and an unresolved count. Each fact carries the original statement, its subject and property, the value, date information, group and source status. Retain separate statements for repeat appointments. |
+| C · Present | Infoboks, Wikidatatekst, Tabell, `WikidataKjerne/radliste`, Datoside | Choose the layout, wording, row template and event sections. Delay footnotes until the view knows which facts will appear. |
+
+For example, the author of *A Doll’s House* can be retrieved from the work’s page, an explicit ID, a manual list or a reverse P50 index. [The integration test](../tests/test_flyt.py) traces the same statement ID through all four paths. Use [the v1 guide](indeksformat.md) to build an index. SPARQL stays on the data page and runs outside the article parse.
+
 ## From statement to reader
 
 1. `WikidataKjerne/oppslag` owns the narrow Wikibase calls and per-parse caches. `snak` reads raw values, units and qualifiers without fetching data. Use `hentAlleUtsagn` when dates or filters require all non-deprecated statements. `hentBesteUtsagn` respects Wikibase best rank. The exceptional `medForeldet` option is for diagnostics or technical keys.
@@ -18,6 +28,10 @@ For structured definitions, use `{{#invoke:Infoboks/motor|vis|bygning.json}}` or
 
 ## Candidate indexes
 
+`dataside.hent(pages, legacyTemplate, options)` reads v1 or the requested legacy format, returning `elementer`, `orden`, `sider` and `utdatert`. Each entry in `sider` records the source, format, scope for v1, emptiness and expiry. Date pages pass `type=hendelser` and the ISO date. Collections pass `type=relasjon`, group, property and the recipe’s time rule and dates. A restricted index must match the requested scope. An unbounded relationship index may supply a narrower query. Validate both distinct item and distinct key counts per group before merging. A failed part returns `nil, reason` and the caller discards the entire result. Verify the actual bot output before adoption.
+
+These older formats remain supported.
+
 ```wikitext
 {{Wikidataindeks/rad|gruppe=Q36661|antall=1|liste=Q669694@P50}}
 {{Datoside/radmal|kid=Q5|antall=1|liste=Q11973135@P39:P580 Q11973135@P39:P582}}
@@ -31,9 +45,9 @@ The medal modules accept the general and Olympic gold, silver and bronze P166 va
 
 ### Collections and time
 
-`WikidataKjerne/samling.kandidater` combines group-scoped index entries with optional candidate IDs and exclusions. Only this step deduplicates IDs. `samling.rader` keeps the original subject, property and statement together while filtering periods and sorting across subjects. `WikidataKjerne/tidsutvalg` checks whether the dates prove a match, rule it out or leave it unresolved. It treats approximate boundaries as ranges and omits unresolved matches with a warning from the table engine. A point-in-time query needs both preferred and normal statements. A dated index cannot serve as a complete history.
+`WikidataKjerne/samling.finn` combines group-scoped index entries with optional candidate IDs and exclusions. It returns candidates, an error slot and optional index metadata. The original `samling.kandidater` still returns IDs. `samling.rader` keeps the original subject, property and statement together while filtering periods and sorting across subjects. `WikidataKjerne/tidsutvalg` checks whether the dates prove a match, rule it out or leave it unresolved. It treats approximate boundaries as ranges and omits unresolved matches with a warning from the table engine. A point-in-time query needs both preferred and normal statements. A dated index cannot serve as a complete history.
 
-`Tabell/motor` renders the rows as tables or lists. `WikidataOppskrift.forHver` can pass formatted columns to a row template named in the recipe. For historical queries, use qualifiers on the selected statement for changing attributes. The recipe blocks unrelated present-day lookups. A team membership alone cannot attest tournament selection. See [worked examples in Norwegian](samlinger.md).
+`Tabell/motor` builds cells and tables. `WikidataKjerne/radliste.vis` reuses the cell formatter for lists. `WikidataOppskrift.forHver` can pass formatted columns to a row template named in the recipe. For historical queries, use qualifiers on the selected statement for changing attributes. The recipe blocks unrelated present-day lookups. A team membership alone cannot attest tournament selection. See [worked examples in Norwegian](samlinger.md).
 
 ## Porting
 

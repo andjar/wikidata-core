@@ -10,7 +10,7 @@ Følg [oppsettet i README](../README.md#quickstart) og kjør kontrollene der. De
 python tools/bundle.py --out reports/pilot.zip
 ```
 
-Pakk ut filen og åpne `manifest.json`. Der står sidetittel, filnavn, innholdsmodell og kontrollsum (SHA-256) for hver side. Tallene først i filnavnene viser hvilken rekkefølge du skal opprette sidene i. Bytt ut `<QID>` og `<YYYY-MM-DD>` med nummeret til elementet og datoen du skal prøve.
+Pakk ut filen og åpne `manifest.json`. Der står sidetittel, filnavn, innholdsmodell og kontrollsum (SHA-256) for hver side. Tallene først i filnavnene viser hvilken rekkefølge du skal opprette sidene i. Bytt ut `<QID>` med nummeret til elementet. Bruk datoer på formen ÅÅÅÅ-MM-DD for `<YYYY-MM-DD>`, `<FRA>` og `<TIL>`.
 
 ### Sjekk hva som finnes på wikien fra før
 
@@ -40,6 +40,26 @@ I forsøket lagrer boten en kort liste med numre på elementer og egenskaper. De
 | Dato | [Dataside](../wiki/Mal/Datoside_data.wikitext) og [spørring](../wiki/Mal/Datoside_sporring.wikitext) | `Mal:Datoside/data/1940-04-10` |
 
 
+### Prøv v1 ved siden av den gamle listen
+
+Bruk [sidenavnene og malene for v1](indeksformat.md#sett-opp-en-side-for-listeriabot) på egne undersider. Behold de gamle listene og manuelt vedlikeholdte artiklene under hele forsøket. Pek en kopi av artikkelen til den nye listen med `data=`. Noter hvilken revisjon av malen, spørringen og datasiden som hører sammen.
+
+Avtal hvem som kan endre søket, hvem som sjekker botloggen og vedlikeholdskategoriene, og hvem som kan rulle tilbake. Noter nettsted, hvilken del av Wikidata som er med, kalender, tidsrom og kildekrav. Kontroller hvilken tjeneste `wdqs-v2` viser til på testwikien. Ved prøving mot norsk Wikipedia må datospørringen bruke `https://no.wikipedia.org/` selv om testwikien har et annet navn.
+
+| Prøve | Dette skal du se etter |
+| --- | --- |
+| 8.–10. april 1940 og 14. oktober 2021 | Sammenlign tekst og kilder for hver hendelse. Prøv én juliansk dato, to verv samme dag, ett manuelt tillegg og ett utelatt utsagn. Forklar alle forskjeller. |
+| Manchester United og Norges statsminister | Sjekk én dag, begge ender av en periode og to perioder for samme person. Pass på at draktnummer og kilder følger riktig periode. |
+| Bibliografi | Ibsens verk skal være de samme i tabell og punktliste. Prøv også Einstein og sjekk om vitenskapelige artikler faller utenfor søket. |
+| Feil og tomme svar | Prøv et søk uten treff, en manglende side, feil dato, én bortfalt nøkkel og en utløpt frist. Sjekk hva leseren ser, hvilke varsler redaktøren får og hvilke kategorier siden havner i. |
+| Belastning | Prøv 194, 450 og 600 kandidater med referanser. Les av hele artikkelens parserrapport for kostbare kall, størrelse etter malutvidelse, Lua-tid, minne og elementtilgang der den oppgis. Prøv så separate artikler. |
+
+I [den lokale belastningsprøven](../tests/test_indeks_v1.py) kom alle navn og kilder med ved 194 og 450 kandidater. To datasider med 300 kandidater hver i samme artikkel overskred testmiljøets grense på 500 ulike elementer. Hver halvdel fungerte i en egen artikkel. Denne grensen er satt i testprogrammet. Mål på wikien før dere velger største tillatte liste, og la det være plass til andre maler på siden.
+
+Kjør én oppdatering der listen endrer seg og én der den blir uendret. Be fem bidragsytere uten Lua-erfaring bytte visning og rette et enkelt treff. Målet er at minst fire av fem klarer begge deler uten hjelp.
+
+**Prøv tilbakeføring.** Gjenopprett den tidligere verdien av `data` eller fjern parameteren hvis malen brukte standardsiden. Hvis delte moduler er endret, gjenopprett også de lagrede revisjonene. Sjekk manuell tekst, fotnoter og lenker mot utgangspunktet. Stans utvidelsen ved uforklarte utelatelser, tap av kilder eller brudd på ressursgrensene.
+
 ### Kontroller at boten finner de riktige elementene
 
 Fyll inn variablene i spørringen og prøv den i [Wikidata Query Service](https://query.wikidata.org/). Sjekk deretter at boten bruker riktig sidenavn og nettsted når den leser `SUBPAGENAME`, `SERVERNAME` og malene på testwikien. Oppgi element, dato og nettsted direkte hvis det trengs.
@@ -54,7 +74,7 @@ Etter to vellykkede oppdateringer kan du sammenligne resultatene. Her er et ekse
 
 `antall=1` stemmer fordi begge oppføringene gjelder samme person. Den ene ber modulen undersøke når personen tiltrådte et verv, den andre når personen gikk av. Sjekk derfor både gruppen, antall ulike elementer på hver rad, hvilke egenskaper listen viser til, og hvilke hendelser som faktisk kommer med på siden.
 
-En tom liste må ha `antall=0`. En side som mangler eller ikke har lesbare rader, gir feilmelding. Finn årsaken før du går videre.
+En tom liste må ha `antall=0`. I v1 må den også ha `nokler=0`. En side som mangler eller ikke har lesbare rader, gir feilmelding. Finn årsaken før du går videre.
 
 ### Følg med mellom oppdateringene
 

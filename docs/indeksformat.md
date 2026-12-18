@@ -1,0 +1,116 @@
+# Wikidataindeks v1 i praksis
+
+Hvordan kan en artikkel om Henrik Ibsen vise hvilke verk han har skrevet? På Wikidata står forfatteren vanligvis på hvert verk. ListeriaBot kan finne verkene på forhånd og legge en kort liste på en egen wikiside. Vi kaller listen en **indeks**. Når Wikipedia bygger artikkelen, sjekker Lua hvilke verk som fremdeles har Ibsen som forfatter. Samme liste kan brukes i en tabell eller en punktliste.
+
+**Status** · v1 kan prøves i sandkassen. Eksisterende maler bruker fortsatt de gamle sidetitlene som standard. Vi må prøve minst én hel oppdatering med boten før vi kan anbefale v1 til vanlig bruk. Se [prøveplanen](pilot.md).
+
+## Prøv med ett verk uten å vente på boten
+
+1. Lag en underside på brukersiden din på testwikien. Gi den navnet «Verk».
+2. Lim inn denne linjen og lagre. Den ber malen undersøke hvem som er forfatter (P50) av *Et dukkehjem* (Q669694).
+
+```wikitext
+{{Wikidataindeks/v1|type=relasjon|gruppe=Q36661|egenskap=P50|antall=1|nokler=1|liste=Q669694@P50}}
+```
+
+3. Lim inn følgende i en annen sandkasse. Bytt ut «Eksempel» med brukernavnet ditt.
+
+```wikitext
+{{Bibliografi|qid=Q36661|data=Bruker:Eksempel/Verk}}
+
+{{Verk i punktliste|qid=Q36661|data=Bruker:Eksempel/Verk}}
+{{Referanser}}
+```
+
+Begge visningene skal ta med *Et dukkehjem*. Prøv å endre `nokler=1` til `nokler=2` på undersiden. Nå skal begge gi beskjed om at antallet nøkler er feil. Sett det tilbake til 1.
+
+**Når trenger du en dataside?** Skal du bare vise forfatteren i infoboksen til *Et dukkehjem*, har du allerede riktig verk. Da holder det at siden er knyttet til verket, eller at du oppgir `qid=Q669694`. Kjenner du noen få kandidater til en [samling](samlinger.md), kan du skrive dem i `elementer`. En dataside er nyttig når du vil finne mange elementer som peker tilbake på det samme laget, vervet eller forfatterskapet.
+
+## Hva betyr feltene på en rad?
+
+En nøkkel forteller Lua hvor den skal lete. `Q475557@P730` viser til en egenskap ved et skip. `Q475557@P793:P585` peker på datoen (P585) for en hendelse (P793) i skipets historie. Dette er et kort utdrag for 8. april 1940.
+
+```wikitext
+{{Wikidataindeks/v1
+|type=hendelser
+|gruppe=Q852190
+|dato=1940-04-08
+|antall=1
+|nokler=2
+|liste=Q475557@P730 Q475557@P793:P585
+}}
+```
+
+Skipet teller én gang i `antall`. De to stedene å lete teller hver sin gang i `nokler`. Forsvinner den ene nøkkelen, vil den andre tellingen avdekke feilen. Én nøkkel kan likevel gi flere treff, for eksempel hvis en person tiltrådte to verv samme dag.
+
+En lagliste avgrenser i stedet søket til én egenskap og ett lag. Her er et utdrag med én spiller.
+
+```wikitext
+{{Wikidataindeks/v1
+|type=relasjon
+|gruppe=Q18656
+|egenskap=P54
+|tidsregel=på_dato
+|dato=2021-12-01
+|antall=1
+|nokler=1
+|liste=Q11571@P54
+}}
+```
+
+| Felt | Hva må stå der? |
+| --- | --- |
+| `type` og `gruppe` | For `hendelser` er gruppen en klasse på Wikidata. For `relasjon` er gruppen elementet som utsagnet peker på. Bruk en Q-ID. |
+| `egenskap` | Bare for `relasjon`. Bruk én P-ID. Hver nøkkel må ende på `@` og denne P-ID-en. |
+| `dato`, `fra` og `til` | Bruk `ÅÅÅÅ-MM-DD`. Hendelser krever én dato. For en tidsavgrenset relasjon følger feltene [tidsregelen i oppskriften](samlinger.md#velg-tidspunkt-eller-tidsrom). |
+| `tidsregel` | Bare for relasjoner. Utelat både regel og datoer dersom søket dekker alle perioder. |
+| `antall` og `nokler` | Begge er obligatoriske heltall per gruppe. Tell ulike Q-ID-er og ulike fullstendige nøkler hver for seg. |
+| `liste` | Skill nøklene med mellomrom. Hver nøkkel må ha en egenskap. Bare hendelser kan ha en ekstra P-ID etter kolon. Unngå gjentakelser. |
+| `gyldig_til` | Valgfri siste gyldige dag i UTC. Boten må få en egen rutine for å sette fristen. |
+
+Bruk én rad per gruppe på hver side, og samme type, egenskap og tidsavgrensning på alle radene. Skriv navngitte parametre som ren tekst uten malkall. En avgrenset indeks må ha samme tidsregel og datoer som malen. Lua kan snevre inn et bredere, udatert utvalg. Den kan aldri hente tilbake en kandidat som mangler i indeksen.
+
+### Tom, skadet eller gammel?
+
+* **Ingen kandidater.** Boten skal skrive en rad med `antall=0|nokler=0`. Da kan `liste` mangle. Et vellykket tomt datosøk gir en slik rad for Q35120. Denne gruppen tar også imot elementer uten kjent klasse.
+* **Feil.** Manglende side, ukjent versjon, feil gruppe i en relasjon eller feil telling gir en feilmelding. Artikkelen havner i «Wikidataindekser med feil». Hvis én av flere sider svikter, stopper det automatiske utvalget. Manuell tekst på datosiden blir stående.
+* **Fristen er passert.** Neste gang siden bygges, vises treffene fortsatt. Redaktøren får varsel i forhåndsvisningen og artikkelen havner i «Utdaterte Wikidataindekser». Eksempelspørringene setter ingen frist. Kontroller botloggen også når siste redigering er gammel.
+* **Gammelt format.** `Datoside/radmal` og `Wikidataindeks/rad` kan fortsatt leses. Et tomt resultat krever `antall=0`. Hold ulike radformater på hver sin side. Tellingene kan ikke avdekke en helt bortfalt klasse eller en feil i selve søket.
+
+## Sett opp en side for ListeriaBot
+
+Installer [radmalen](../wiki/Mal/Wikidataindeks_v1.wikitext) som `Mal:Wikidataindeks/v1`. For datosider trenger du også [datospørringen](../wiki/Mal/Wikidataindeks_v1_sporring.wikitext) på `Mal:Wikidataindeks/v1/spørring`. Kopier koden for ønsket søk til en ny side med navnet i tabellen. Malene leser Q-ID og datoer fra sidetittelen.
+
+| Kopier koden for | Eksempel på sidetittel |
+| --- | --- |
+| [Hendelser](../wiki/Mal/Wikidataindeks_v1_dato.wikitext) | `Mal:Wikidataindeks/v1/dato/1940-04-08` |
+| [Lag](../wiki/Mal/Wikidataindeks_v1_P54.wikitext) | `Mal:Wikidataindeks/v1/P54/Q18656/2021-12-01` |
+| [Verv](../wiki/Mal/Wikidataindeks_v1_P39.wikitext) | `Mal:Wikidataindeks/v1/P39/Q2334076/2000-01-01/2014-01-01` |
+| [Verk](../wiki/Mal/Wikidataindeks_v1_P50.wikitext) | `Mal:Wikidataindeks/v1/P50/Q36661` |
+
+Når boten har skrevet radene, prøv ett av disse kallene om gangen.
+
+```wikitext
+{{Datoside|dato=1940-04-08|data=Mal:Wikidataindeks/v1/dato/1940-04-08}}
+
+{{Lagspillere|qid=Q18656|dato=2021-12-01|data=Mal:Wikidataindeks/v1/P54/Q18656/2021-12-01}}
+
+{{Innehavere av verv|qid=Q2334076|fra=2000-01-01|til=2014-01-01
+|data=Mal:Wikidataindeks/v1/P39/Q2334076/2000-01-01/2014-01-01}}
+
+{{Bibliografi|qid=Q36661|data=Mal:Wikidataindeks/v1/P50/Q36661}}
+```
+
+### Hva kan falle utenfor søket?
+
+* **Datoer.** Spørringen krever en artikkellenke til nettstedet i `SERVERNAME`, gregoriansk kalender og minst dagspresisjon. På en testwiki uten egne artikkellenker må du sette nettstedet du vil undersøke i spørringen, for eksempel `https://no.wikipedia.org/`. Julianske datoer faller utenfor. En del egenskaper er utelatt for å begrense støy, blant annet land og naboområder. Datoside velger hvilke hendelser som hører hjemme i hver seksjon.
+* **Lag og verv.** Begge spørringene krever registrert start og slutt. En manglende sluttdato, en uttrykkelig ukjent verdi og opplysningen «ingen verdi» gir ingen sikker sluttdag. Også pågående medlemskap kan derfor falle ut. Bruk en presis overskrift som «Spillere med registrert start- og sluttdato». Lagtilhørighet dokumenterer ikke uttak til et mesterskap.
+* **Verk.** P50-søket bruker beste rang og utelater utgaver med P629. Det finner ikke navn som bare er oppgitt som tekst (P2093). Vitenskapelige artikler kan ligge i en [egen del av spørretjenesten](https://www.wikidata.org/wiki/Wikidata:SPARQL_query_service/WDQS_graph_split). Oppgi hvilken del som ble brukt. Kontroller dekningen før du kaller en bibliografi fullstendig.
+
+### Tilpass en spørring
+
+Begynn med en kjent gruppe og et eksempel der du vet hva svaret skal bli. Bruk `p:` og `ps:` når historiske utsagn med normal rang skal med. Velg bort foreldede utsagn. Sjekk start og slutt på **samme utsagn**. I lag- og vervseksemplene leser `pqv:` både dato, kalender og presisjon. Ved grov presisjon slipper vi gjennom flere kandidater i grenseåret. Lua prøver deretter om alle mulige, kronologisk gyldige datoer gir samme svar.
+
+Lag én streng `?par` per nøkkel. Bruk `COUNT(DISTINCT ?x)` for elementer, `COUNT(DISTINCT ?par)` for nøkler og `GROUP_CONCAT` med `DISTINCT` for listen. Behold en gruppe også når ingen kandidater passer. Kontroller at `columns`, `row_template=Wikidataindeks/v1` og `skip_table=true` gir riktige navn i den lagrede wikiteksten. Rekkefølgen fra `GROUP_CONCAT` kan variere. Velg sortering i malen når rekkefølgen betyr noe.
+
+Spørringen står på datasiden, slik at andre kan lese og endre den. Lua genererer ingen SPARQL. Hvis du bruker en språkmodell til førsteutkastet, gi den et fungerende eksempel og be om en forklaring på hvilke kandidater søket kan miste. Prøv alltid både en kjent periode, en grensedato og et tomt resultat i [spørretjenesten](https://query.wikidata.org/) og med boten.
