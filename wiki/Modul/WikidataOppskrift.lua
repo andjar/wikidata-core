@@ -2,6 +2,7 @@
 local p = {}
 local egenskaper = require('Modul:WikidataKjerne/egenskaper')
 local formater = require('Modul:WikidataKjerne/formater')
+local tidsutvalg = require('Modul:WikidataKjerne/tidsutvalg')
 
 local bokser = {
 	bygning = 'bilde land kommune arkitekt byggeår høyde nettsted',
@@ -20,6 +21,7 @@ local samlinger = {
 
 -- En mal uten egen tittel trenger også en beskrivelse i det visuelle redigeringsverktøyet.
 local beskrivelser = {
+	samling = 'Viser opplysninger om elementer som har en bestemt tilknytning til emnet.',
 	bygning = 'Viser opplysninger om en bygning.',
 	historisk_bygning = 'Viser opplysninger om en historisk bygning, blant annet vernestatus.',
 	bok = 'Viser opplysninger om en bok. Sjekk om elementet gjelder verket eller en bestemt utgave.',
@@ -89,13 +91,36 @@ local function boks(a)
 	return skjema
 end
 
+-- Disse kolonnene leser selve relasjonen, for eksempel tiltredelsen i ett verv.
+-- En kvalifikator på samme utsagn kan ha en annen verdi i neste periode.
+local function samlingskolonner(maler)
+	maler.navn = { id = 'navn', overskrift = 'Navn', verdi = { element = true }, format = 'lenke' }
+	maler.relasjon = { id = 'relasjon', overskrift = 'Tilknytning', verdi = { hoved = true }, format = 'lenke' }
+	maler.fra = { id = 'fra', overskrift = 'Fra', verdi = { kvalifikator = 'P580' }, format = 'dato' }
+	maler.til = { id = 'til', overskrift = 'Til', verdi = { kvalifikator = 'P582' }, format = 'dato' }
+	maler.tidspunkt = { id = 'tidspunkt', overskrift = 'Tidspunkt', verdi = { kvalifikator = 'P585' }, format = 'dato' }
+end
+
+local function samlingsrader(a, sam)
+	if a.grunnlag == 'samling' then
+		sjekk(a.relasjon and a.relasjon:match('^P[1-9]%d*$'), 'Oppgi en relasjon, for eksempel relasjon=P39.')
+		sjekk(not a.rad or a.rad == 'element' or a.rad == 'utsagn', 'Velg rad=element eller rad=utsagn.')
+		sjekk(not a.tidsregel or tidsutvalg.type(a.tidsregel), 'Ukjent tidsregel.')
+		sjekk(not a.datakilde or a.datakilde == 'indeks', 'Velg datakilde=indeks.')
+		return { egenskap = a.relasjon, rang = 'alle', kilde = 'indeks',
+			tidsregel = a.tidsregel, radtype = a.rad or 'utsagn', kandidater = true }
+	end
+	sjekk(not a.datakilde or a.datakilde == sam[3], 'Forventet datakilde ' .. sam[3])
+	return { egenskap = sam[1], rang = 'beste', kilde = 'indeks', behandle = 'unike' }
+end
+
 local function tabell(a, motor)
 	local sam = samlinger[a.grunnlag]
+	local generell = a.grunnlag == 'samling'
 	local skjema
-	if sam then
-		sjekk(not a.datakilde or a.datakilde == sam[3], 'Forventet datakilde ' .. sam[3])
+	if generell or sam then
 		skjema = {
-			formater = 'samling', rader = { egenskap = sam[1], rang = 'beste', kilde = 'indeks', behandle = 'unike' },
+			formater = 'samling', rader = samlingsrader(a, sam), beskrivelse = a.beskrivelse,
 			tabell = { klasse = 'wikitable sortable' }, tom = 'Ingen treff.', kolonner = {},
 		}
 	else
@@ -103,13 +128,18 @@ local function tabell(a, motor)
 		skjema = motor.lastDefinisjon(tabeller[a.grunnlag])
 	end
 	if a.tittel then skjema.tittel = a.tittel end
-	local valg = numre(a, 'kolonne', sam and sam[2])
+	local standardfelt = generell and 'navn relasjon kilder' or (sam and sam[2])
+	local valg = numre(a, 'kolonne', standardfelt)
 	if #valg > 0 then
 		local maler = {
 			kilder = { id = 'kilder', overskrift = 'Kilder', kilder = true },
 			tittel = { id = 'tittel', overskrift = 'Tittel', verdi = { element = true }, format = 'lenke' },
-			bane = { id = 'bane', overskrift = 'Bane', verdi = { kvalifikator = 'P1545' }, format = 'tekst' },
 		}
+		if generell then
+			samlingskolonner(maler)
+		else
+			maler.bane = { id = 'bane', overskrift = 'Bane', verdi = { kvalifikator = 'P1545' }, format = 'tekst' }
+		end
 		for _, kol in ipairs(skjema.kolonner) do maler[kol.id] = kol end
 		maler.plassering, maler.rekord = maler.plass, maler.merknad
 		local sett = {}
@@ -118,10 +148,18 @@ local function tabell(a, motor)
 		for _, felt in ipairs(valg) do
 			local id, n = felt.id, felt.n
 			local kol = maler[id]
-			if not kol and (sam or id:match('^P')) then
+			local kval = a['kvalifikator' .. n]
+			if kval then
+				sjekk(not kol and id ~= 'qid' and id:match('^[%a_\128-\255][%w_\128-\255]*$'), 'Gi kvalifikatoren et eget kort navn, for eksempel nummer.')
+				sjekk(kval:match('^P[1-9]%d*$') and a['format' .. n], 'Oppgi P-nummer og format for ' .. id)
+				kol = { id = id, overskrift = id, verdi = { kvalifikator = kval, velg = 'alle' } }
+			end
+			if not kol and (generell or sam or id:match('^P')) then
+				-- Et vanlig oppslag på personen kan gi dagens opplysninger på en historisk rad.
+				sjekk(not a.tidsregel or id == 'født', 'Bruk en kvalifikator på det daterte utsagnet for «' .. id .. '».')
 				local r = hentFelt(id, a, n)
-				local v = sam and { element = true, egenskap = r.wikidata.property } or { kvalifikator = id }
-				if sam then
+				local v = (generell or sam) and { element = true, egenskap = r.wikidata.property } or { kvalifikator = id }
+				if generell or sam then
 					if egenskaper.felt(id) then v.registerfelt = id end
 					v.krevKilde = r.wikidata.kilde == 'krev'
 					v.visKilde = r.wikidata.kilde ~= 'skjul'
@@ -149,7 +187,7 @@ local function tabell(a, motor)
 	end
 	if a.synkende then sjekk(a.sorter and (a.synkende == 'ja' or a.synkende == 'nei'), 'Angi sorter og synkende=ja eller nei') end
 	if a.sorter then
-		local id = a.sorter == 'plassering' and 'plass' or a.sorter
+		local id = not generell and a.sorter == 'plassering' and 'plass' or a.sorter
 		local sorter = { kolonne = id, synkende = a.synkende == 'ja' }
 		for _, kol in ipairs(skjema.kolonner) do
 			if kol.id == id and (kol.format == 'dato' or kol.format == 'år') then sorter.tall = false end
@@ -161,11 +199,15 @@ local function tabell(a, motor)
 	return skjema
 end
 
-local function bygg(frame, erBoks)
+local function bygg(frame, erBoks, liste)
 	local a = {}
+	local generell = not erBoks and mw.text.trim(frame.args.grunnlag or '') == 'samling'
 	for k, v in pairs(frame.args) do
 		if type(k) == 'string' and mw.text.trim(v) ~= '' then
 			local kjent = k == 'grunnlag' or k == 'tittel' or k == 'visning'
+				or (liste and k == 'mal')
+				or (generell and (k == 'beskrivelse' or k == 'relasjon' or k == 'tidsregel'
+					or k == 'rad' or k:match('^kvalifikator%d+$')))
 				or (not erBoks and (k == 'sorter' or k == 'synkende' or k == 'datakilde'))
 				or k:match('^etikett%d+$') or k:match('^format%d+$')
 				or (erBoks and (k:match('^felt%d+$') or k:match('^kilde%d+$')))
@@ -175,7 +217,11 @@ local function bygg(frame, erBoks)
 		end
 	end
 	sjekk(a.grunnlag, 'Angi grunnlag=…')
-	if a.datakilde then sjekk(samlinger[a.grunnlag], 'Dette grunnlaget bruker ingen dataside.') end
+	local erSamling = a.grunnlag == 'samling' or samlinger[a.grunnlag]
+	if a.datakilde or liste then sjekk(erSamling, 'Dette grunnlaget bruker ingen dataside.') end
+	if a.mal then
+		sjekk(not a.mal:find('[%c:#{}%[%]|<>]'), 'Oppgi navnet på radmalen uten «Mal:».')
+	end
 	for k in pairs(a) do
 		local n = k:match('(%d+)$')
 		if n then
@@ -187,7 +233,11 @@ local function bygg(frame, erBoks)
 	end
 	local motor = require(erBoks and 'Modul:Infoboks/motor' or 'Modul:Tabell/motor')
 	local skjema = erBoks and boks(a) or tabell(a, motor)
-	if a.visning == 'dok' then return motor.dok(frame, skjema) end
+	if a.visning == 'dok' then
+		local dok = motor.dok(frame, skjema)
+		if liste then return 'Viser ett punkt per rad' .. (a.mal and ' med malen «' .. a.mal .. '»' or '') .. '.\n\n' .. dok end
+		return dok
+	end
 	if a.visning == 'templatedata' then
 		local td
 		if erBoks then
@@ -198,23 +248,38 @@ local function bygg(frame, erBoks)
 				if id == 'blokker' then table.remove(td.paramOrder, i); break end
 			end
 		else
-			td = { description = a.tittel or beskrivelser[a.grunnlag], params = {
+			td = { description = a.beskrivelse or a.tittel or beskrivelser[a.grunnlag], params = {
 				qid = { label = 'Wikidata-element', description = 'Oppgi en Q-ID for å vise en annen tabell enn den som hører til siden.', type = 'string' },
 				tittel = { label = 'Vis tittel', description = 'Skriv «nei» for å skjule tittelen.', type = 'line' },
 				rediger = { label = 'Vis redigeringslenker', description = 'Skriv «nei» for å skjule lenkene til redigering på Wikidata.', type = 'line' },
 				kun_kildebelagt = { label = 'Krev kilder', description = 'Skriv «ja» for å kreve kilde til opplysninger fra Wikidata.', type = 'line' },
 			} }
-			if samlinger[a.grunnlag] then td.params.data = { label = 'Dataside', description = 'Oppgi hele sidetittelen, også navnerommet. Skill flere titler med komma.', type = 'wiki-page-name' } end
+			if erSamling then td.params.data = { label = 'Dataside', description = 'Oppgi hele sidetittelen, også navnerommet. Skill flere titler med komma.', type = 'wiki-page-name' } end
+			if liste then
+				td.params.tittel, td.params.rediger = nil, nil
+				td.params.qid.description = 'La feltet stå tomt for å bruke sidens eget element. Oppgi en Q-ID hvis listen gjelder et annet element.'
+			end
+			if generell then
+				td.params.qid.description = 'Oppgi Q-ID for elementet som opplysningene skal vise til, for eksempel laget eller vervet.'
+				td.params.elementer = { label = 'Elementer', type = 'line', description = 'Oppgi Q-ID-er med mellomrom. Bruk data i tillegg for å supplere en dataside.' }
+				td.params.utelat = { label = 'Utelat elementer', type = 'line', description = 'Oppgi Q-ID-ene som skal utelates.' }
+				if tidsutvalg.type(a.tidsregel) == 'periode' then
+					td.params.fra = { label = 'Første dag (ÅÅÅÅ-MM-DD)', type = 'date', required = true }
+					td.params.til = { label = 'Siste dag (ÅÅÅÅ-MM-DD)', type = 'date', required = true }
+				elseif a.tidsregel then
+					td.params.dato = { label = 'Dato (ÅÅÅÅ-MM-DD)', type = 'date', required = true }
+				end
+			end
 		end
 		return '<pre>' .. mw.text.encode('<templatedata>' .. mw.text.jsonEncode(td) .. '</templatedata>') .. '</pre>'
 	end
 	sjekk(not a.visning, 'Velg visning=dok eller visning=templatedata, eller fjern visning.')
 	if erBoks then return motor.tegn(frame, a.grunnlag, nil, skjema) end
-	return motor.vis(frame, skjema)
+	return motor.vis(frame, skjema, liste and { mal = a.mal } or nil)
 end
 
-local function vis(frame, erBoks)
-	local ok, resultat = pcall(bygg, frame, erBoks)
+local function vis(frame, erBoks, liste)
+	local ok, resultat = pcall(bygg, frame, erBoks, liste)
 	if ok then return resultat end
 	local tekst = 'Oppskrift: ' .. mw.text.nowiki(tostring(resultat))
 	mw.addWarning(tekst)
@@ -226,4 +291,6 @@ function p.infoboks(frame) return vis(frame, true) end
 --- Lager en tabell med valgte kolonner. Bruk visning=dok for å se hvor hver kolonne
 -- henter opplysningene fra. Med visning=templatedata får du teksten til malsiden.
 function p.tabell(frame) return vis(frame, false) end
+--- Vis samme rader som i en tabell, enten som punkter eller med én mal per treff.
+function p.forHver(frame) return vis(frame, false, true) end
 return p

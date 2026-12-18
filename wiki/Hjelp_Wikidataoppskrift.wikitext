@@ -44,6 +44,17 @@ Prøv <code><nowiki>{{Min finale/sandkasse|qid=Q117156561}}</nowiki></code> på 
 
 Bruk <code>stafett</code> for lag og <code>innledende_heat</code> for innledende heat. Velger du <code>heat</code>, kan du også få med semifinaler og finaler.
 
+== Velg en dato eller en periode ==
+Cristiano Ronaldo spilte for Manchester United i to perioder. Prøv denne malen med tre forskjellige datoer. Bruk først 1. desember 2021, deretter 1. august 2016 og til slutt 1. februar 2005.
+<pre>{{Lagspillere|qid=Q18656|elementer=Q11571|dato=2021-12-01}}
+{{Referanser}}</pre>
+Her er <code>qid</code> laget, mens <code>elementer</code> angir hvem malen skal undersøke. Du kan skrive flere Q-ID-er med mellomrom mellom. Malen sjekker når spilleren var på laget. Hvem som ble tatt ut til et bestemt mesterskap, må du kontrollere i en kilde til selve uttaket.
+
+Du kan også undersøke hvem som hadde et verv i en periode. Her ser du begge periodene da Jens Stoltenberg var statsminister.
+<pre>{{Innehavere av verv|qid=Q2334076|elementer=Q57665|fra=2000-01-01|til=2014-01-01}}
+{{Referanser}}</pre>
+Hvis datoene på Wikidata er for usikre, kan oppføringer mangle. Se etter varsler i forhåndsvisningen.
+
 == Rett en opplysning ==
 * Skriv inn opplysningen og kilden i infoboksen. Skriv <code>uten</code> i feltet hvis du vil skjule det.
 * Med <code>kun_kildebelagt=ja</code> må opplysningene fra Wikidata ha kilde, også når du har skjult fotnotene. Sjekk selv om kilden dekker det som står i artikkelen.

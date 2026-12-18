@@ -1,0 +1,56 @@
+{
+  "source": "https://www.wikidata.org/w/index.php?title=Q11571&oldid=2584254809",
+  "dt": {
+    "P54": "wikibase-item",
+    "P580": "time",
+    "P582": "time",
+    "P854": "url"
+  },
+  "refs": {
+    "r": {
+      "P854": [
+        "s:https://www.manutd.com/en/news/detail/official-statement-on-agreement-reached-for-cristiano-ronaldo"
+      ]
+    }
+  },
+  "e": {
+    "Q11571": [
+      {
+        "en": "Cristiano Ronaldo"
+      },
+      "Cristiano Ronaldo",
+      {
+        "P54": [
+          [
+            "Q18656",
+            0,
+            {
+              "P580": [
+                "t:+2003-00-00T00:00:00Z/9"
+              ],
+              "P582": [
+                "t:+2009-00-00T00:00:00Z/9"
+              ]
+            }
+          ],
+          [
+            "Q18656",
+            0,
+            {
+              "P580": [
+                "t:+2021-08-27T00:00:00Z/11"
+              ],
+              "P582": [
+                "t:+2022-11-22T00:00:00Z/11"
+              ]
+            },
+            [
+              "r"
+            ]
+          ]
+        ]
+      },
+      "main"
+    ]
+  }
+}

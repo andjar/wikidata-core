@@ -1,0 +1,74 @@
+{{#invoke:WikidataOppskrift|tabell
+|grunnlag=samling
+|relasjon=P39
+|tidsregel=overlapper
+|sorter=fra
+|beskrivelse=Viser hvem som hadde vervet i hele eller deler av tidsrommet. Hver periode med kjent start og slutt får en egen rad.
+|kolonne1=navn
+|kolonne2=fra
+|kolonne3=til
+|kolonne4=kilder}}<noinclude>
+{{#invoke:WikidataOppskrift|tabell
+|grunnlag=samling
+|relasjon=P39
+|tidsregel=overlapper
+|sorter=fra
+|beskrivelse=Viser hvem som hadde vervet i hele eller deler av tidsrommet. Hver periode med kjent start og slutt får en egen rad.
+|kolonne1=navn
+|kolonne2=fra
+|kolonne3=til
+|kolonne4=kilder
+|visning=dok}}
+<templatedata>
+{
+  "description": "Viser hvem som hadde vervet i hele eller deler av tidsrommet. Hver periode med kjent start og slutt får en egen rad.",
+  "params": {
+    "data": {
+      "description": "Oppgi hele sidetittelen, også navnerommet. Skill flere titler med komma.",
+      "label": "Dataside",
+      "type": "wiki-page-name"
+    },
+    "elementer": {
+      "description": "Oppgi Q-ID-er med mellomrom. Bruk data i tillegg for å supplere en dataside.",
+      "label": "Elementer",
+      "type": "line"
+    },
+    "fra": {
+      "label": "Første dag (ÅÅÅÅ-MM-DD)",
+      "required": true,
+      "type": "date"
+    },
+    "kun_kildebelagt": {
+      "description": "Skriv «ja» for å kreve kilde til opplysninger fra Wikidata.",
+      "label": "Krev kilder",
+      "type": "line"
+    },
+    "qid": {
+      "description": "Oppgi Q-ID for elementet som opplysningene skal vise til, for eksempel laget eller vervet.",
+      "label": "Wikidata-element",
+      "type": "string"
+    },
+    "rediger": {
+      "description": "Skriv «nei» for å skjule lenkene til redigering på Wikidata.",
+      "label": "Vis redigeringslenker",
+      "type": "line"
+    },
+    "til": {
+      "label": "Siste dag (ÅÅÅÅ-MM-DD)",
+      "required": true,
+      "type": "date"
+    },
+    "tittel": {
+      "description": "Skriv «nei» for å skjule tittelen.",
+      "label": "Vis tittel",
+      "type": "line"
+    },
+    "utelat": {
+      "description": "Oppgi Q-ID-ene som skal utelates.",
+      "label": "Utelat elementer",
+      "type": "line"
+    }
+  }
+}
+</templatedata>
+</noinclude>

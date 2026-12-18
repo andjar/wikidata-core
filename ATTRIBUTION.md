@@ -38,5 +38,7 @@ They cover selected results only.
 [Oslo Opera House](https://www.wikidata.org/wiki/Q43280), [A Doll’s House](https://www.wikidata.org/wiki/Q669694),
 [two](https://www.wikidata.org/wiki/Q50249887) [editions](https://www.wikidata.org/wiki/Q59994201)
 and related items under CC0. Each item records its revision in `lastrevid`.
+The [team sample](tests/data/lagperioder.json) contains the two Manchester United membership periods from [Cristiano Ronaldo on Wikidata, revision 2584254809](https://www.wikidata.org/w/index.php?title=Q11571&oldid=2584254809), reduced to the dates, reference and name under CC0.
+
 The [read-only parameter inventory](reports/parameter-audit.json) records names and counts from
 Norwegian Wikipedia. See the history of each listed article for contributors.

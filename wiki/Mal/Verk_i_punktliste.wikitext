@@ -1,0 +1,34 @@
+{{#invoke:WikidataOppskrift|forHver
+|grunnlag=bibliografi
+|kolonne1=tittel
+|kolonne2=utgivelsesår
+|kolonne3=kilder}}<noinclude>
+{{#invoke:WikidataOppskrift|forHver
+|grunnlag=bibliografi
+|kolonne1=tittel
+|kolonne2=utgivelsesår
+|kolonne3=kilder
+|visning=dok}}
+<templatedata>
+{
+  "description": "Viser verk av en forfatter. Listen bygger på en egen dataside.",
+  "params": {
+    "data": {
+      "description": "Oppgi hele sidetittelen, også navnerommet. Skill flere titler med komma.",
+      "label": "Dataside",
+      "type": "wiki-page-name"
+    },
+    "kun_kildebelagt": {
+      "description": "Skriv «ja» for å kreve kilde til opplysninger fra Wikidata.",
+      "label": "Krev kilder",
+      "type": "line"
+    },
+    "qid": {
+      "description": "La feltet stå tomt for å bruke sidens eget element. Oppgi en Q-ID hvis listen gjelder et annet element.",
+      "label": "Wikidata-element",
+      "type": "string"
+    }
+  }
+}
+</templatedata>
+</noinclude>

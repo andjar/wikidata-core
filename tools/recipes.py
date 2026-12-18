@@ -15,9 +15,21 @@ PRESETS = {
     "Bygninger_i_kommune": ("bygninger", ""),
     "Bibliografi": ("bibliografi", ""),
     "Utgivelser_etter_aar": ("utgivelser", ""),
+    "Lagspillere": ("samling", "navn nummer fra til kilder"),
+    "Innehavere_av_verv": ("samling", "navn fra til kilder"),
+    "Verk_i_punktliste": ("bibliografi", "tittel utgivelsesår kilder"),
     "Svomming_finale": ("individuell_tid", "plassering utøver tid rekord kilder"),
     "Svomming_heat": ("heat", "plassering bane utøver resultat kilder"),
     "Svomming_stafett": ("stafett", "plassering nasjon utøvere tid rekord kilder"),
+}
+
+
+COLLECTIONS = {
+    "Lagspillere": {"relasjon": "P54", "tidsregel": "på_dato", "rad": "element",
+                    "beskrivelse": "Viser hvem som spilte for laget på en bestemt dato. Spillere uten kjent start- eller sluttdato er utelatt.",
+                    "kvalifikator2": "P1618", "format2": "tekst", "etikett2": "Draktnummer"},
+    "Innehavere_av_verv": {"relasjon": "P39", "tidsregel": "overlapper", "sorter": "fra",
+                           "beskrivelse": "Viser hvem som hadde vervet i hele eller deler av tidsrommet. Hver periode med kjent start og slutt får en egen rad."},
 }
 
 
@@ -25,7 +37,9 @@ def recipes():
     env = ScribuntoEnv()
     for name, (base, columns) in PRESETS.items():
         mode = "infoboks" if name.startswith("Infoboks") else "tabell"
-        args = {"grunnlag": base}
+        if name == "Verk_i_punktliste":
+            mode = "forHver"
+        args = {"grunnlag": base, **COLLECTIONS.get(name, {})}
         args.update({f"kolonne{i}": c for i, c in enumerate(columns.split(), 1)})
         call = "{{#invoke:WikidataOppskrift|" + mode + "".join(f"\n|{k}={v}" for k, v in args.items())
         preview = env.invoke("Modul:WikidataOppskrift", mode, args={**args, "visning": "templatedata"})

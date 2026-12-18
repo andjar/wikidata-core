@@ -65,6 +65,8 @@ local kilde = require('Modul:WikidataKjerne/kilde')
 local utvalg = require('Modul:WikidataKjerne/utvalg')
 local formater = require('Modul:WikidataKjerne/formater')
 local definisjon = require('Modul:WikidataKjerne/definisjon')
+local samling = require('Modul:WikidataKjerne/samling')
+local tidsutvalg = require('Modul:WikidataKjerne/tidsutvalg')
 
 -- Skjema --------------------------------------------------------------------------------------------
 
@@ -105,6 +107,7 @@ local SKJEMA = {
 			felt = {
 				egenskap = 'string', hvor = 'table', rang = { verdier = { 'beste', 'alle' } },
 				kilde = 'string', behandle = 'string', utenKvalifikator = 'string',
+				tidsregel = 'string', radtype = { verdier = { 'utsagn', 'element' } }, kandidater = 'boolean',
 			},
 		},
 		deltabeller = { felt = { egenskap = 'string', klasse = 'string', tittel = 'string' } },
@@ -165,6 +168,7 @@ local function kontrollerInnhold(def, domene, navn)
 	end
 	local rader = def.rader or {}
 	if not rader.egenskap then feil('rader.egenskap mangler') end
+	if rader.tidsregel and not tidsutvalg.type(rader.tidsregel) then feil('Ukjent tidsregel.') end
 	if rader.kilde and not domeneFunksjon(domene, 'radkilder', rader.kilde) then
 		feil('rader.kilde: domenemodulen har ingen radkilde «' .. rader.kilde .. '»')
 	end
@@ -404,6 +408,13 @@ end
 --- Henter radene: utsagnene `rader.egenskap` på elementet (eller elementene fra en radkilde),
 -- sortert og eventuelt etterbehandlet. Returnerer rader eller nil, feilmelding.
 local function hentRader(def, qid, ctx)
+	local tid, feil
+	if def.rader.tidsregel then
+		tid, feil = tidsutvalg.les(def.rader.tidsregel, ctx.args)
+		if not tid then return nil, feil end
+	elseif def.rader.kandidater and (ctx.args.dato or ctx.args.fra or ctx.args.til) then
+		return nil, 'Velg en tidsregel i oppskriften før du oppgir datoer.'
+	end
 	local elementer, ekstraHvor = { qid }, nil
 	if def.rader.kilde then
 		local res, feil = domeneFunksjon(ctx.domene, 'radkilder', def.rader.kilde)(ctx)
@@ -414,35 +425,43 @@ local function hentRader(def, qid, ctx)
 	if ekstraHvor then
 		hvor = definisjon.slaaSammen(hvor or {}, ekstraHvor)
 	end
-	local sortering = sorteringsSpec(def)
-	local spec = {
-		property = def.rader.egenskap,
+	local rader, usikre, tvetydige = samling.rader(elementer, {
+		property = def.rader.egenskap, hvor = hvor, rang = def.rader.rang,
 		utenKvalifikator = def.rader.utenKvalifikator,
-		kilde = ctx.krevKilde and 'krev' or nil,
-		hvor = hvor,
-		rang = def.rader.rang or 'beste',
-		velg = 'alle',
-		-- Med ett element sorterer utvalg; med flere sorteres de samlede radene nedenfor
-		sorter = (#elementer == 1) and sortering or nil,
-	}
-	local rader = {}
-	for _, el in ipairs(elementer) do
-		for _, gruppe in ipairs(utvalg.utvalg(el, spec)) do
-			for _, st in ipairs(gruppe.utsagn) do
-				table.insert(rader, { utsagn = st, element = el, egenskap = def.rader.egenskap, felt = {} })
-			end
-		end
+		kilde = ctx.krevKilde and 'krev' or nil, sorter = sorteringsSpec(def),
+	}, tid, def.rader.radtype)
+	if usikre > 0 then
+		mw.addWarning('Kunne ikke avgjøre tidspunktet for ' .. usikre .. ' utsagn. Listen kan være ufullstendig.')
 	end
-	if #elementer > 1 and sortering and #rader > 1 then
-		local utsagn, perUtsagn = {}, {}
-		for i, r in ipairs(rader) do utsagn[i] = r.utsagn; perUtsagn[r.utsagn] = r end
-		local sortert = utvalg.sorterEtterKvalifikator(utsagn, sortering)
-		for i, st in ipairs(sortert) do rader[i] = perUtsagn[st] end
+	if tvetydige > 0 then
+		mw.addWarning('Flere utsagn passer for ' .. tvetydige .. ' elementer. Disse er utelatt. Prøv rad=utsagn.')
 	end
 	if def.rader.behandle then
 		rader = domeneFunksjon(ctx.domene, 'behandlere', def.rader.behandle)(rader, ctx) or rader
 	end
 	return rader
+end
+
+-- Samme utvalg og formatering som for tabeller. Bare malforfatteren kan velge
+-- radmal i oppskriften. Tekst fra Wikidata sendes som ferdig formaterte verdier.
+local function byggListe(def, qid, ctx, liste)
+	local rader, feil = hentRader(def, qid, ctx)
+	if not rader or #rader == 0 then return nil, feil end
+	local ut = {}
+	for _, rad in ipairs(rader) do
+		local args, deler = { qid = rad.element }, {}
+		for _, kol in ipairs(def.kolonner) do
+			local tekst = lagCelle(kol, rad, ctx) or ''
+			args[kol.id] = tekst
+			if tekst ~= '' and kol.id ~= 'kilder' then table.insert(deler, tekst) end
+		end
+		if liste.mal then
+			table.insert(ut, ctx.frame:expandTemplate{ title = liste.mal, args = args })
+		elseif #deler > 0 or (args.kilder and args.kilder ~= '') then
+			table.insert(ut, '* ' .. table.concat(deler, ' – ') .. (args.kilder or ''))
+		end
+	end
+	if #ut > 0 then return table.concat(ut, '\n') end
 end
 
 -- Én tabell -----------------------------------------------------------------------------------------
@@ -545,7 +564,7 @@ end
 
 --- Lager en tabell eller en serie tabeller. Eksempelvis gir {{#invoke:Tabell/motor|vis|løp}}
 -- resultatene for løpet som er knyttet til siden.
-function p.vis(frame, oppskrift)
+function p.vis(frame, oppskrift, liste)
 	local navn = mw.text.trim(tostring(frame.args[1] or ''))
 	local def, domene, problemer = p.lastDefinisjon(oppskrift or navn)
 	definisjon.advar(problemer, 'Modul:Tabell/' .. navn)
@@ -600,7 +619,8 @@ function p.vis(frame, oppskrift)
 		end
 		innhold = #ut > 0 and table.concat(ut, '\n\n') or (def.tom or '')
 	else
-		local tabell, feil = byggTabell(def, qid, ctx)
+		local bygg = liste and byggListe or byggTabell
+		local tabell, feil = bygg(def, qid, ctx, liste)
 		innhold = tabell or (feil and feilmelding(feil)) or def.tom or ''
 		if tabell and def.fotnote then
 			table.insert(fotnoter, 1, kjerne.formaterMal(def.fotnote, qid))
@@ -638,7 +658,8 @@ function p.dok(frame, oppskrift)
 	local rader = def.rader or {}
 	local ut = {
 		definisjon.dokProblemer(problemer) .. (def.beskrivelse and (def.beskrivelse .. '\n\n') or '')
-			.. 'Tabellen bygger på utsagn om [[d:Property:' .. tostring(rader.egenskap) .. '|' .. tostring(rader.egenskap) .. ']].'
+			.. 'Opplysningene kommer fra utsagn om [[d:Property:' .. tostring(rader.egenskap) .. '|' .. tostring(rader.egenskap) .. ']].'
+			.. (rader.tidsregel and (' Tidsregel «' .. rader.tidsregel .. '».') or '')
 			.. (rader.kilde and (' Funksjonen «' .. rader.kilde .. '» finner elementene.') or '')
 			.. (def.deltabeller and (' Hver del får sin egen tabell (' .. (def.deltabeller.egenskap or 'P527')
 				.. (def.deltabeller.klasse and (', P31 = ' .. def.deltabeller.klasse) or '') .. ').') or '')

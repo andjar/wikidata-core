@@ -139,6 +139,8 @@ Prøv gjerne `{{Svømming stafett|qid=Q117156585}}` for å se en ferdig tabell m
 
 Malene ser etter medaljer i P166. Hvis du har kontrollert at alle resultatene gjelder finaler, kan du også la plasseringene telle med ved å skrive `bruk_plassering=ja`. Bruk `klasse=Q…` for å velge konkurranseklasse (P2094). Medaljer uten kjent delegasjon kan mangle i landets samlede resultat.
 
+Vil du vise hvem som spilte for et lag på en bestemt dato, eller bruke samme liste til både en tabell og en punktliste? [Prøv malene for lagspillere, verv og verk](samlinger.md).
+
 ## Lag en bibliografi med en dataside
 
 Prøv først `{{Infoboks bok|qid=Q669694}}`. Her ser du forfatteren av *Et dukkehjem*. Hvordan går du motsatt vei og finner verkene til Henrik Ibsen?

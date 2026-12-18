@@ -14,6 +14,7 @@ NAMES = {
     "Datoside_radmal": "Datoside/radmal", "Datoside_sporring": "Datoside/spørring",
     "Datoside_data": "Datoside/data/<YYYY-MM-DD>", "Wikidataindeks_rad": "Wikidataindeks/rad",
     "Utgivelser_etter_aar": "Utgivelser etter år", "Infoboks_prove": "Infoboks prøve",
+    "Wikidataindeks_P54": "Wikidataindeks/P54/<QID>/<YYYY-MM-DD>",
     **{f"Wikidataindeks_{p}": f"Wikidataindeks/{p}/<QID>" for p in ("P50", "P131", "P629")},
 }
 MODELS = {".wikitext": "wikitext", ".css": "sanitized-css", ".lua": "Scribunto", ".json": "json"}
@@ -52,7 +53,7 @@ def build(output):
         files[path] = content.encode("utf-8")
         manifest.append(dict(title=title, model=model, file=path, sha256=hashlib.sha256(files[path]).hexdigest()))
     files["manifest.json"] = json.dumps(dict(version=version, pages=manifest), ensure_ascii=False, indent=2).encode()
-    for doc in ("ATTRIBUTION.md", "docs/pilot.md", "docs/oppskrifter.md", "docs/architecture.md"):
+    for doc in ("ATTRIBUTION.md", "docs/pilot.md", "docs/oppskrifter.md", "docs/samlinger.md", "docs/architecture.md"):
         files[doc] = (ROOT / doc).read_bytes()
     output.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(output, "w") as archive:

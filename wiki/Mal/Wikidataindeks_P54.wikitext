@@ -1,0 +1,27 @@
+{{Wikidata list
+|sparql=SELECT ?item ?gruppe ?dato (COUNT(DISTINCT ?x) AS ?antall)
+  (GROUP_CONCAT(DISTINCT COALESCE(?par, ""); separator=" ") AS ?liste)
+WHERE {
+  BIND(wd:{{SUBPAGENAME:{{NAMESPACE}}:{{BASEPAGENAME}}}} AS ?item)
+  BIND("{{SUBPAGENAME}}" AS ?dato)
+  BIND(STRAFTER(STR(?item), "entity/") AS ?gruppe)
+  BIND(xsd:integer(SUBSTR(?dato, 1, 4)) AS ?aar)
+  OPTIONAL {
+    ?x p:P54 ?utsagn .
+    ?utsagn ps:P54 ?item .
+    FILTER NOT EXISTS { ?utsagn wikibase:rank wikibase:DeprecatedRank }
+    ?utsagn pq:P580 ?fra .
+    ?utsagn pq:P582 ?til .
+    FILTER(COALESCE(YEAR(?fra) <= ?aar, true))
+    FILTER(COALESCE(YEAR(?til) >= ?aar, true))
+    BIND(CONCAT(STRAFTER(STR(?x), "entity/"), "@P54") AS ?par)
+  }
+}
+GROUP BY ?item ?gruppe ?dato
+|columns=?gruppe:gruppe,?dato:dato,?antall:antall,?liste:liste
+|row_template=Wikidataindeks/rad
+|skip_table=true
+|freq=7
+|sparql_endpoint=wdqs-v2
+}}
+{{Wikidata list end}}

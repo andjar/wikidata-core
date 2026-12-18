@@ -5,6 +5,8 @@ A shared Wikidata toolkit for Wikipedia infoboxes, tables, date pages and runnin
 | Start here | Guide |
 |---|---|
 | Make a template without Lua | [Norske oppskrifter](docs/oppskrifter.md) · [On-wiki help](wiki/Hjelp_Wikidataoppskrift.wikitext) |
+| Show team membership, officeholders or works as a list | [Samlinger og tidsrom](docs/samlinger.md) |
+
 | Try Listeria and Datoside or plan a migration | [Prøvedrift og tilbakeføring](docs/pilot.md) · [60-article inventory](reports/parameter-audit.json) |
 | Extend the core or port it to another wiki | [Integration guide](docs/architecture.md) · [Norwegian maintainer guide](docs/vedlikeholderguide.md) |
 | Review the release | [Changes](CHANGELOG.md) · [Source history and licensing](ATTRIBUTION.md) |
