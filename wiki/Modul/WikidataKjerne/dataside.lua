@@ -1,22 +1,34 @@
 -- Listeria finner elementer som kan passe. Malen må sjekke utsagnene på Wikidata på nytt.
-local p = {}
+local indeks = require('Modul:WikidataKjerne/indeks')
+local p = { nokkel = indeks.nokkel }
 local function varsel(tekst)
 	if mw.addWarning then mw.addWarning('Wikidataindeks: ' .. tekst) end
 end
 
 --- Leser alle kall til radmalen på én side. Bruk navngitte parametre uten andre malkall
 -- inni. Ved feil får du nil og en forklaring. Den eldre /radmal kan hoppe over ugyldige rader.
-function p.rader(side, mal)
+local function lesRader(side, mal, automatisk)
 	local t = mw.title.new(side)
 	local tekst = t and t:getContent()
-	if not tekst then return nil, 'fant ikke datasiden' end
+	if not tekst then return nil, 'fant ikke datasiden ' .. side end
 	tekst = tekst:gsub('<!%-%-.-%-%->', ''):gsub('<nowiki[^>]*>.-</nowiki>', '')
 	local rader = {}
 	-- Tell også påbegynte rader som ikke kan leses av mønsteret nedenfor.
-	local antall = 0
-	for navn in tekst:gmatch('{{%s*([^{}|]-)%s*|') do
-		if navn == mal then antall = antall + 1 end
+	local antall, format = 0, nil
+	for navn in tekst:gmatch('{{%s*([^{}|]-)%s*[|}]') do
+		if automatisk and navn:match('^Wikidataindeks/v%d+$') and navn ~= 'Wikidataindeks/v1' then
+			return nil, 'ukjent versjon på ' .. side
+		end
+		if navn == mal or (automatisk and (navn == 'Wikidataindeks/v1' or navn == 'Wikidataindeks/rad'
+			or navn == 'Datoside/radmal')) then
+			if format and navn ~= format then return nil, 'ulike radformater på ' .. side end
+			format, antall = navn, antall + 1
+		end
 	end
+	if format and format ~= mal and format ~= 'Wikidataindeks/v1' then
+		return nil, 'feil radmal på ' .. side
+	end
+	mal = format or mal
 	for navn, kropp in tekst:gmatch('{{%s*([^{}|]-)%s*(|[^{}]-)}}') do
 		if navn == mal then
 			local rad, ugyldig = {}, false
@@ -33,6 +45,12 @@ function p.rader(side, mal)
 	end
 	if mal ~= '/radmal' and antall ~= #rader then return nil, 'ufullstendig rad i ' .. side end
 	if #rader == 0 then return nil, 'ingen lesbare rader i ' .. side end
+	return rader, nil, mal
+end
+
+function p.rader(side, mal)
+	local rader, feil = lesRader(side, mal)
+	if not rader then return nil, feil end
 	return rader
 end
 
@@ -67,73 +85,77 @@ function p.embeter(side, kid)
 	return funnet
 end
 
---- Deler for eksempel Q333@P39:P580 i Q333 og P39:P580. En Q-ID kan stå alene.
--- En ugyldig nøkkel gir nil.
-function p.nokkel(s)
-	local q, sti = s:match('^(Q[1-9]%d*)@(.+)$')
-	if not q then return s:match('^Q[1-9]%d*$') end
-	if sti:match('^P[1-9]%d*$') or sti:match('^P[1-9]%d*:P[1-9]%d*$') then return q, sti end
+-- Behold gruppene selv om samme element dukker opp i flere av dem.
+local function leggTil(resultat, gruppe, kandidat)
+	local id, sti = kandidat.element, kandidat.sti
+	local it = resultat.elementer[id]
+	if not it then
+		it = { qid = id, classes = {}, grupper = {}, props = {}, propOrder = {} }
+		resultat.elementer[id] = it
+		table.insert(resultat.orden, id)
+	end
+	if not it.grupper[gruppe] then
+		it.grupper[gruppe] = {}
+		table.insert(it.classes, gruppe)
+	end
+	it.grupper[gruppe][sti or '*'] = true
+	if sti and not it.props[sti] then
+		it.props[sti] = true
+		table.insert(it.propOrder, sti)
+	end
 end
 
---- Leser én dataside eller en liste med sidetitler. Gir en tabell med Q-ID som nøkkel
--- og en liste med ID-ene i den rekkefølgen de først dukket opp. Sjekk grupper[gruppe]
--- for å se hvilke egenskaper som gjelder akkurat der. Ved feil får du nil og en forklaring.
-function p.les(sider, mal, opt)
-	local elementer, orden = {}, {}
-	if type(sider) == 'string' then sider = { sider } end
-	if not sider or #sider == 0 then return nil, 'mangler dataside' end
-	for _, side in ipairs(sider) do
-		local rader, feil = p.rader(side, mal or 'Wikidataindeks/rad')
-		if not rader then return nil, feil end
-		for _, rad in ipairs(rader) do
-			local gruppe = rad.gruppe or rad.kid
-			if not gruppe or not gruppe:match('^Q[1-9]%d*$') or not rad.liste then
-				return nil, 'ugyldig gruppe eller liste i ' .. side
+local function lesSide(resultat, side, mal, opt)
+	local rader, feil, format = lesRader(side, mal, true)
+	if not rader then return feil end
+	local v1 = format == 'Wikidataindeks/v1'
+	local forste, grupper = rader[1], {}
+	local info = { side = side, format = format, tom = true, utdatert = false }
+	for _, rad in ipairs(rader) do
+		local lest, problem = indeks.lesRad(rad, format, opt)
+		if not lest then return problem .. ' på ' .. side end
+		if v1 then
+			for _, k in ipairs({ 'type', 'egenskap', 'tidsregel', 'dato', 'fra', 'til' }) do
+				if rad[k] ~= forste[k] then return 'ulike utvalg på ' .. side end
+				info[k] = rad[k]
 			end
-			-- En liste som boten avgrenset til én dato, kan mangle treff for andre datoer.
-			if opt and gruppe == opt.gruppe and rad.dato and rad.dato ~= opt.dato then
-				return nil, 'datasiden gjelder en annen dato. Kontroller dato og data.'
-			end
-			if rad.gyldig_til then
-				local y, m, d = rad.gyldig_til:match('^(%d%d%d%d)%-(%d%d)%-(%d%d)$')
-				local maks = y and require('Modul:WikidataKjerne/dato').dagerIMaaned(tonumber(y), tonumber(m))
-				if not maks or tonumber(d) < 1 or tonumber(d) > maks then
-					return nil, 'ugyldig utløpsdato i ' .. side
-				end
-			end
-			if rad.gyldig_til and rad.gyldig_til < os.date('!%Y-%m-%d') then
-				varsel('utdatert dataside ' .. side)
-			end
-			local sett, antall = {}, 0
-			for token in rad.liste:gmatch('%S+') do
-				local id, sti = p.nokkel(token)
-				if not id or (mal == 'Datoside/radmal' and not sti) then
-					return nil, 'ugyldig nøkkel i ' .. side
-				end
-				if not sett[id] then sett[id] = true; antall = antall + 1 end
-				local it = elementer[id]
-				if not it then
-					it = { qid = id, classes = {}, grupper = {}, props = {}, propOrder = {} }
-					elementer[id] = it
-					table.insert(orden, id)
-				end
-				if not it.grupper[gruppe] then
-					it.grupper[gruppe] = {}
-					table.insert(it.classes, gruppe)
-				end
-				-- En nøkkel uten sti gjelder alle egenskaper i akkurat denne gruppen.
-				it.grupper[gruppe][sti or '*'] = true
-				if sti and not it.props[sti] then
-					it.props[sti] = true
-					table.insert(it.propOrder, sti)
-				end
-			end
-			if (rad.antall and tonumber(rad.antall) ~= antall) or (antall == 0 and not rad.antall) then
-				return nil, 'feil antall elementer i ' .. side
-			end
+			if grupper[lest.gruppe] then return 'gjentatt gruppe på ' .. side end
+		end
+		grupper[lest.gruppe] = true
+		if rad.gyldig_til and rad.gyldig_til < os.date('!%Y-%m-%d') then info.utdatert = true end
+		for _, kandidat in ipairs(lest.kandidater) do
+			info.tom = false
+			leggTil(resultat, lest.gruppe, kandidat)
 		end
 	end
-	return elementer, orden
+	if v1 and opt.gruppe and not grupper[opt.gruppe] then return 'mangler ønsket gruppe på ' .. side end
+	if info.utdatert then
+		resultat.utdatert = true
+		varsel('utdatert dataside ' .. mw.text.nowiki(side))
+	end
+	table.insert(resultat.sider, info)
+end
+
+--- Gir én samlet indeks med status per side. En feil avbryter hele lesingen.
+function p.hent(sider, mal, opt)
+	if type(sider) == 'string' then sider = { sider } end
+	if not sider or #sider == 0 then return nil, 'mangler dataside' end
+	if mal == 'Datoside/radmal' and not (opt and opt.type) then
+		opt = { type = 'hendelser', dato = opt and opt.dato }
+	end
+	local resultat = { elementer = {}, orden = {}, sider = {}, utdatert = false }
+	for _, side in ipairs(sider) do
+		local feil = lesSide(resultat, side, mal or 'Wikidataindeks/rad', opt or {})
+		if feil then return nil, feil end
+	end
+	return resultat
+end
+
+--- Behold returverdiene for eldre brukere av leseren.
+function p.les(sider, mal, opt)
+	local resultat, feil = p.hent(sider, mal, opt)
+	if not resultat then return nil, feil end
+	return resultat.elementer, resultat.orden
 end
 
 return p

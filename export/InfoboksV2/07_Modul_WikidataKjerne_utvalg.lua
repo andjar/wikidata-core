@@ -404,6 +404,13 @@ function p.utvalg(qid, spec, injiserteUtsagn, filter)
 	return ut
 end
 
+--- Gjør artikkelens unntak om til et oppslagssett før vi går gjennom kandidatene.
+function p.unntak(tekst)
+	local sett = {}
+	for nokkel in (tekst or ''):gmatch('[^,%s]+') do sett[nokkel] = true end
+	return sett
+end
+
 --- Velger utsagn for én kandidat, uavhengig av hvor elementet ble funnet.
 -- Beholder gruppe og opprinnelig utsagn helt til visningen lager fotnotene.
 -- Kandidatens gruppe er gruppen i indeksen. En feltgruppe kommer fra spec.grupper.
@@ -432,6 +439,7 @@ function p.treff(kandidat, spec, opt)
 				fakta.tidspunkt, fakta.presisjon = datoer[st], datoer[st].precision
 			end
 			fakta.sti, fakta.gruppe, fakta.feltgruppe = sti, kandidat.gruppe, gruppe.gruppe
+			fakta.grupper = kandidat.grupper
 			fakta.konflikt = gruppe.konflikt
 			table.insert(ut, fakta)
 		end

@@ -1,0 +1,9 @@
+{{Wikidata list
+|sparql={{Wikidataindeks/v1/spørring}}
+|columns=?gruppe:gruppe,?type:type,?dato:dato,?antall:antall,?nokler:nokler,?liste:liste
+|row_template=Wikidataindeks/v1
+|skip_table=true
+|freq=7
+|sparql_endpoint=wdqs-v2
+}}
+{{Wikidata list end}}

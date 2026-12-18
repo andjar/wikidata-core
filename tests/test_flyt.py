@@ -64,3 +64,16 @@ def test_last_sourced_measurement_skips_later_unsourced_values():
         "grunnlag": "samling", "relasjon": "P54", "kolonne1": "tidspunkt", "tidsregel": "siste_før",
     }, parent_args=dict(elementer="Q1", qid="Q2", dato="2002-01-01", kun_kildebelagt="ja"))
     assert "2000" in out and "2001" not in out
+
+
+def test_event_calendar_and_precision_apply_to_values_and_qualifiers():
+    env = ScribuntoEnv()
+    time = env.lua.globals().require("Modul:WikidataKjerne/tidsutvalg")
+    for changes, expected in [({}, True), ({"precision": 10}, None),
+                              ({"calendarmodel": "http://www.wikidata.org/entity/Q1985786"}, None)]:
+        date = sn("P580", "time", "2021-12-01")
+        date["datavalue"]["value"].update(changes)
+        for key, statement in [(None, dict(mainsnak=date)),
+                               ("P580", st("P39", "wikibase-item", "Q2", qualifiers={"P580": date}))]:
+            result = time.hendelse(env.to_lua(statement), key, 20211201)
+            assert (result[0] if isinstance(result, tuple) else result) is expected

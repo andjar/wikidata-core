@@ -428,6 +428,7 @@ local function hentRader(def, qid, ctx)
 	local rader, usikre, tvetydige, eksempel = samling.rader(elementer, {
 		property = def.rader.egenskap, hvor = hvor, rang = def.rader.rang,
 		utenKvalifikator = def.rader.utenKvalifikator,
+		utelat = def.rader.kandidater and utvalg.unntak(ctx.args.utelat_hendelse) or nil,
 		kilde = ctx.krevKilde and 'krev' or nil, sorter = sorteringsSpec(def),
 	}, tid, def.rader.radtype)
 	if usikre > 0 then
@@ -573,9 +574,9 @@ function p.vis(frame, oppskrift, liste)
 		visTittel = args.tittel ~= 'nei',
 		rediger = args.rediger ~= 'nei',
 	}
-	--- Sporingskategori (bare i artikler, og ikke når et annet element er valgt med qid=)
-	function ctx.kategori(katNavn)
-		if erArtikkel and not info.egendefinert and katNavn and not katSett[katNavn] then
+	--- Feil på en dataside angår artikkelen også når malen har en egen Q-ID.
+	function ctx.kategori(katNavn, gjelderSiden)
+		if erArtikkel and (gjelderSiden or not info.egendefinert) and katNavn and not katSett[katNavn] then
 			katSett[katNavn] = true
 			table.insert(kategorier, '[[Kategori:' .. katNavn .. ']]')
 		end

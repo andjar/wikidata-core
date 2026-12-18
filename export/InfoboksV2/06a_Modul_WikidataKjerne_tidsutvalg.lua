@@ -78,6 +78,12 @@ end
 -- Ved siste_før får vi også dagen vi skal sammenligne med andre treff.
 function p.passer(st, tid)
 	local regel, fra, til = tid.regel, tid.fra, tid.til
+	if regel == 'hendelse_på' then
+		-- En rad viser hele P585-feltet. Ikke vis andre datoer som del av treffet.
+		if #snak.kvalifikatorer(st, 'P585') ~= 1 then return nil end
+		local passer = p.hendelse(st, 'P585', fra)
+		return passer
+	end
 	if regler[regel] == 'tidspunkt' then
 		local a, b = grenser(st, 'P585')
 		if not a then return nil end
@@ -90,9 +96,6 @@ function p.passer(st, tid)
 		elseif regel == 'siste_før' then
 			if a > til then return false end
 			if a == b then return true, a end
-		else
-			if b < fra or a > til then return false end
-			if a == b then return true end
 		end
 		return nil
 	end

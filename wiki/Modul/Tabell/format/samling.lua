@@ -10,14 +10,15 @@ function M.radkilder.indeks(ctx)
 	local opt = { data = ctx.args.data }
 	if ctx.def.rader.kandidater then
 		opt.elementer, opt.utelat = ctx.args.elementer, ctx.args.utelat
-		local regel = ctx.def.rader.tidsregel
-		if regel == 'på_dato' or regel == 'hendelse_på' then opt.dato = ctx.args.dato end
+		opt.tidsregel = ctx.def.rader.tidsregel
+		opt.dato, opt.fra, opt.til = ctx.args.dato, ctx.args.fra, ctx.args.til
 	end
-	local kandidater, feil = samling.finn(ctx.qid, ctx.def.rader.egenskap, opt)
+	local kandidater, feil, indeks = samling.finn(ctx.qid, ctx.def.rader.egenskap, opt)
 	if not kandidater then
-		ctx.kategori('Wikidataindekser med feil')
+		ctx.kategori('Wikidataindekser med feil', true)
 		return nil, kjerne.rensTekst(feil)
 	end
+	if indeks and indeks.utdatert then ctx.kategori('Utdaterte Wikidataindekser', true) end
 	return { elementer = kandidater, hvor = { verdi = ctx.qid } }
 end
 

@@ -1,0 +1,37 @@
+<includeonly>SELECT ?item ?gruppe ?type ?dato (COUNT(DISTINCT ?x) AS ?antall)
+  (COUNT(DISTINCT ?par) AS ?nokler)
+  (GROUP_CONCAT(DISTINCT COALESCE(?par, ""); separator=" ") AS ?liste)
+WHERE {
+  {
+    ?v wikibase:timeValue "{{{1|{{SUBPAGENAME}}}}}T00:00:00Z"^^xsd:dateTime ;
+       wikibase:timeCalendarModel wd:Q1985727 ;
+       wikibase:timePrecision ?prec .
+    FILTER(?prec >= 11)
+    {
+      ?st ?psv ?v .
+      ?prop wikibase:statementValue ?psv .
+    } UNION {
+      ?st ?pqv ?v .
+      ?qual wikibase:qualifierValue ?pqv .
+    }
+    ?prop wikibase:claim ?p ;
+          wikibase:propertyType ?ptype .
+    FILTER(?ptype NOT IN (wikibase:Quantity, wikibase:ExternalId))
+    FILTER(?prop NOT IN (wd:P131, wd:P17, wd:P150, wd:P47))
+    ?x ?p ?st .
+    FILTER NOT EXISTS { ?st wikibase:rank wikibase:DeprecatedRank }
+    ?art schema:about ?x ; schema:isPartOf <https://{{SERVERNAME}}/> .
+    OPTIONAL { ?x wdt:P31 ?klasse }
+    BIND(COALESCE(?klasse, wd:Q35120) AS ?item)
+    BIND(CONCAT(STRAFTER(STR(?x), "entity/"), "@", STRAFTER(STR(?prop), "entity/"),
+         IF(BOUND(?qual), CONCAT(":", STRAFTER(STR(?qual), "entity/")), "")) AS ?par)
+  } UNION {
+    BIND(wd:Q35120 AS ?item)
+  }
+  BIND(STRAFTER(STR(?item), "entity/") AS ?gruppe)
+  BIND("hendelser" AS ?type)
+  BIND("{{{1|{{SUBPAGENAME}}}}}" AS ?dato)
+}
+GROUP BY ?item ?gruppe ?type ?dato</includeonly><noinclude>
+Søket gjelder en gregoriansk dato. Q35120 samler elementer uten kjent klasse og gir en rad med to nuller når søket ikke finner noe. Bruk malen i feltet <code>sparql</code> på datasiden. Datoen er siste del av sidetittelen.
+</noinclude>

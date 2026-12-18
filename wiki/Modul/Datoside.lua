@@ -4,6 +4,7 @@
 --
 -- ListeriaBot vedlikeholder en dataside per dato, med én rad per Wikidata-klasse:
 --   {{Datoside/radmal|kid=Q5|antall=9|liste=Q111@P569 Q222@P570 Q333@P39:P580 …}}
+--   {{Wikidataindeks/v1|type=hendelser|gruppe=Q5|dato=1983-02-19|antall=1|nokler=1|liste=Q333@P39:P580}}
 -- «Q333@P39:P580» betyr at datoen er kvalifikatoren P580 på et P39-utsagn.
 -- Denne modulen klassifiserer elementene (Modul:Datoside/typer), fordeler dem
 -- på seksjoner og lar en undermodul per type lage presentasjonen
@@ -301,17 +302,20 @@ function p.side(frame)
 	dataPage = dataPage or (DATA_PREFIX .. iso)
 	local sider = {}
 	for side in dataPage:gmatch('[^,]+') do table.insert(sider, trim(side)) end
-	local items, order = indeks.les(sider, 'Datoside/radmal')
-	if not items then
-		out[#out + 1] = '<span class="error">Datoside: ' .. kjerne.rensTekst(order) .. '.</span>'
-		items, order = {}, {}
+	local data, feil = indeks.hent(sider, 'Datoside/radmal', { type = 'hendelser', dato = iso })
+	if not data then
+		out[#out + 1] = '<span class="error">Datoside: ' .. kjerne.rensTekst(feil) .. '.</span>'
+		cats['Wikidataindekser med feil'] = true
+		data = { elementer = {}, orden = {} }
+	elseif data.utdatert then
+		cats['Utdaterte Wikidataindekser'] = true
 	end
+	local items, order = data.elementer, data.orden
 
 	-- Elementer som allerede er lenket i sidens kildetekst (også i manuelt
 	-- innhold), og elementer som skal utelates
 	local linkedSet = args.erstatning == 'eksplisitt' and {} or collectLinks({ title:getContent() })
-	local skjult = {}
-	for k in (args.utelat_hendelse or ''):gmatch('[^,%s]+') do skjult[k] = true end
+	local skjult = utvalg.unntak(args.utelat_hendelse)
 	local excluded = {}
 	for q in (args.utelat or ''):gmatch('Q%d+') do excluded[q] = true end
 
@@ -340,7 +344,7 @@ function p.side(frame)
 				if sec then
 					local main, qual = splitKey(prop)
 					local personTreff
-					local treff, antall = utvalg.treff({ element = qid, sti = prop }, {
+					local treff, antall = utvalg.treff({ element = qid, sti = prop, grupper = it.grupper }, {
 						property = main, rang = 'alle', velg = 'alle',
 						kilde = args.kun_kildebelagt == 'ja' and 'krev' or nil,
 					}, filter)

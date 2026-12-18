@@ -19,7 +19,7 @@ function p.finn(gruppe, pid, opt)
 	opt = opt or {}
 	local ekstra, utelat = ider(opt.elementer), ider(opt.utelat)
 	if not ekstra or not utelat then return nil, 'Bruk Q-ID-er i elementer og utelat.' end
-	local ut, sett = {}, {}
+	local ut, sett, indeks = {}, {}, nil
 	for _, id in ipairs(utelat) do sett[id] = true end
 	local function leggTil(id)
 		if not sett[id] then
@@ -33,15 +33,19 @@ function p.finn(gruppe, pid, opt)
 		for side in (opt.data or standard):gmatch('[^,]+') do
 			table.insert(sider, mw.text.trim(side))
 		end
-		local liste, orden = dataside.les(sider, nil, { gruppe = gruppe, dato = opt.dato })
-		if not liste then return nil, orden end
-		for _, id in ipairs(orden) do
-			local stier = liste[id].grupper[gruppe]
+		local feil
+		indeks, feil = dataside.hent(sider, nil, {
+			type = 'relasjon', gruppe = gruppe, egenskap = pid, tidsregel = opt.tidsregel,
+			dato = opt.dato, fra = opt.fra, til = opt.til,
+		})
+		if not indeks then return nil, feil end
+		for _, id in ipairs(indeks.orden) do
+			local stier = indeks.elementer[id].grupper[gruppe]
 			if stier and (stier['*'] or stier[pid]) then leggTil(id) end
 		end
 	end
 	for _, id in ipairs(ekstra) do leggTil(id) end
-	return ut
+	return ut, nil, indeks
 end
 
 --- Eldre kall som bare trenger ID-ene.

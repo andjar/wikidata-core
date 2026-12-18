@@ -14,6 +14,12 @@ NAMES = {
     "Datoside_radmal": "Datoside/radmal", "Datoside_sporring": "Datoside/spørring",
     "Datoside_data": "Datoside/data/<YYYY-MM-DD>", "Wikidataindeks_rad": "Wikidataindeks/rad",
     "Utgivelser_etter_aar": "Utgivelser etter år", "Infoboks_prove": "Infoboks prøve",
+    "Wikidataindeks_v1": "Wikidataindeks/v1",
+    "Wikidataindeks_v1_dato": "Wikidataindeks/v1/dato/<YYYY-MM-DD>",
+    "Wikidataindeks_v1_sporring": "Wikidataindeks/v1/spørring",
+    "Wikidataindeks_v1_P50": "Wikidataindeks/v1/P50/<QID>",
+    "Wikidataindeks_v1_P54": "Wikidataindeks/v1/P54/<QID>/<YYYY-MM-DD>",
+    "Wikidataindeks_v1_P39": "Wikidataindeks/v1/P39/<QID>/<FRA>/<TIL>",
     "Wikidataindeks_P54": "Wikidataindeks/P54/<QID>/<YYYY-MM-DD>",
     **{f"Wikidataindeks_{p}": f"Wikidataindeks/{p}/<QID>" for p in ("P50", "P131", "P629")},
 }

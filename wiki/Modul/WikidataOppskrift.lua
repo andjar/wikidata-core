@@ -263,6 +263,8 @@ local function bygg(frame, erBoks, liste)
 				td.params.qid.description = 'Oppgi Q-ID for elementet som opplysningene skal vise til, for eksempel laget eller vervet.'
 				td.params.elementer = { label = 'Elementer', type = 'line', description = 'Oppgi Q-ID-er med mellomrom. Bruk data i tillegg for å supplere en dataside.' }
 				td.params.utelat = { label = 'Utelat elementer', type = 'line', description = 'Oppgi Q-ID-ene som skal utelates.' }
+				td.params.utelat_hendelse = { label = 'Utelat enkeltutsagn', type = 'line',
+					description = 'Oppgi ID-en til ett utsagn eller en nøkkel som Q11571@P54. Skill flere med mellomrom.' }
 				if tidsutvalg.type(a.tidsregel) == 'periode' then
 					td.params.fra = { label = 'Første dag (ÅÅÅÅ-MM-DD)', type = 'date', required = true }
 					td.params.til = { label = 'Siste dag (ÅÅÅÅ-MM-DD)', type = 'date', required = true }

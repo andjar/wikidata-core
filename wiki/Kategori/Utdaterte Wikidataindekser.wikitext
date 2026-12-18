@@ -1,0 +1,2 @@
+__HIDDENCAT__
+Her finner du artikler som bruker en dataside der fristen i <code>gyldig_til</code> har gått ut. Sjekk når ListeriaBot sist fullførte søket, og om spørringen fortsatt gir riktige treff.
