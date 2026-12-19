@@ -83,11 +83,14 @@ local function boks(a)
 	for _, felt in ipairs(numre(a, 'felt', standard)) do
 		if felt.id == 'bilde' then
 			skjema.bilde = { property = 'P18', param = { 'bilde' }, tekst = { 'bildetekst' }, bredde = { 'bildestørrelse' } }
+		elseif felt.id == 'kart' then
+			-- Koordinater (P625) og kart vises nederst, uansett nummer.
+			skjema.kart = { standardZoom = 15 }
 		else
 			table.insert(skjema.rader, hentFelt(felt.id, a, felt.n))
 		end
 	end
-	sjekk(#skjema.rader > 0, 'Legg til minst ett felt med felt1=…')
+	sjekk(#skjema.rader > 0 or skjema.kart, 'Legg til minst ett felt med felt1=…')
 	return skjema
 end
 
@@ -106,8 +109,13 @@ local function samlingsrader(a, sam)
 		sjekk(a.relasjon and a.relasjon:match('^P[1-9]%d*$'), 'Oppgi en relasjon, for eksempel relasjon=P39.')
 		sjekk(not a.rad or a.rad == 'element' or a.rad == 'utsagn', 'Velg rad=element eller rad=utsagn.')
 		sjekk(not a.tidsregel or tidsutvalg.type(a.tidsregel), 'Ukjent tidsregel.')
+		local aapen = a['åpen_slutt']
+		sjekk(not aapen or aapen == 'ja' or aapen == 'nei', 'Skriv åpen_slutt=ja eller nei.')
+		local tidstype = tidsutvalg.type(a.tidsregel)
+		sjekk(aapen ~= 'ja' or tidstype == 'dato' or tidstype == 'periode',
+			'åpen_slutt=ja krever tidsregel=på_dato, overlapper eller i_periode.')
 		return { egenskap = a.relasjon, rang = 'alle', kilde = 'indeks',
-			tidsregel = a.tidsregel, radtype = a.rad or 'utsagn' }
+			tidsregel = a.tidsregel, radtype = a.rad or 'utsagn', aapenSlutt = aapen == 'ja' or nil }
 	end
 	-- Velg ett utsagn per verk, utgave eller bygning etter at målet er kontrollert.
 	return { egenskap = sam[1], rang = 'beste', velg = 'beste', kilde = 'indeks', behandle = a.grunnlag }
@@ -200,7 +208,7 @@ local function bygg(frame, erBoks, liste)
 		if type(k) == 'string' and mw.text.trim(v) ~= '' then
 			local kjent = k == 'grunnlag' or k == 'tittel' or k == 'visning'
 				or (liste and k == 'mal')
-				or (generell and (k == 'beskrivelse' or k == 'relasjon' or k == 'tidsregel'
+				or (generell and (k == 'beskrivelse' or k == 'relasjon' or k == 'tidsregel' or k == 'åpen_slutt'
 					or k == 'rad' or k:match('^kvalifikator%d+$')))
 				or (not erBoks and (k == 'sorter' or k == 'synkende'))
 				or k:match('^etikett%d+$') or k:match('^format%d+$')
@@ -222,7 +230,7 @@ local function bygg(frame, erBoks, liste)
 			sjekk(n:match('^[1-9]%d*$') and tonumber(n) <= 100, 'Velg nummer mellom 1 og 100.')
 			local id = a[(erBoks and 'felt' or 'kolonne') .. n]
 			sjekk(id, 'Angi felt eller kolonne for ' .. k)
-			sjekk(id ~= 'bilde' or k == 'felt' .. n, 'Bruk bilde uten ekstra feltvalg.')
+			sjekk((id ~= 'bilde' and id ~= 'kart') or k == 'felt' .. n, 'Bruk bilde og kart uten ekstra feltvalg.')
 		end
 	end
 	local motor = require(erBoks and 'Modul:Infoboks/motor' or 'Modul:Tabell/motor')

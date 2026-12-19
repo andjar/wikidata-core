@@ -76,9 +76,20 @@ local function behold(rader, godta)
 	return ut
 end
 
+-- Q-nummer som tall: «Q9» før «Q10».
+local function qNummer(id) return tonumber(id:match('%d+')) or 0 end
+
 function M.behandlere.bygninger(rader, ctx)
 	local ut = behold(rader, function(id) return erBygning(id, ctx) end)
-	table.sort(ut, function(a, b) return a.element < b.element end)
+	-- Alfabetisk etter navn. Leseren kan sortere på andre kolonner i tabellen.
+	local navn = {}
+	for _, rad in ipairs(ut) do
+		navn[rad.element] = mw.ustring.lower(kjerne.hentEtikettRen(rad.element) or rad.element)
+	end
+	table.sort(ut, function(a, b)
+		if navn[a.element] ~= navn[b.element] then return navn[a.element] < navn[b.element] end
+		return qNummer(a.element) < qNummer(b.element)
+	end)
 	return ut
 end
 
@@ -90,7 +101,7 @@ function M.behandlere.utgivelser(rader, ctx)
 		rad.tid = dato.tilSorteringsNoekkel(treff and treff.verdi)
 	end
 	table.sort(rader, function(a, b)
-		if a.tid == b.tid then return a.element < b.element end
+		if a.tid == b.tid then return qNummer(a.element) < qNummer(b.element) end
 		if a.tid == '' then return false end
 		return b.tid == '' or a.tid < b.tid
 	end)

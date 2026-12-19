@@ -164,6 +164,9 @@ function p.formaterTid(tidVerdi, opt)
 		local aarh = math.floor((d.aar - 1) / 100) * 100
 		if aarh < 0 then aarh = 0 end
 		return string.format(sprak.profil.aarhundre, aarh) .. suffix
+	elseif d.presisjon == 6 and sprak.profil.aartusen then
+		-- Samme konvensjon som for århundrer: +2000 er 2. årtusen (1001–2000).
+		return string.format(sprak.profil.aartusen, math.max(1, math.ceil(d.aar / 1000))) .. suffix
 	end
 	return tostring(d.aar) .. suffix
 end
@@ -344,7 +347,9 @@ function p.lokalTilTidVerdi(tekst)
 	local fortegn = lp.fKr and '-' or '+'
 	local m = lp.maaned or 0
 	local d = (lp.maaned and lp.dag) or 0
-	local pres = (lp.maaned and lp.dag and 11) or (lp.maaned and 10) or (lp.upresis and 7) or 9
+	-- «1850-årene» er et tiår (presisjon 8), «1800-tallet» et århundre (7).
+	local tiaar = lp.upresis and tostring(tekst):lower():find('%d%s*%-%s*årene') ~= nil
+	local pres = (lp.maaned and lp.dag and 11) or (lp.maaned and 10) or (tiaar and 8) or (lp.upresis and 7) or 9
 	return {
 		time = string.format('%s%04d-%02d-%02dT00:00:00Z', fortegn, lp.aarNum, m, d),
 		precision = pres,

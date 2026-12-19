@@ -14,6 +14,12 @@
 		"bildetekst",
 		"bildestørrelse",
 		"alt",
+		"koordinater",
+		"lat",
+		"long",
+		"kart",
+		"karttekst",
+		"zoom",
 		"offisielt navn",
 		"nummer",
 		"fylke",
@@ -56,6 +62,7 @@
 			"P131": "fylke",
 			"P571": "opprettet",
 			"P610": "høyeste_topp",
+			"P625": "koordinater",
 			"P856": "nettsted",
 			"P1082": "innbyggere",
 			"P1448": "offisielt navn",
@@ -91,6 +98,48 @@
 			"type": "line",
 			"description": "Beskriv det viktigste i bildet for lesere som ikke ser det.",
 			"label": "Alt-tekst"
+		},
+		"koordinater": {
+			"suggestedvalues": [
+				"uten"
+			],
+			"type": "line",
+			"description": "La feltet stå tomt for å hente koordinatene fra Wikidata (P625). Skriv for eksempel «59.9133, 10.7389». Skriv «uten» for å skjule koordinatene.",
+			"label": "Koordinater"
+		},
+		"lat": {
+			"aliases": [
+				"breddegrad"
+			],
+			"type": "number",
+			"description": "Breddegrad som desimaltall. Bruk heller «koordinater».",
+			"label": "Breddegrad"
+		},
+		"long": {
+			"aliases": [
+				"lengdegrad"
+			],
+			"type": "number",
+			"description": "Lengdegrad som desimaltall. Bruk heller «koordinater».",
+			"label": "Lengdegrad"
+		},
+		"kart": {
+			"suggestedvalues": [
+				"nei"
+			],
+			"type": "wiki-file-name",
+			"description": "Filnavn på et eget kart. La feltet stå tomt for et interaktivt kart, eller skriv «nei» for å skjule kartet.",
+			"label": "Kart"
+		},
+		"karttekst": {
+			"type": "content",
+			"description": "Tekst under kartet.",
+			"label": "Karttekst"
+		},
+		"zoom": {
+			"type": "number",
+			"description": "Hvor nært det interaktive kartet skal vise, fra 0 (hele verden) til 18.",
+			"label": "Zoom"
 		},
 		"offisielt navn": {
 			"type": "line",

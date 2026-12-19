@@ -8,6 +8,12 @@
 * Use [Wikidataindeks v1](docs/indeksformat.md) for date pages and collections. All six queries automatically count distinct keys per group in `antall`, including zero for empty results. Editors never set it in an article. Refresh the queries and regenerate any two-count prototype rows before switching. The Norwegian mayor mapping stays in the office module.
 * Use explicit exclusions for date events. Review manual entries for duplicates. Collection presets now accept the same additions, exclusions and page overrides.
 * Retire the forwarding medal modules, `datakilde`, `dataside.les`, `samling.kandidater`, `formater.hentRegistry` and `templatedataJson`. Use `Medaljer`, `data`, `dataside.hent`, `samling.finn` and `visning=templatedata` where applicable.
+* Recipes and table definitions can opt in to `åpen_slutt=ja`: an end date of *no value* then counts as an ongoing period up to today. Missing or unknown end dates stay unresolved.
+* Infoboxes can show coordinates and a Kartographer map (`kart` in the schema, `felt=kart` in recipes). The municipality box now reads `koordinater`, `lat`, `long`, `kart`, `karttekst` and `zoom` instead of ignoring them. Images from Wikidata get alt text from their caption (P2096) or the item label.
+* Biographies show the age at death when the article gives a plain local death date.
+* `siste_før` now uses measurements with year or month precision when they are certainly the latest. One old, coarse value no longer hides a newer exact one. Overlapping or undated candidates still leave the element out with a warning.
+* Read index rows whatever the case of the first letter or a `Mal:` prefix on the row template, as MediaWiki does. Old row formats are still rejected.
+* `Wikidatatekst` joins several values as a Norwegian list («A, B og C»). Building lists sort by name. Millennium precision is shown as «2. årtusen», and a local «1850-årene» is read as a decade. Infobox tracking categories have a fixed order.
 * Separate citation style from scoring. Generate the demo and pilot archives from the same sources. A live ListeriaBot trial is still pending.
 
 ## 0.2.0a1 · pilot

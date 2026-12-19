@@ -74,8 +74,21 @@ function p.hendelse(st, kvalifikator, dag)
 	return false
 end
 
+--- Dagens dato (UTC) som tall på formen ÅÅÅÅMMDD.
+function p.iDag()
+	return tonumber(os.date('!%Y%m%d'))
+end
+
+--- Sant når utsagnet har nøyaktig én sluttdato, og den er «ingen verdi» (novalue).
+-- En manglende sluttdato regnes ikke som pågående: den kan like gjerne bare mangle.
+function p.erAapenSlutt(st)
+	local liste = snak.kvalifikatorer(st, 'P582')
+	return #liste == 1 and liste[1].snaktype == 'novalue'
+end
+
 --- Gir true ved sikkert treff, false når utsagnet faller utenfor og nil ved tvil.
--- Ved siste_før får vi også dagen vi skal sammenligne med andre treff.
+-- Med tid.aapenSlutt regnes «ingen verdi» som sluttdato som en pågående periode.
+-- siste_før sammenligner flere utsagn og håndteres i filtrer.
 function p.passer(st, tid)
 	local regel, fra, til = tid.regel, tid.fra, tid.til
 	if regel == 'hendelse_på' then
@@ -93,15 +106,17 @@ function p.passer(st, tid)
 		elseif regel == 'etter' then
 			if a > til then return true end
 			if b <= til then return false end
-		elseif regel == 'siste_før' then
-			if a > til then return false end
-			if a == b then return true, a end
 		end
 		return nil
 	end
 
 	local startMin, startMaks = grenser(st, 'P580')
 	local sluttMin, sluttMaks = grenser(st, 'P582')
+	if not sluttMin and tid.aapenSlutt and p.erAapenSlutt(st) then
+		-- «Ingen verdi» som sluttdato: perioden løper i dag. Om den fortsatt løper
+		-- en dag fram i tid, vet vi ikke, så tidligste slutt er dagens dato.
+		sluttMin, sluttMaks = p.iDag(), 99991231
+	end
 	if startMin and sluttMaks and startMin > sluttMaks then return nil end
 	-- Start kan ikke være senere enn siste mulige slutt, eller omvendt.
 	-- For et verv fra 15. august til «august» er tidligste slutt 15. august.
@@ -119,22 +134,54 @@ function p.passer(st, tid)
 	return nil
 end
 
+--- Siste måling på eller før dagen. En måling med års- eller månedspresisjon har et
+-- tidsrom med mulige dager. Den er bare et problem hvis den kan være nyere enn den
+-- seneste målingen vi er sikre på. En måling uten lesbar dato gjør alltid svaret usikkert.
+local function sisteFoer(utsagn, dag, godta)
+	local kandidater, usikre = {}, 0
+	for _, st in ipairs(utsagn) do
+		if not godta or godta(st) then
+			local a, b = grenser(st, 'P585')
+			if not a then
+				usikre = usikre + 1
+			elseif a <= dag then
+				table.insert(kandidater, { st = st, a = a, b = b, hoy = math.min(b, dag) })
+			end
+		end
+	end
+	if usikre > 0 or #kandidater == 0 then return {}, usikre end
+	-- Den beste kandidaten har senest mulige første dag og ligger helt før søkedagen.
+	local beste
+	for _, k in ipairs(kandidater) do
+		if not beste or k.a > beste.a then beste = k end
+	end
+	if beste.b > dag then return {}, 1 end
+	local treff = {}
+	for _, k in ipairs(kandidater) do
+		if k.a == beste.a and k.b == beste.b then
+			table.insert(treff, k.st)
+		elseif k.hoy >= beste.a then
+			-- Tidsrommene overlapper, så vi vet ikke hvilken måling som er nyest.
+			return {}, 1
+		end
+	end
+	return treff, 0
+end
+
 --- Behold hele utsagnet med kildene. Velg siste tidspunkt separat for hvert element.
 function p.filtrer(utsagn, tid, godta)
-	local treff, usikre, siste = {}, 0, nil
+	if tid.regel == 'siste_før' then return sisteFoer(utsagn, tid.til, godta) end
+	local treff, usikre = {}, 0
 	for _, st in ipairs(utsagn) do
-		local passer, dag = p.passer(st, tid)
-		-- Ved kildekrav skal «siste» velges blant de kildebelagte treffene.
+		local passer = p.passer(st, tid)
+		-- Ved kildekrav teller bare de kildebelagte treffene.
 		if passer ~= false and godta and not godta(st) then passer = false end
 		if passer == nil then
 			usikre = usikre + 1
 		elseif passer then
-			if dag and (not siste or dag > siste) then treff, siste = {}, dag end
-			if not dag or dag == siste then table.insert(treff, st) end
+			table.insert(treff, st)
 		end
 	end
-	-- En udaterbar måling kan være nyere enn den siste vi kjenner.
-	if tid.regel == 'siste_før' and usikre > 0 then return {}, usikre end
 	return treff, usikre
 end
 

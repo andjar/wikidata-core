@@ -16,7 +16,7 @@ Lim inn dette og velg «Forhåndsvisning».
 {{Referanser}}
 ```
 
-Du bør få en infoboks om Operahuset i Oslo, med Snøhetta som arkitekt. Prøv å fjerne linjen med `bilde=uten`. Nå kan malen vise bildet fra Wikidata.
+Du bør få en infoboks om Operahuset i Oslo, med Snøhetta som arkitekt. Prøv å fjerne linjen med `bilde=uten`. Nå kan malen vise bildet fra Wikidata. Bildet får en alt-tekst for lesere som ikke ser det: bildeteksten fra Wikidata (P2096) hvis den finnes, ellers navnet på elementet. Skriv `|alt=` for å gi en bedre beskrivelse selv.
 
 `Q43280` er nummeret til [Operahuset på Wikidata](https://www.wikidata.org/wiki/Q43280). I en artikkel som allerede er knyttet til riktig element, kan du sløyfe hele linjen med `qid`. I sandkassen trenger du den for å fortelle malen hvilken bygning du vil se.
 
@@ -35,7 +35,7 @@ Legg til `|arkitekt=[[Snøhetta (arkitektfirma)|Snøhetta]]` i malen. Da bruker 
 Arkitekt var {{Wikidatatekst|qid=Q43280|felt=arkitekt|reserve=ukjent}}.
 ```
 
-Hvis malen ikke finner noe navn, blir setningen «Arkitekt var ukjent.» Les alltid gjennom setningen med og uten opplysningen. Prøv også med flere arkitekter. Du kan skrive din egen tekst i `verdi=`.
+Hvis malen ikke finner noe navn, blir setningen «Arkitekt var ukjent.» Har bygningen flere arkitekter, skriver malen dem som en vanlig norsk oppramsing: «A, B og C». Les alltid gjennom setningen både med én, flere og ingen verdier, slik at verbet og resten av setningen passer. Du kan skrive din egen tekst i `verdi=`.
 
 ## Lag en ny infoboks
 
@@ -76,6 +76,17 @@ Hvis du bare oppgir `grunnlag`, får du alle feltene i den tilsvarende raden ned
 Sjekk hva opplysningene gjelder. Feltet `kommune` viser det administrative området bygningen tilhører (P131). Det kan være en bydel. Feltet `byggeår` bruker datoen da noe ble opprettet (P571). Et teater kan ha blitt grunnlagt lenge før dagens teaterbygning ble reist.
 
 Du kan også bruke `befolkning`, `areal`, `født`, `død`, `yrke`, `statsborgerskap` og `grunnlagt`. Se [alle feltnavnene](../wiki/Modul/WikidataKjerne/egenskaper.lua).
+
+### Legg til kart
+
+Skriv `|felt5=kart` (eller et annet ledig nummer) for å vise koordinatene og et kart nederst i boksen. Koordinatene hentes fra Wikidata (P625). Kartet lages med Kartographer, så wikien må ha den utvidelsen. I artikkelen kan bidragsyteren
+
+* skrive egne koordinater i `koordinater`, for eksempel `59.9075, 10.7531` eller `59°54′27″N 10°45′11″Ø`, eller bruke `lat` og `long`
+* velge utsnitt med `zoom`, fra 0 (hele jorden) til 18
+* bruke en egen kartfil med `kart=Fil:…` og `karttekst`
+* skjule kartet med `kart=nei`, eller koordinatene og kartet med `koordinater=uten`
+
+Koordinater på andre himmellegemer enn jorden gir ikke kart. Med `kun_kildebelagt=ja` må koordinatene på Wikidata ha en brukbar kilde.
 
 ### Legg til åpningsdato
 

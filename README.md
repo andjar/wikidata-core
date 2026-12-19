@@ -97,10 +97,13 @@ python tools/compare_nowiki.py --articles "Henrik Ibsen" "Edvard Munch" "Oslo" -
   * `dato.lua`: Precision-aware Norwegian dates and age calculations using UTC from `os.date('!*t')`.
   * `navn.lua`: Historical place/institution names (`P1448` + `P580`/`P582`) with ambiguity detection and zero reference leakage.
   * `kilde.lua` selects eligible sources and builds reusable named references. `sitat.lua` formats the citation and its COinS metadata.
-  * `utvalg.lua` & `formater.lua`: 5-step declarative statement filter and extensible formatter registry.
+  * `utvalg.lua` & `formater.lua`: statement selection (rank, qualifier conditions, sources, conflicts, grouping and sorting) and an extensible formatter registry.
+  * `tidsutvalg.lua`: date and period rules (`på_dato`, `overlapper`, `i_periode`, `hendelse_på`, `før`, `etter`, `siste_før`) with precision-aware boundaries.
+  * `samling.lua`, `dataside.lua` & `indeks.lua`: candidates from explicit Q-IDs and Wikidataindeks v1 pages, with per-row key counts. `radliste.lua` renders the same rows as a bulleted list or one row template per hit.
+  * `kategori.lua`: opt-in category rules that only add categories with a local sitelink.
   * `snak.lua` & `definisjon.lua`: Shared snak/qualifier readers (also re-exported by the core), and definition loading for both engines: inheritance, key checking against a schema, template arguments and item selection.
   * `data/*.json`: Policy & UI `mw.loadJsonData` configuration only (`kildescore.json`, `i18n.json`, `sprak.json`); all factual source metadata, formatter URLs (`P1630`), labels, and language names come dynamically from Wikidata and MediaWiki CLDR.
-* `wiki/Modul/Infoboks/` — Single-`#invoke` `mw.html` infobox engine (`motor.lua`), accessible list collapsing (`liste.lua`), Codex-token dark-mode CSS (`styles.css`), shared field sets (`felles/filtre.lua`, `person.lua`, `sted.lua`), and pilot schemas (`biografi.lua`, `forfatter.lua`, `person_med_verv.lua`, `norsk_kommune.lua`).
+* `wiki/Modul/Infoboks/` — Single-`#invoke` `mw.html` infobox engine (`motor.lua`), accessible list collapsing (`liste.lua`), Codex-token dark-mode CSS (`styles.css`), shared field sets (`felles/filtre.lua`, `person.lua`, `sted.lua`), coordinates and Kartographer maps (`felles/kart.lua`), and pilot schemas (`biografi.lua`, `forfatter.lua`, `person_med_verv.lua`, `norsk_kommune.lua`).
 * `wiki/Modul/Befolkning.lua` & `wiki/Modul/Rodliste_Wikidata.lua` — Synchronized inline prose wrappers (`{{Befolkning}}`, `{{Wikidata-kilde}}`) and Norwegian Red List stopgap.
 * `wiki/Modul/WikidataOppskrift.lua` and `Wikidatatekst.lua` — Named fields, template recipes and inline values.
 * `wiki/Modul/Datoside.lua` and `Datoside/` — Daily events backed by saved Listeria candidates.

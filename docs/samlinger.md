@@ -113,13 +113,34 @@ Skill flere unntak med mellomrom. De gjelder både håndskrevne lister og datasi
 | `i_periode` | `fra` og `til` | Perioden dekker hele tidsrommet du valgte. |
 | `hendelse_på` | `dato` | Tidspunktet er den dagen. |
 | `før` eller `etter` | `dato` | Tidspunktet er strengt før eller etter den dagen. |
-| `siste_før` | `dato` | Siste kjente tidspunkt til og med den dagen, for hvert element. |
+| `siste_før` | `dato` | Siste kjente tidspunkt til og med den dagen, for hvert element. Passer for målinger som folketall. |
 
 De tre første reglene bruker startdato (P580) og sluttdato (P582). De øvrige bruker tidspunkt (P585). Malen leser datoene fra kvalifikatorene på det enkelte utsagnet. Bruk datoer på formen ÅÅÅÅ-MM-DD. Uten tidsregel får du alle perioder, og malen gir beskjed hvis du likevel oppgir datoer.
 
-Denne prøveversjonen er forsiktig. Den utelater perioder som mangler start eller slutt, også når et medlemskap kan være pågående. Den bruker gregorianske datoer fra år 1 til 9999. Usikre datoer, flere startdatoer på samme utsagn og andre kalendere kan føre til at en rad utelates. Med `siste_før` må tidspunktet kunne avgjøres på dagen. Hvis en annen opplysning for samme element ikke kan tidfestes, kan hele elementet bli utelatt. Sjekk varslene i forhåndsvisningen.
+Denne prøveversjonen er forsiktig. Den utelater perioder som mangler start eller slutt, også når et medlemskap kan være pågående. Se [Pågående perioder](#pågående-perioder) for hvordan du tar med perioder der sluttdatoen er oppgitt som «ingen verdi». Den bruker gregorianske datoer fra år 1 til 9999. Usikre datoer, flere startdatoer på samme utsagn og andre kalendere kan føre til at en rad utelates. Med `siste_før` kan et tidspunkt oppgitt med bare år eller måned brukes så lenge det er klart hvilken måling som er nyest. En måling fra «1801» stenger altså ikke for en måling fra 1. juni 2017. Hvis to målinger kan være fra samme tid, for eksempel «2017» og 1. juni 2017, eller en måling mangler tidspunkt, får du ingen rad for elementet. Sjekk varslene i forhåndsvisningen.
 
 Tenk deg at en person tiltrådte 15. august og gikk av i august samme år. Hvis opplysningene stemmer, kan personen tidligst ha gått av den 15. Med `på_dato` får du derfor treff den dagen. For 16. august er svaret usikkert. Har Wikidata derimot en sluttdato før første mulige start, får du varsel om at perioden ikke kunne avgjøres.
+
+### Pågående perioder
+
+På Wikidata kan sluttdatoen (P582) stå som «ingen verdi». Det betyr at perioden ikke er over – spilleren er fortsatt på laget, eller personen har fortsatt vervet. Som standard regnes også dette som usikkert. Legg til `|åpen_slutt=ja` i oppskriften for å regne slike perioder som pågående.
+
+```wikitext
+{{#invoke:WikidataOppskrift|tabell
+|grunnlag=samling
+|relasjon=P54
+|tidsregel=på_dato
+|åpen_slutt=ja
+|kolonne1=navn
+|kolonne2=fra
+|kolonne3=kilder
+}}
+```
+
+* Innstillingen hører til malen, ikke artikkelen. Den virker bare sammen med `på_dato`, `overlapper` og `i_periode`.
+* Bare «ingen verdi» teller. En sluttdato som mangler helt, kan like gjerne være glemt, og den regnes fortsatt som usikker. Det samme gjelder «ukjent verdi».
+* En pågående periode er bekreftet fram til i dag. Spør du om en dato fram i tid, får du ingen treff og et varsel.
+* Kontroller at datasiden også tar med pågående perioder. Eksempelspørringene for lag og verv krever en sluttdato. Se [indeksformatet](indeksformat.md#hva-kan-falle-utenfor-søket) for en variant som tar med «ingen verdi».
 
 ### Velg kolonner
 

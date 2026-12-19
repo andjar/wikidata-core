@@ -13,9 +13,10 @@ return {
 		tekst = { 'bildetekst' },
 		bredde = { 'bildestørrelse' },
 	},
+	-- Koordinater fra Wikidata (P625) og et interaktivt kart. «kart» kan også være en egen kartfil.
+	kart = { standardZoom = 8 },
 	ignorerParametre = {
-		'kart', 'altkart', 'karttekst', 'zoom', 'koordinater',
-		'lat', 'long', 'breddegrad', 'lengdegrad', 'våpenbredde',
+		'altkart', 'våpenbredde',
 		'kommunefugl', 'kommunestein', 'areal_land', 'areal_ferskvann',
 	},
 	rader = {
