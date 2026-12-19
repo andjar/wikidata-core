@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from harness.fixtures import make_snak as sn, make_statement as st, make_ref
+from harness.indeks import relation
 from harness.scribunto import ScribuntoEnv, WikibaseStore
 from harness.wikidata_utdrag import load_utdrag
 from tools.recipes import recipes
@@ -44,7 +45,7 @@ def test_two_spells_at_the_same_club(examples, day, expected):
 
 def test_two_periods_independent_of_index_duplicates(examples):
     method, args = examples["Innehavere_av_verv"]
-    row = "{{Wikidataindeks/rad|gruppe=Q2334076|antall=1|liste=Q57665@P39}}"
+    row = relation("Q2334076", "P39", "Q57665")
     env = ScribuntoEnv(store=load_utdrag(DATA / "oslo_stoltenberg.json"), pages={"A": row, "B": row})
     params = dict(qid="Q2334076", data="A,B", fra="2000-01-01", til="2014-01-01")
     out = render(env, args, method, **params)
@@ -58,7 +59,7 @@ def test_two_periods_independent_of_index_duplicates(examples):
 def test_existing_bibliography_as_a_list(examples):
     method, args = examples["Verk_i_punktliste"]
     store = WikibaseStore(entities=json.loads((DATA / "collections.json").read_text()))
-    env = ScribuntoEnv(store=store, pages={"A": "{{Wikidataindeks/rad|gruppe=Q36661|liste=Q669694@P50}}"})
+    env = ScribuntoEnv(store=store, pages={"A": relation("Q36661", "P50", "Q669694")})
     out = render(env, args, method, qid="Q36661", data="A")
     assert out.startswith("* ") and "Et dukkehjem" in out and "1879" in out and "<table" not in out
 
@@ -84,8 +85,7 @@ def environment(rows, **kwargs):
 
 @pytest.mark.parametrize("method", ["tabell", "forHver"])
 def test_manual_and_index_candidates_scoped_to_group_and_same_statement(method):
-    row = ("{{Wikidataindeks/rad|gruppe=Q1|liste=Q2@P54 Q3@P54 Q4@P39}}"
-           "{{Wikidataindeks/rad|gruppe=Q7|liste=Q4@P54}}")
+    row = relation("Q1", "P54", "Q2 Q3") + relation("Q7", "P54", "Q4")
     env = environment([membership("9"), membership("2", "2026-01-01", "2026-12-31", rank="preferred"),
                        membership("6", target="Q7"), membership("3", rank="deprecated")], pages={"A": row})
     for i in range(3, 6):
@@ -164,7 +164,7 @@ def test_bad_input_never_silently_expands_scope(args, params):
 
 
 def test_dated_index_and_template_data():
-    env = environment([membership("9")], pages={"A": "{{Wikidataindeks/rad|gruppe=Q1|dato=2018-06-01|liste=Q2@P54}}"})
+    env = environment([membership("9")], pages={"A": relation("Q1", "P54", "Q2", tidsregel="på_dato", dato="2018-06-01")})
     assert "annen dato" in render(env, BASE, data="A", dato="2018-06-02")
     assert "Ada" in render(env, BASE, data="A", dato="2018-06-01")
     out = render(env, dict(BASE, visning="templatedata"))
@@ -173,13 +173,13 @@ def test_dated_index_and_template_data():
 
 
 def test_dated_index_is_not_a_history_or_a_complete_set_of_earlier_events():
-    env = environment([membership("9")], pages={"A": "{{Wikidataindeks/rad|gruppe=Q1|dato=2018-06-01|liste=Q2@P54}}"})
-    assert "annen dato" in render(env, dict(BASE, tidsregel="før"), data="A", dato="2018-06-01")
-    assert "annen dato" in render(env, dict(BASE, tidsregel="overlapper"), data="A", fra="2017-01-01", til="2019-01-01")
+    env = environment([membership("9")], pages={"A": relation("Q1", "P54", "Q2", tidsregel="på_dato", dato="2018-06-01")})
+    assert "feil tidsregel" in render(env, dict(BASE, tidsregel="før"), data="A", dato="2018-06-01")
+    assert "feil tidsregel" in render(env, dict(BASE, tidsregel="overlapper"), data="A", fra="2017-01-01", til="2019-01-01")
 
 
 def test_empty_dated_index_and_missing_page_are_distinct():
-    env = environment([], pages={"A": "{{Wikidataindeks/rad|gruppe=Q1|dato=2018-06-01|antall=0|liste=}}"})
+    env = environment([], pages={"A": relation("Q1", "P54", "", tidsregel="på_dato", dato="2018-06-01")})
     assert render(env, BASE, data="A", dato="2018-06-01") == "Ingen treff."
     assert "fant ikke datasiden" in render(env, BASE, data="B", dato="2018-06-01")
 

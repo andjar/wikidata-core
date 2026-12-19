@@ -331,9 +331,4 @@ function p.formaterUtsagn(s, formatNavn, opt)
 	return res
 end
 
---- Gir tabellen med fellesformater. Legg egne formater i opt.formatere.
-function p.hentRegistry()
-	return F
-end
-
 return p

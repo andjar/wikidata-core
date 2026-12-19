@@ -75,6 +75,12 @@ function p.finnElement(frame, args, opt)
 	return sidensQid, info
 end
 
+--- Samme kandidat som ved listeoppslag. Et ugyldig valg gir aldri sidens element.
+function p.finnKandidat(frame, args, opt)
+	local id, info = p.finnElement(frame, args, opt)
+	return id and { element = id } or nil, info
+end
+
 -- Sammenslåing og lasting -------------------------------------------------------------------------
 
 local function dypKopi(v)

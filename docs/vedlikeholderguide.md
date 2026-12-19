@@ -58,6 +58,8 @@ I [kildescore.json](../wiki/Modul/WikidataKjerne/data/kildescore.json) betyr lav
 * `maksKilder` angir hvor mange kilder som normalt skal vises per utsagn. Noen maler setter en egen grense. `Befolkning` ber for eksempel om én kilde.
 * `vanligeAutoriteter` inneholder lenkemønstre for noen vanlige eksterne ID-er. Disse går foran mønsteret på Wikidata. Sammenlign med P1630 når du endrer dem.
 
+Vil du endre hvordan en kilde vises i fotnoten, kan du tilpasse [sitat.lua](../wiki/Modul/WikidataKjerne/sitat.lua). Reglene for hvilke kilder som blir valgt, ligger i kildemodulen.
+
 For andre ID-er kan [kildemodulen](../wiki/Modul/WikidataKjerne/kilde.lua) slå opp lenkemønsteret og det tilhørende oppslagsverket på Wikidata. Den kan også lage en henvisning fra en nettadresse (P854) eller et verk (P248). En henvisning til et verk alene hjelper lite hvis modulen ikke finner tittelen. Da kan den velge en annen kilde.
 
 ### Hvilken verdi blir vist når kildene er uenige?

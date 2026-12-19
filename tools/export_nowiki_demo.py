@@ -3,11 +3,47 @@
 from __future__ import annotations
 
 import argparse
-import re
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-WIKI_MODUL = ROOT / "wiki" / "Modul"
+if __package__:
+    from .bundle import ROOT, WIKI, source_pages
+else:
+    from bundle import ROOT, WIKI, source_pages
+
+
+# Dependencies first. Page titles and content models come from the pilot manifest.
+DEMO_MODULES = (
+    "WikidataKjerne/data/i18n.json",
+    "WikidataKjerne/data/kildescore.json",
+    "WikidataKjerne/data/sprak.json",
+    "WikidataKjerne/oppslag.lua",
+    "WikidataKjerne/egenskaper.lua",
+    "WikidataKjerne/sprak.lua",
+    "WikidataKjerne/snak.lua",
+    "WikidataKjerne.lua",
+    "WikidataKjerne/dato.lua",
+    "WikidataKjerne/navn.lua",
+    "WikidataKjerne/sitat.lua",
+    "WikidataKjerne/kilde.lua",
+    "WikidataKjerne/tidsutvalg.lua",
+    "WikidataKjerne/utvalg.lua",
+    "WikidataKjerne/rodliste.lua",
+    "WikidataKjerne/formater.lua",
+    "WikidataKjerne/kategori.lua",
+    "WikidataKjerne/definisjon.lua",
+    "Infoboks/styles.css",
+    "Infoboks/liste.lua",
+    "Infoboks/felles/filtre.lua",
+    "Infoboks/felles/person.lua",
+    "Infoboks/felles/sted.lua",
+    "Infoboks/biografi.lua",
+    "Infoboks/motor.lua",
+    "Infoboks/forfatter.lua",
+    "Infoboks/person_med_verv.lua",
+    "Infoboks/norsk_kommune.lua",
+    "Befolkning.lua",
+    "Rodliste_Wikidata.lua",
+)
 
 
 def _rewrite_for_prefix(text: str, prefix: str) -> str:
@@ -21,183 +57,18 @@ def _rewrite_for_prefix(text: str, prefix: str) -> str:
 
 
 def _build_demo_specs(prefix: str) -> list[dict[str, str]]:
-    """Ordered list of pages to create on no.wikipedia.org (dependency order)."""
-    return [
-        # 1. Policy & UI JSON
-        {
-            "src": "WikidataKjerne/data/i18n.json",
-            "export_rel": "01_Modul_WikidataKjerne_data_i18n.json",
-            "wiki_title": "Modul:WikidataKjerne/data/i18n.json",
-            "content_model": "json",
-            "group": "core_minimal",
-        },
-        {
-            "src": "WikidataKjerne/data/kildescore.json",
-            "export_rel": "02_Modul_WikidataKjerne_data_kildescore.json",
-            "wiki_title": "Modul:WikidataKjerne/data/kildescore.json",
-            "content_model": "json",
-            "group": "core_minimal",
-        },
-        dict(src="WikidataKjerne/data/sprak.json", export_rel="02a_Modul_WikidataKjerne_data_sprak.json",
-             wiki_title="Modul:WikidataKjerne/data/sprak.json", content_model="json", group="core_minimal"),
-        *[
-            dict(src=f"WikidataKjerne/{name}.lua", export_rel=f"02{suffix}_Modul_WikidataKjerne_{name}.lua",
-                 wiki_title=f"Modul:WikidataKjerne/{name}", content_model="Scribunto", group="core_minimal")
-            for suffix, name in [("b", "oppslag"), ("c", "egenskaper"), ("d", "sprak")]
-        ],
-        # 2. Core Wikidata modules
-        {
-            "src": "WikidataKjerne/snak.lua",
-            "export_rel": "02a_Modul_WikidataKjerne_snak.lua",
-            "wiki_title": "Modul:WikidataKjerne/snak",
-            "content_model": "Scribunto",
-            "group": "core_minimal",
-        },
-        {
-            "src": "WikidataKjerne.lua",
-            "export_rel": "03_Modul_WikidataKjerne.lua",
-            "wiki_title": "Modul:WikidataKjerne",
-            "content_model": "Scribunto",
-            "group": "core_minimal",
-        },
-        {
-            "src": "WikidataKjerne/dato.lua",
-            "export_rel": "04_Modul_WikidataKjerne_dato.lua",
-            "wiki_title": "Modul:WikidataKjerne/dato",
-            "content_model": "Scribunto",
-            "group": "core_minimal",
-        },
-        {
-            "src": "WikidataKjerne/navn.lua",
-            "export_rel": "05_Modul_WikidataKjerne_navn.lua",
-            "wiki_title": "Modul:WikidataKjerne/navn",
-            "content_model": "Scribunto",
-            "group": "core_minimal",
-        },
-        {
-            "src": "WikidataKjerne/kilde.lua",
-            "export_rel": "06_Modul_WikidataKjerne_kilde.lua",
-            "wiki_title": "Modul:WikidataKjerne/kilde",
-            "content_model": "Scribunto",
-            "group": "core_minimal",
-        },
-        {
-            "src": "WikidataKjerne/utvalg.lua",
-            "export_rel": "07_Modul_WikidataKjerne_utvalg.lua",
-            "wiki_title": "Modul:WikidataKjerne/utvalg",
-            "content_model": "Scribunto",
-            "group": "core_minimal",
-        },
-        dict(src="WikidataKjerne/rodliste.lua", export_rel="07b_Modul_WikidataKjerne_rodliste.lua",
-             wiki_title="Modul:WikidataKjerne/rodliste", content_model="Scribunto", group="core_minimal"),
-        {
-            "src": "WikidataKjerne/formater.lua",
-            "export_rel": "08_Modul_WikidataKjerne_formater.lua",
-            "wiki_title": "Modul:WikidataKjerne/formater",
-            "content_model": "Scribunto",
-            "group": "core_minimal",
-        },
-        {
-            "src": "WikidataKjerne/kategori.lua",
-            "export_rel": "09_Modul_WikidataKjerne_kategori.lua",
-            "wiki_title": "Modul:WikidataKjerne/kategori",
-            "content_model": "Scribunto",
-            "group": "core_minimal",
-        },
-        {
-            "src": "WikidataKjerne/definisjon.lua",
-            "export_rel": "09a_Modul_WikidataKjerne_definisjon.lua",
-            "wiki_title": "Modul:WikidataKjerne/definisjon",
-            "content_model": "Scribunto",
-            "group": "core_minimal",
-        },
-        # 3. Infobox styling & shared engine modules under Modul:<prefix>/*
-        {
-            "src": "Infoboks/styles.css",
-            "export_rel": f"10_Modul_{prefix}_styles.css",
-            "wiki_title": f"Modul:{prefix}/styles.css",
-            "content_model": "sanitized-css",
-            "group": "core_minimal",
-        },
-        {
-            "src": "Infoboks/liste.lua",
-            "export_rel": f"11_Modul_{prefix}_liste.lua",
-            "wiki_title": f"Modul:{prefix}/liste",
-            "content_model": "Scribunto",
-            "group": "core_minimal",
-        },
-        {
-            "src": "Infoboks/felles/filtre.lua",
-            "export_rel": f"12_Modul_{prefix}_felles_filtre.lua",
-            "wiki_title": f"Modul:{prefix}/felles/filtre",
-            "content_model": "Scribunto",
-            "group": "core_minimal",
-        },
-        {
-            "src": "Infoboks/felles/person.lua",
-            "export_rel": f"13_Modul_{prefix}_felles_person.lua",
-            "wiki_title": f"Modul:{prefix}/felles/person",
-            "content_model": "Scribunto",
-            "group": "core_minimal",
-        },
-        {
-            "src": "Infoboks/felles/sted.lua",
-            "export_rel": f"14_Modul_{prefix}_felles_sted.lua",
-            "wiki_title": f"Modul:{prefix}/felles/sted",
-            "content_model": "Scribunto",
-            "group": "core_minimal",
-        },
-        {
-            "src": "Infoboks/biografi.lua",
-            "export_rel": f"15_Modul_{prefix}_biografi.lua",
-            "wiki_title": f"Modul:{prefix}/biografi",
-            "content_model": "Scribunto",
-            "group": "core_minimal",
-        },
-        {
-            "src": "Infoboks/motor.lua",
-            "export_rel": f"16_Modul_{prefix}_motor.lua",
-            "wiki_title": f"Modul:{prefix}/motor",
-            "content_model": "Scribunto",
-            "group": "core_minimal",
-        },
-        # 4. Additional schema families & standalone wrappers
-        {
-            "src": "Infoboks/forfatter.lua",
-            "export_rel": f"17_Modul_{prefix}_forfatter.lua",
-            "wiki_title": f"Modul:{prefix}/forfatter",
-            "content_model": "Scribunto",
-            "group": "extra",
-        },
-        {
-            "src": "Infoboks/person_med_verv.lua",
-            "export_rel": f"18_Modul_{prefix}_person_med_verv.lua",
-            "wiki_title": f"Modul:{prefix}/person_med_verv",
-            "content_model": "Scribunto",
-            "group": "extra",
-        },
-        {
-            "src": "Infoboks/norsk_kommune.lua",
-            "export_rel": f"19_Modul_{prefix}_norsk_kommune.lua",
-            "wiki_title": f"Modul:{prefix}/norsk_kommune",
-            "content_model": "Scribunto",
-            "group": "extra",
-        },
-        {
-            "src": "Befolkning.lua",
-            "export_rel": "20_Modul_Befolkning.lua",
-            "wiki_title": "Modul:Befolkning",
-            "content_model": "Scribunto",
-            "group": "extra",
-        },
-        {
-            "src": "Rodliste_Wikidata.lua",
-            "export_rel": "21_Modul_Rodliste_Wikidata.lua",
-            "wiki_title": "Modul:Rødliste/Wikidata",
-            "content_model": "Scribunto",
-            "group": "extra",
-        },
-    ]
+    modules = {path: (title, model, text) for title, model, text, path in source_pages()
+               if title.startswith("Modul:")}
+    specs = []
+    for i, src in enumerate(DEMO_MODULES, 1):
+        title, model, text = modules[WIKI / "Modul" / src]
+        specs.append({
+            "wiki_title": title.replace("Modul:Infoboks/", f"Modul:{prefix}/"),
+            "content_model": model,
+            "export_rel": f"{i:02d}_" + src.replace("/", "_"),
+            "content": _rewrite_for_prefix(text, prefix),
+        })
+    return specs
 
 
 def _render_demo_page(prefix: str) -> str:
@@ -244,9 +115,9 @@ def _render_order_doc(prefix: str, specs: list[dict[str, str]]) -> str:
         f"Bruk en egen testwiki. Sjekk om modulene finnes fra før, slik at du unngår å overskrive noe som er i bruk. Velg innholdsmodellen som står i siste kolonne.",
         "",
         "## Prøv biografien om Edvard Munch",
-        "Opprett sidene for filene `01` til `16` i rekkefølgen nedenfor. Ta med filene som har en bokstav etter tallet. Kopier avsnittet om Munch fra `DEMO_SIDE.wikitext` til sandkassen din. Vil du også prøve forfattermalen med Henrik Ibsen, tar du med fil `17`.",
+        "Opprett sidene i rekkefølgen nedenfor. Kopier deretter innholdet i `DEMO_SIDE.wikitext` til sandkassen din. Prøv først avsnittet om Edvard Munch.",
         "",
-        "| Steg | Lokal fil i denne mappen | Sidenavn på `no.wikipedia.org` | Innholdsmodell |",
+        "| Steg | Lokal fil i denne mappen | Sidenavn på testwikien | Innholdsmodell |",
         "| ---: | :--- | :--- | :--- |",
     ]
     for i, sp in enumerate(specs, start=1):
@@ -266,7 +137,7 @@ def _render_order_doc(prefix: str, specs: list[dict[str, str]]) -> str:
             "1. Avtal med dem som vedlikeholder malene, hvordan dere skal prøve endringen og gå tilbake ved feil. Ta vare på revisjonsnumrene.",
             "2. Sammenlign navn, innhold og innholdsmodell med modulene på wikien der malene skal brukes.",
             f"3. Test hver `Modul:{prefix}/…` med alle avhengigheter på en isolert wiki. Behold gamle moduler.",
-            "4. Følg [prøveplanen](../../docs/pilot.md) før du endrer en eksisterende mal.",
+            "4. Følg prøveplanen i `docs/pilot.md` i prosjektet før du endrer en eksisterende mal.",
             "",
         ]
     )
@@ -279,8 +150,7 @@ def export_demo(prefix: str, out_dir: Path) -> list[Path]:
     written: list[Path] = []
 
     for sp in specs:
-        raw = (WIKI_MODUL / sp["src"]).read_text(encoding="utf-8")
-        content = _rewrite_for_prefix(raw, prefix)
+        content = sp["content"]
         # Verify no accidental un-rewritten Modul:Infoboks/ dependency remains
         if "Modul:Infoboks/" in content or "Infoboks/" in content and "src = " in content:
             raise AssertionError(f"Unrewritten Modul:Infoboks/ reference in {sp['wiki_title']}")
@@ -310,6 +180,9 @@ def export_demo(prefix: str, out_dir: Path) -> list[Path]:
     order_path.write_text(_render_order_doc(prefix, specs), encoding="utf-8")
     written.append(order_path)
 
+    credit = out_dir / "ATTRIBUTION.md"
+    credit.write_bytes((ROOT / "ATTRIBUTION.md").read_bytes())
+    written.append(credit)
     return written
 
 

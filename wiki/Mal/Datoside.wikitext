@@ -13,7 +13,7 @@ Se [[Hjelp:Wikidataoppskrift]].
     "data": {
       "label": "Dataside",
       "type": "line",
-      "description": "Oppgi hele sidetittelen hvis listen ligger et annet sted enn på Mal:Datoside/data/ÅÅÅÅ-MM-DD. Skill flere titler med komma."
+      "description": "Oppgi hele sidetittelen hvis listen ligger et annet sted enn på Mal:Wikidataindeks/v1/dato/ÅÅÅÅ-MM-DD. Skill flere titler med komma."
     },
     "uke": {
       "label": "Vis ukenummer",
@@ -54,11 +54,6 @@ Se [[Hjelp:Wikidataoppskrift]].
       "label": "Skjul bestemte hendelser",
       "type": "line",
       "description": "Oppgi for eksempel Q475557@P730 for å skjule alle treff på denne egenskapen for skipet. Bruk ID-en til utsagnet for å skjule bare ett treff."
-    },
-    "erstatning": {
-      "label": "Behold andre hendelser",
-      "type": "line",
-      "description": "Skriv «eksplisitt» hvis en lenke i din egen tekst ikke skal skjule andre treff om samme emne. Velg da selv hva du vil skjule med utelat_hendelse."
     },
     "kun_kildebelagt": {
       "label": "Krev kilde",

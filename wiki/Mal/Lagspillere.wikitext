@@ -70,6 +70,11 @@
       "description": "Oppgi Q-ID-ene som skal utelates.",
       "label": "Utelat elementer",
       "type": "line"
+    },
+    "utelat_hendelse": {
+      "description": "Oppgi ID-en til ett utsagn eller en nøkkel som Q11571@P54. Skill flere med mellomrom.",
+      "label": "Utelat enkeltutsagn",
+      "type": "line"
     }
   }
 }

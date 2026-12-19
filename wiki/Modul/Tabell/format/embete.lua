@@ -116,12 +116,43 @@ end
 
 M.radkilder = {}
 
+local function idListe(s)
+	if s == nil then return nil end
+	local ut, sett = {}, {}
+	for q in s:gmatch('%S+') do
+		if not q:match('^Q[1-9]%d*$') then return nil end
+		if not sett[q] then sett[q] = true; table.insert(ut, q) end
+	end
+	return ut
+end
+
+--- Leser den gamle ordførerlisten for kommunen kid. Gir en liste over personer og
+-- et filter for vervene deres, eller nil hvis kommunen mangler.
+local function embeter(side, kid)
+	local rader, feil = require('Modul:WikidataKjerne/dataside').rader(side, '/radmal')
+	if not rader then return nil, feil end
+	local funnet
+	for _, rad in ipairs(rader) do
+		if rad.kid == kid then
+			local personer, verv = idListe(rad.ordforere), idListe(rad.posisjoner)
+			if not personer or not verv or #verv == 0 then
+				return nil, 'mangelfull rad for ' .. kid
+			elseif funnet then
+				return nil, 'flere rader for ' .. kid
+			else
+				funnet = { elementer = personer, hvor = { verdi = verv } }
+			end
+		end
+	end
+	return funnet
+end
+
 --- Personene og stillingene for kommunen, fra datasiden ListeriaBot vedlikeholder:
 --   {{/radmal|kid=Q48723|posisjoner=Q65588825|ordforere=Q11995219 Q17119981 ...}}
 -- Datasiden kan overstyres med |data=.
 M.radkilder.dataside = function(ctx)
 	local side = ctx.args.data or STANDARD_DATASIDE
-	local res, feil = require('Modul:WikidataKjerne/dataside').embeter(side, ctx.qid)
+	local res, feil = embeter(side, ctx.qid)
 	if res then return res end
 	ctx.kategori(KATEGORI)
 	if feil then return nil, 'Ordførerliste: ' .. kjerne.rensTekst(feil) .. '.' end

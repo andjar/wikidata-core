@@ -8,6 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from harness.indeks import captured_day, events
 from harness.fixtures import make_ref, make_snak, make_statement
 from harness.scribunto import ScribuntoEnv, WikibaseStore
 from tools.compare_nowiki import build_offline_demo_samples
@@ -24,8 +25,8 @@ def dense_date_case(count=194):
         source = make_ref({"P854": make_snak("P854", "url", f"https://example.org/person/{i}")})
         birth = make_statement("P569", "time", "+" + day, statement_id=qid + "$birth", references=[source])
         store.add_entity(qid, labels={"nb": f"Testperson {i}"}, claims={"P569": [birth]})
-    row = "{{Datoside/radmal|kid=Q5|antall=%d|liste=%s}}" % (count, " ".join(keys))
-    pages = {f"Mal:Datoside/data/{day}": row}
+    row = events(day, " ".join(keys))
+    pages = {f"Mal:Wikidataindeks/v1/dato/{day}": row}
     return (day + " (synthetic)", store.entities, None, pages, "Datoside", "side", {"dato": day})
 
 
@@ -33,7 +34,7 @@ def cases():
     oslo = next(s for s in build_offline_demo_samples() if s["schema"] == "norsk_kommune")
     data = ROOT / "tests/data"
     day = "2021-10-14"
-    pages = {f"Mal:Datoside/data/{day}": (data / f"datoside/{day}.wikitext").read_text()}
+    pages = {f"Mal:Wikidataindeks/v1/dato/{day}": captured_day(data / f"datoside/{day}.wikitext")}
     return [
         ("Oslo", oslo["store"].entities, oslo["qid"], {}, "Infoboks/motor", "vis", {1: oslo["schema"]}),
         ("Paris", json.loads((data / "swimming.json").read_text()), "Q117156561", {},

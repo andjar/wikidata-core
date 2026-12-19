@@ -8,10 +8,10 @@ def test_three_event_sample():
     edition, italy = "Q113553536", "Q140779254"
     env.store.add_entity(edition, claims={"P527": [st("P527", "wikibase-item", q) for q, _ in HENDELSER.values()]})
     env.store.entities[italy]["claims"]["P1344"] = [st("P1344", "wikibase-item", edition)]
-    table = env.invoke("Modul:SportsResults/Medaljeoversikt", "main", args={1: edition})
+    table = env.invoke("Modul:Medaljer", "oversikt", args={1: edition})
     assert "Warholm" in table and "10,09" in table and "22,31" in table
     assert len(tabellrader(table)) == 4 and not env.warnings
-    table = env.invoke("Modul:SportsResults/Medaljeliste", "main", parent_args={1: italy})
+    table = env.invoke("Modul:Medaljer", "liste", parent_args={1: italy})
     assert "Fabbri" in table and "Weir" in table and "Warholm" not in table
     rows = tabellrader(env.invoke("Modul:Medaljer", "statistikk", args={1: edition}))
     assert sum(int(row[5]) for row in rows[1:]) == 9

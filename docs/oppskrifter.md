@@ -143,42 +143,25 @@ Vil du vise hvem som spilte for et lag på en bestemt dato, eller bruke samme li
 
 ## Lag en bibliografi med en dataside
 
-Prøv først `{{Infoboks bok|qid=Q669694}}`. Her ser du forfatteren av *Et dukkehjem*. Hvordan går du motsatt vei og finner verkene til Henrik Ibsen?
-
-Til det trenger malen en **dataside**, en side med en liste over verk den skal undersøke. Vanligvis oppdaterer ListeriaBot listen. Du kan prøve med ett verk uten å vente på boten.
-
-1. Lag en sandkasseside, for eksempel «Bruker:Eksempel/Verk». Bytt ut «Eksempel» med brukernavnet ditt.
-2. Lagre denne ene linjen på siden.
+Prøv `{{Infoboks bok|qid=Q669694}}`. Her ser du hvem som skrev *Et dukkehjem*. Vil du gå motsatt vei og vise verkene til Henrik Ibsen? Begynn med ett verk du kjenner.
 
 ```wikitext
-{{Wikidataindeks/rad|gruppe=Q36661|antall=1|liste=Q669694@P50}}
+{{Bibliografi|qid=Q36661|elementer=Q669694}}
+{{Referanser}}
 ```
 
-3. Forhåndsvis bibliografien på en annen side. Husk å endre brukernavnet her også.
+Malen sjekker om Henrik Ibsen (Q36661) står som forfatter (P50) av verket. Du skal få én rad med *Et dukkehjem* fra 1879.
 
-```wikitext
-{{Bibliografi|qid=Q36661|data=Bruker:Eksempel/Verk}}
-```
-
-Malen slår opp *Et dukkehjem* (Q669694) og sjekker om Henrik Ibsen (Q36661) står som forfatter (P50). I eksemplet får du ett verk, utgitt i 1879. Enkeltutgaver med P629 hører hjemme i en egen utgaveliste.
+Når listen vokser, kan du la ListeriaBot finne verkene. [Lag en dataside med samme verk](indeksformat.md) og bytt ut `elementer=Q669694` med `data=Bruker:Eksempel/Verk`. Bytt deretter ut `Bibliografi` med `Verk i punktliste`. Du får samme verk i en punktliste.
 
 ### Prøv andre lister
 
-For å vise **utgaver av et verk** kan du lagre denne raden på «Bruker:Eksempel/Utgaver».
+Enkeltutgaver hører hjemme i en egen liste. Her er to utgaver av *Et dukkehjem* og et eksempel med én bygning i Oslo.
 
 ```wikitext
-{{Wikidataindeks/rad|gruppe=Q669694|antall=2|liste=Q50249887@P629 Q59994201@P629}}
+{{Utgivelser etter år|qid=Q669694|elementer=Q50249887 Q59994201}}
+{{Bygninger i kommune|qid=Q5245991|elementer=Q43280}}
 ```
-
-Prøv `{{Utgivelser etter år|qid=Q669694|data=Bruker:Eksempel/Utgaver}}`. Utgaver uten utgivelsesdato (P577) kommer sist. Har en utgave flere datoer, bør du sjekke hvilken som vises.
-
-For å vise **bygninger i et område** kan du lagre denne raden på «Bruker:Eksempel/Bygg».
-
-```wikitext
-{{Wikidataindeks/rad|gruppe=Q5245991|antall=1|liste=Q43280@P131}}
-```
-
-Prøv `{{Bygninger i kommune|qid=Q5245991|data=Bruker:Eksempel/Bygg}}`.
 
 Vil du velge kolonnene selv? Bruk `grunnlag=bibliografi`, `utgivelser` eller `bygninger`. Til en utgaveliste kan du velge `kolonne1=tittel|kolonne2=utgivelsesår|kolonne3=språk|kolonne4=kilder`. Se [prøveplanen](pilot.md) for å få boten til å oppdatere listen.
 
@@ -192,18 +175,19 @@ Tenk deg at du vil skrive din egen omtale av et skipsforlis 8. april 1940. Du vi
 {{Datoside
 |dato=1940-04-08
 |uke=ja
-|erstatning=eksplisitt
 |utelat_hendelse=Q475557@P730
 |hendelser=
 * Lokal omtale av [[MS «Rio de Janeiro»]] med kilde.
 }}
 ```
 
-Bytt ut eksempelteksten med din egen omtale og kilde. Med `erstatning=eksplisitt` kan du lenke til artikkelen om skipet uten å skjule andre hendelser. Uten denne innstillingen kan lenken alene fjerne alle automatiske treff om skipet.
+Bytt ut eksempelteksten med din egen omtale og kilde. En lenke til skipet skjuler ingen hendelser. Sjekk at omtalen bare står én gang etter at du har lagt inn unntaket.
 
 * `utelat_hendelse=Q475557@P730` skjuler alle treff på P730 for dette skipet. Bruk ID-en til ett bestemt utsagn hvis bare det ene treffet skal bort.
 * `utelat=Q475557` skjuler alle automatiske treff om skipet.
 * `feilsøk=ja` viser hvordan malen har fordelt treffene.
+
+**Når noen overtar et verv.** Malen kan skrive «X tok over for Y som Z» når Wikidata oppgir hvem som var forgjenger eller etterfølger. To personer som tiltrer og fratrer samme dag, kan ha hatt hvert sitt verv med samme tittel. Derfor er dato og tittel alene ikke nok. Sjekk begge kildene når malen slår sammen to hendelser.
 
 Du kan skrive egne punkter i `hendelser`, `fødsler`, `dødsfall`, `tiltredelser`, `priser`, `opprettet`, `verk`, `milepæler` og `annet`.
 

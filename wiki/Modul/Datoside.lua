@@ -3,7 +3,7 @@
 -- Lager innhold til en datoside («19. februar 1983») ut fra Wikidata.
 --
 -- ListeriaBot vedlikeholder en dataside per dato, med én rad per Wikidata-klasse:
---   {{Datoside/radmal|kid=Q5|antall=9|liste=Q111@P569 Q222@P570 Q333@P39:P580 …}}
+--   {{Wikidataindeks/v1|type=hendelser|gruppe=Q5|dato=1983-02-19|antall=1|nokler=1|liste=Q333@P39:P580}}
 -- «Q333@P39:P580» betyr at datoen er kvalifikatoren P580 på et P39-utsagn.
 -- Denne modulen klassifiserer elementene (Modul:Datoside/typer), fordeler dem
 -- på seksjoner og lar en undermodul per type lage presentasjonen
@@ -12,7 +12,7 @@
 -- Bruk: {{Datoside}} på siden «19. februar 1983» (eller en underside med det navnet)
 -- Parametere:
 --   dato      = datoen, som 1983-02-19 eller «19. februar 1983» (standard: sidenavnet)
---   data      = dataside (standard: Mal:Datoside/data/<ISO-dato>)
+--   data      = dataside (standard: Mal:Wikidataindeks/v1/dato/<ISO-dato>)
 --   hendelser, fødsler, dødsfall, tiltredelser, priser, opprettet, verk, milepæler, annet
 --             = manuelt innhold som vises først i seksjonen
 --   utelat    = Q-ID-er som ikke skal vises
@@ -23,7 +23,6 @@
 --   rediger   = ja for å vise redigeringslenkene til Wikidata
 --   feilsøk   = ja for å se hvilken type hendelse modulen valgte for hvert treff
 --   uke       = ja for å vise ukenummer
---   erstatning = eksplisitt for å beholde automatiske treff selv om teksten lenker til samme artikkel
 --   utelat_hendelse = nøkkelen til en hendelse (Q…@P…) eller ID-en til ett bestemt utsagn
 --   kun_kildebelagt = ja for å kreve kilde til hendelser fra Wikidata
 
@@ -31,9 +30,10 @@ local p = {}
 
 local config = require('Modul:Datoside/typer')
 
-local DATA_PREFIX = 'Mal:Datoside/data/'
+local DATA_PREFIX = 'Mal:Wikidataindeks/v1/dato/'
 local kjerne = require('Modul:WikidataKjerne')
 local dato = require('Modul:WikidataKjerne/dato')
+local tidsutvalg = require('Modul:WikidataKjerne/tidsutvalg')
 local kilde = require('Modul:WikidataKjerne/kilde')
 local indeks = require('Modul:WikidataKjerne/dataside')
 local MONTHS = mw.loadJsonData('Modul:WikidataKjerne/data/i18n.json').dato.maaneder
@@ -98,11 +98,6 @@ end
 
 local function linked(id)
 	return kjerne.hentLenke(id) or id
-end
-
-local function normTitle(t)
-	t = trim(t:gsub('_', ' '):gsub('#.*$', ''))
-	return mw.getContentLanguage():ucfirst(t)
 end
 
 -- Datoer ---------------------------------------------------------------------------
@@ -190,57 +185,11 @@ end
 
 -- Data -----------------------------------------------------------------------------
 
-local function isDate(v, iso)
-	return type(v) == 'table' and (v.precision or 0) >= 11
-		and (not v.calendarmodel or v.calendarmodel:match('/Q1985727$'))
-		and dato.tilIso(v) == iso
-end
-
--- «P39:P580» -> 'P39', 'P580';  «P569» -> 'P569', nil
-local function splitKey(key)
-	local main, qual = key:match('^(P%d+):(P%d+)$')
-	if main then return main, qual end
-	return key, nil
-end
-
--- Utsagn med akkurat denne datoen (dagspresisjon), enten som hovedverdi
--- eller som kvalifikator. Et element kan f.eks. ha to stillinger fra samme dag.
-local function findStatements(qid, key, iso)
-	local main, qual = splitKey(key)
-	local found = {}
-	for _, st in ipairs(kjerne.hentAlleUtsagn(qid, main)) do
-		if valueOf(st.mainsnak) ~= nil then
-			if qual then
-				for _, snak in ipairs((st.qualifiers and st.qualifiers[qual]) or {}) do
-					if isDate(valueOf(snak), iso) then
-						found[#found + 1] = st
-						break
-					end
-				end
-			elseif isDate(valueOf(st.mainsnak), iso) then
-				found[#found + 1] = st
-			end
-		end
-	end
-	return found
-end
-
--- Lenkemål som allerede finnes i teksten, så de ikke vises to ganger.
-local function collectLinks(texts)
-	local set = {}
-	for _, text in ipairs(texts) do
-		for target in (text or ''):gmatch('%[%[([^|%]]+)') do
-			set[normTitle(target)] = true
-		end
-	end
-	return set
-end
-
 -- Hovedverdier går til første seksjon som passer. Kvalifikatordatoer vises
 -- bare i seksjoner som eksplisitt lister dem («P39:P580» eller «P39:*»), så
 -- ukjente kvalifikatorer ikke fyller sidene.
-local function sectionFor(typ, key)
-	local main, qual = splitKey(key)
+local function sectionFor(typ, kandidat)
+	local key, main, qual = kandidat.sti, kandidat.egenskap, kandidat.kvalifikator
 	for _, sec in ipairs(config.seksjoner) do
 		local typeOk = not sec.typer or sec.typer[typ]
 		local propOk
@@ -256,8 +205,8 @@ end
 -- Har elementet en dato som kan vises? Hovedverdier kan alltid vises, men
 -- kvalifikatordatoer bare når en seksjon lister dem.
 local function canShow(it)
-	for _, key in ipairs(it.propOrder) do
-		local main, qual = splitKey(key)
+	for _, kandidat in ipairs(it.kandidater) do
+		local key, main, qual = kandidat.sti, kandidat.egenskap, kandidat.kvalifikator
 		if not qual then return true end
 		for _, sec in ipairs(config.seksjoner) do
 			if sec.egenskaper and (sec.egenskaper[key] or sec.egenskaper[main .. ':*']) then return true end
@@ -328,72 +277,91 @@ function p.side(frame)
 	dataPage = dataPage or (DATA_PREFIX .. iso)
 	local sider = {}
 	for side in dataPage:gmatch('[^,]+') do table.insert(sider, trim(side)) end
-	local items, order = indeks.les(sider, 'Datoside/radmal')
-	if not items then
-		out[#out + 1] = '<span class="error">Datoside: ' .. kjerne.rensTekst(order) .. '.</span>'
-		items, order = {}, {}
+	local data, feil = indeks.hent(sider, { type = 'hendelser', dato = iso })
+	if not data then
+		out[#out + 1] = '<span class="error">Datoside: ' .. kjerne.rensTekst(feil) .. '.</span>'
+		cats['Wikidataindekser med feil'] = true
+		data = { elementer = {}, orden = {} }
+	elseif data.utdatert then
+		cats['Utdaterte Wikidataindekser'] = true
 	end
+	local items, order = data.elementer, data.orden
 
-	-- Elementer som allerede er lenket i sidens kildetekst (også i manuelt
-	-- innhold), og elementer som skal utelates
-	local linkedSet = args.erstatning == 'eksplisitt' and {} or collectLinks({ title:getContent() })
-	local skjult = {}
-	for k in (args.utelat_hendelse or ''):gmatch('[^,%s]+') do skjult[k] = true end
+	-- En lenke i brødteksten sier ingenting om hvilke hendelser den erstatter.
+	local skjult = utvalg.unntak(args.utelat_hendelse)
 	local excluded = {}
-	for q in (args.utelat or ''):gmatch('Q%d+') do excluded[q] = true end
+	for q in (args.utelat or ''):gmatch('[^,%s]+') do
+		if q:match('^Q[1-9]%d*$') then
+			excluded[q] = true
+		else
+			mw.addWarning('Bruk hele Q-ID-er i utelat. Oppgi enkelthendelser i utelat_hendelse.')
+		end
+	end
 
 	-- Klassifiser og fordel på seksjoner
 	local classify, resolveClass = makeClassifier()
+	local filter = { dag = tidsutvalg.dag(iso), utelat = skjult }
+	local usikre, eksempel = 0, nil
 	local bySection = {}
 	local ignored, ignoredOrder = {}, {}
 	for _, qid in ipairs(order) do
 		local it = items[qid]
 		-- Elementer som uansett ikke vises, skal ikke bruke klasseoppslag.
-		local show = canShow(it)
+		local show = not excluded[qid] and canShow(it)
 		local typ = show and classify(it.classes) or nil
 		if show and not typ then
 			typ = 'annet'
 			cats[config.kategorier.uklassifisert] = true
 		end
 		local page = show and kjerne.hentSitelink(qid) or nil
-		local skip = excluded[qid] or typ == 'utelat' or (page and linkedSet[normTitle(page)])
+		local skip = excluded[qid] or typ == 'utelat'
 		if not skip then
 			local info = { qid = qid, type = typ, classes = it.classes,
 				label = show and label(qid) or qid, sitelink = page }
-			for _, prop in ipairs(it.propOrder) do
-				local sec = sectionFor(typ, prop)
+			for _, kandidat in ipairs(it.kandidater) do
+				local prop = kandidat.sti
+				local sec = sectionFor(typ, kandidat)
 				if sec then
-					local main, qual = splitKey(prop)
+					local main, qual = kandidat.egenskap, kandidat.kvalifikator
 					local personTreff
-					for _, st in ipairs(findStatements(qid, prop, iso)) do
-						if not skjult[qid .. '@' .. prop] and not skjult[st.id]
-							and (args.kun_kildebelagt ~= 'ja' or kilde.harGyldigKilde(st)) then
-							local key = sec['nøkkel']
-							bySection[key] = bySection[key] or {}
-							-- Flere utsagn om samme fødsel eller dødsfall gir én linje.
-							-- Andre hendelser kan ha ulike verv, land eller verdier.
-							if personTreff then
-								table.insert(personTreff.bidrag, st)
-							else
-								local e = { qid = qid, prop = prop, mainProp = main,
-									qualProp = qual, st = st, item = info }
-								if sec.modul == 'person' then
-									personTreff = e
-									e.bidrag = { st }
-								end
-								table.insert(bySection[key], e)
+					local treff, antall = utvalg.treff(kandidat, {
+						property = main, rang = 'alle', velg = 'alle',
+						kilde = args.kun_kildebelagt == 'ja' and 'krev' or nil,
+					}, filter)
+					if antall > 0 then
+						usikre, eksempel = usikre + antall, eksempel or qid
+					end
+					for _, fakta in ipairs(treff) do
+						local st = fakta.utsagn
+						local key = sec['nøkkel']
+						bySection[key] = bySection[key] or {}
+						-- Flere utsagn om samme fødsel eller dødsfall gir én linje.
+						-- Andre hendelser kan ha ulike verv, land eller verdier.
+						if personTreff then
+							table.insert(personTreff.bidrag, st)
+						else
+							local e = { qid = qid, prop = prop, mainProp = main,
+								qualProp = qual, st = st, item = info }
+							if sec.modul == 'person' then
+								personTreff = e
+								e.bidrag = { st }
 							end
+							table.insert(bySection[key], e)
 						end
 					end
 				else
 					if not ignored[prop] then
 						ignored[prop] = 0
-						ignoredOrder[#ignoredOrder + 1] = prop
+						ignoredOrder[#ignoredOrder + 1] = kandidat
 					end
 					ignored[prop] = ignored[prop] + 1
 				end
 			end
 		end
+	end
+
+	if usikre > 0 then
+		mw.addWarning('Kunne ikke tidfeste ' .. usikre .. ' utsagn, blant annet på [[d:' .. eksempel .. ']].')
 	end
 
 	-- Kontekst til undermodulene
@@ -420,8 +388,8 @@ function p.side(frame)
 		return ' <small>[[d:' .. e.qid .. '#' .. (e.mainProp or e.prop) .. '|✎]]</small>'
 	end
 	-- Oppsett for en kvalifikatordato, f.eks. «P39:P580».
-	function ctx.qualifierConfig(key)
-		return (config.kvalifikatorer or {})[key] or { tekst = (label(splitKey(key)) or key) .. ': $verdi' }
+	function ctx.qualifierConfig(key, main)
+		return (config.kvalifikatorer or {})[key] or { tekst = (label(main) or key) .. ': $verdi' }
 	end
 	local referanser = kilde.nyKontekst()
 	function ctx.refs(e, skrevet)
@@ -531,8 +499,8 @@ function p.side(frame)
 		out[#out + 1] = '== Klassifisering (feilsøk) ==\n' .. table.concat(lines, '\n')
 		if #ignoredOrder > 0 then
 			local ign = {}
-			for _, key in ipairs(ignoredOrder) do
-				local main, qual = splitKey(key)
+			for _, kandidat in ipairs(ignoredOrder) do
+				local key, main, qual = kandidat.sti, kandidat.egenskap, kandidat.kvalifikator
 				local name = (label(main) or main) .. (qual and (' → ' .. (label(qual) or qual)) or '')
 				ign[#ign + 1] = '* ' .. key .. ' (' .. name .. '): ' .. ignored[key]
 			end
@@ -545,9 +513,11 @@ function p.side(frame)
 	if showFrame then
 		local refs = frame:expandTemplate{ title = 'Referanser' }
 		out[#out + 1] = '== Referanser ==\n' .. refs
-		if y >= 1763 then
-			out[#out + 1] = '== Eksterne lenker ==\n* [https://www.nb.no/search?mediatype=aviser&fromDate='
-				.. iso:gsub('-', '') .. '&toDate=' .. iso:gsub('-', '') .. ' Norske aviser fra ' .. dateText .. ']'
+		local aviser = config.aviser
+		if aviser and y >= aviser.fra then
+			local url = kjerne.formaterMal(aviser.url, (iso:gsub('-', '')))
+			out[#out + 1] = '== ' .. aviser.overskrift .. ' ==\n* [' .. url .. ' '
+				.. kjerne.formaterMal(aviser.tekst, dateText) .. ']'
 		end
 		if title.namespace == 0 then
 			out[#out + 1] = '[[Kategori:' .. y .. ']]'

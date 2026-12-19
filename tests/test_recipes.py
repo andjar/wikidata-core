@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 
 from harness.fixtures import make_statement as st, make_snak, make_ref
+from harness.indeks import relation
 from harness.scribunto import ScribuntoEnv, WikibaseStore, to_lua
 from tools.recipes import recipes
 
@@ -73,8 +74,8 @@ def test_collection_rechecks_targets_types_sources_and_deduplicates(base, pid):
         if i != 5:
             claims["P31"] = [st("P31", "wikibase-item", "Q41176")]
         store.add_entity(f"Q{i}", labels={"nb": f"Test{i}"}, claims=claims)
-    rows = "{{Wikidataindeks/rad|gruppe=Q1|antall=4|liste=Q3 Q2 Q4 Q5}}{{Wikidataindeks/rad|gruppe=Q7|liste=Q6}}"
-    env = ScribuntoEnv(store=store, pages={f"Mal:Wikidataindeks/{pid}/Q1": rows})
+    rows = relation("Q1", pid, "Q3 Q2 Q4 Q5") + relation("Q7", pid, "Q6")
+    env = ScribuntoEnv(store=store, pages={f"Mal:Wikidataindeks/v1/{pid}/Q1": rows})
     out = run(env, base)
     assert out.count("Test2") == 1 and "Test4" not in out and "Test6" not in out
     assert ("Test5" in out) == (pid == "P629")
@@ -116,7 +117,7 @@ def test_attempt_ordinal_and_sourcing():
 ])
 def test_real_collections(base, qid, items, expected):
     store = WikibaseStore(current_qid=qid, entities=json.loads((DATA / "collections.json").read_text()))
-    rows = "{{Wikidataindeks/rad|gruppe=" + qid + "|liste=" + items + "}}"
+    rows = relation(qid, {"bygninger": "P131", "bibliografi": "P50", "utgivelser": "P629"}[base], items)
     env = ScribuntoEnv(store=store, pages={"A": rows})
     out = run(env, base, parent={"data": "A"})
     assert all(name in out for name in expected)
@@ -137,6 +138,6 @@ def test_registered_column_never_presents_a_partial_population_as_total():
     })
     store.add_entity("Q3", claims={"P279": [st("P279", "wikibase-item", "Q41176")]})
     store.get_referenced_entity_id = lambda *args: None  # direct match unavailable
-    env = ScribuntoEnv(store=store, pages={"A": "{{Wikidataindeks/rad|gruppe=Q1|liste=Q2}}"})
+    env = ScribuntoEnv(store=store, pages={"A": relation("Q1", "P131", "Q2")})
     out = run(env, "bygninger", parent={"data": "A"}, kolonne1="tittel", kolonne2="befolkning")
     assert "Bygget" in out and "321" not in out

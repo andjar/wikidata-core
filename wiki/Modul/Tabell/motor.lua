@@ -73,8 +73,8 @@ local tidsutvalg = require('Modul:WikidataKjerne/tidsutvalg')
 local PIDER = { liste = 'string', eller = 'string' }
 local VERDI = {
 	felt = {
-		hoved = 'boolean', kvalifikator = PIDER, element = 'boolean', felt = 'string', egenskap = 'string', krevKilde = 'boolean', visKilde = 'boolean',
-		registerfelt = 'string',
+		hoved = 'boolean', kvalifikator = PIDER, element = 'boolean', felt = 'string', egenskap = 'string',
+		wikidata = 'table',
 		velg = { verdier = { 'første', 'alle', 'første treff', 'eneste' } },
 	},
 }
@@ -107,7 +107,7 @@ local SKJEMA = {
 			felt = {
 				egenskap = 'string', hvor = 'table', rang = { verdier = { 'beste', 'alle' } },
 				kilde = 'string', behandle = 'string', utenKvalifikator = 'string',
-				tidsregel = 'string', radtype = { verdier = { 'utsagn', 'element' } }, kandidater = 'boolean',
+				tidsregel = 'string', radtype = { verdier = { 'utsagn', 'element' } }, velg = { verdier = { 'alle', 'beste' } },
 			},
 		},
 		deltabeller = { felt = { egenskap = 'string', klasse = 'string', tittel = 'string' } },
@@ -216,28 +216,21 @@ local function verdierFor(verdi, rad, krev)
 			table.insert(ut, { snak = sn, utsagn = u, element = rad.element })
 		end
 	end
-	if not verdi.egenskap then return ut end
-	-- Slå opp en egenskap på elementet hver verdi peker på
+		local spec = verdi.wikidata
+	if not spec and verdi.egenskap then
+		spec = { property = verdi.egenskap, rang = 'beste', velg = verdi.velg == 'alle' and 'alle' or 'beste' }
+	end
+	if not spec then return ut end
+	if krev and spec.kilde ~= 'krev' then
+		spec = mw.clone(spec)
+		spec.kilde = 'krev'
+	end
 	local oppslag = {}
 	for _, v in ipairs(ut) do
 		local maal = kjerne.snakId(v.snak)
 		if maal then
-			local function leggTil(st)
-				table.insert(oppslag, { snak = st.mainsnak, utsagn = st, element = maal })
-			end
-			if verdi.registerfelt then
-				local felt = require('Modul:WikidataKjerne/egenskaper').felt(verdi.registerfelt)
-				if felt and felt.wikidata.property == verdi.egenskap then
-					local spec = felt.wikidata
-					if krev then spec.kilde = 'krev' end
-					for _, gruppe in ipairs(utvalg.utvalg(maal, spec)) do
-						for _, st in ipairs(gruppe.utsagn) do leggTil(st) end
-					end
-				end
-			else
-				for _, st in ipairs(kjerne.hentBesteUtsagn(maal, verdi.egenskap)) do
-					if not krev or kilde.harGyldigKilde(st) then leggTil(st) end
-				end
+			for _, treff in ipairs(utvalg.treff({ element = maal }, spec)) do
+				table.insert(oppslag, { snak = treff.utsagn.mainsnak, utsagn = treff.utsagn, element = maal })
 			end
 		end
 	end
@@ -253,7 +246,7 @@ local function formaterDel(spec, rad, ctx)
 		if type(f) == 'table' then return f.tekst, nil, f.sortering, f.css end
 		return f, nil, nil, nil
 	end
-	local verdier = verdierFor(verdi, rad, ctx.krevKilde or (verdi and verdi.krevKilde))
+	local verdier = verdierFor(verdi, rad, ctx.krevKilde)
 	if #verdier == 0 then return nil end
 	local velg = verdi.velg or 'første'
 	if velg == 'eneste' and #verdier ~= 1 then return nil end
@@ -266,9 +259,9 @@ local function formaterDel(spec, rad, ctx)
 		})
 		if r then
 			local tekst = r.tekst
-			if verdi.visKilde and verdi.egenskap and v.utsagn then
+			if verdi.wikidata and verdi.wikidata.kilde ~= 'skjul' and v.utsagn then
 				tekst = tekst .. (kilde.lagRefTagger(ctx.frame, v.utsagn, {
-					qid = v.element, pid = verdi.egenskap, kontekst = ctx.kildeKontekst,
+					qid = v.element, pid = verdi.wikidata.property, kontekst = ctx.kildeKontekst,
 				}) or '')
 			end
 			table.insert(deler, tekst)
@@ -412,7 +405,7 @@ local function hentRader(def, qid, ctx)
 	if def.rader.tidsregel then
 		tid, feil = tidsutvalg.les(def.rader.tidsregel, ctx.args)
 		if not tid then return nil, feil end
-	elseif def.rader.kandidater and (ctx.args.dato or ctx.args.fra or ctx.args.til) then
+	elseif def.rader.kilde == 'indeks' and (ctx.args.dato or ctx.args.fra or ctx.args.til) then
 		return nil, 'Velg en tidsregel i oppskriften før du oppgir datoer.'
 	end
 	local elementer, ekstraHvor = { qid }, nil
@@ -425,43 +418,22 @@ local function hentRader(def, qid, ctx)
 	if ekstraHvor then
 		hvor = definisjon.slaaSammen(hvor or {}, ekstraHvor)
 	end
-	local rader, usikre, tvetydige = samling.rader(elementer, {
-		property = def.rader.egenskap, hvor = hvor, rang = def.rader.rang,
+	local rader, usikre, tvetydige, eksempel = samling.rader(elementer, {
+		property = def.rader.egenskap, hvor = hvor, rang = def.rader.rang, velg = def.rader.velg,
 		utenKvalifikator = def.rader.utenKvalifikator,
+		utelat = def.rader.kilde == 'indeks' and utvalg.unntak(ctx.args.utelat_hendelse) or nil,
 		kilde = ctx.krevKilde and 'krev' or nil, sorter = sorteringsSpec(def),
 	}, tid, def.rader.radtype)
 	if usikre > 0 then
-		mw.addWarning('Kunne ikke avgjøre tidspunktet for ' .. usikre .. ' utsagn. Listen kan være ufullstendig.')
+		mw.addWarning('Kunne ikke avgjøre tidspunktet for ' .. usikre .. ' utsagn, blant annet på [[d:' .. eksempel.usikker .. ']]. Listen kan være ufullstendig.')
 	end
 	if tvetydige > 0 then
-		mw.addWarning('Flere utsagn passer for ' .. tvetydige .. ' elementer. Disse er utelatt. Prøv rad=utsagn.')
+		mw.addWarning('Flere utsagn passer for ' .. tvetydige .. ' elementer, blant annet [[d:' .. eksempel.tvetydig .. ']]. Disse er utelatt. Prøv rad=utsagn.')
 	end
 	if def.rader.behandle then
 		rader = domeneFunksjon(ctx.domene, 'behandlere', def.rader.behandle)(rader, ctx) or rader
 	end
 	return rader
-end
-
--- Samme utvalg og formatering som for tabeller. Bare malforfatteren kan velge
--- radmal i oppskriften. Tekst fra Wikidata sendes som ferdig formaterte verdier.
-local function byggListe(def, qid, ctx, liste)
-	local rader, feil = hentRader(def, qid, ctx)
-	if not rader or #rader == 0 then return nil, feil end
-	local ut = {}
-	for _, rad in ipairs(rader) do
-		local args, deler = { qid = rad.element }, {}
-		for _, kol in ipairs(def.kolonner) do
-			local tekst = lagCelle(kol, rad, ctx) or ''
-			args[kol.id] = tekst
-			if tekst ~= '' and kol.id ~= 'kilder' then table.insert(deler, tekst) end
-		end
-		if liste.mal then
-			table.insert(ut, ctx.frame:expandTemplate{ title = liste.mal, args = args })
-		elseif #deler > 0 or (args.kilder and args.kilder ~= '') then
-			table.insert(ut, '* ' .. table.concat(deler, ' – ') .. (args.kilder or ''))
-		end
-	end
-	if #ut > 0 then return table.concat(ut, '\n') end
 end
 
 -- Én tabell -----------------------------------------------------------------------------------------
@@ -595,9 +567,9 @@ function p.vis(frame, oppskrift, liste)
 		visTittel = args.tittel ~= 'nei',
 		rediger = args.rediger ~= 'nei',
 	}
-	--- Sporingskategori (bare i artikler, og ikke når et annet element er valgt med qid=)
-	function ctx.kategori(katNavn)
-		if erArtikkel and not info.egendefinert and katNavn and not katSett[katNavn] then
+	--- Feil på en dataside angår artikkelen også når malen har en egen Q-ID.
+	function ctx.kategori(katNavn, gjelderSiden)
+		if erArtikkel and (gjelderSiden or not info.egendefinert) and katNavn and not katSett[katNavn] then
 			katSett[katNavn] = true
 			table.insert(kategorier, '[[Kategori:' .. katNavn .. ']]')
 		end
@@ -619,8 +591,16 @@ function p.vis(frame, oppskrift, liste)
 		end
 		innhold = #ut > 0 and table.concat(ut, '\n\n') or (def.tom or '')
 	else
-		local bygg = liste and byggListe or byggTabell
-		local tabell, feil = bygg(def, qid, ctx, liste)
+		local tabell, feil
+		if liste then
+			local rader
+			rader, feil = hentRader(def, qid, ctx)
+			if rader then
+				tabell = require('Modul:WikidataKjerne/radliste').vis(rader, def.kolonner, lagCelle, ctx, liste.mal)
+			end
+		else
+			tabell, feil = byggTabell(def, qid, ctx)
+		end
 		innhold = tabell or (feil and feilmelding(feil)) or def.tom or ''
 		if tabell and def.fotnote then
 			table.insert(fotnoter, 1, kjerne.formaterMal(def.fotnote, qid))
@@ -652,7 +632,8 @@ function p.dok(frame, oppskrift)
 			end
 			tekst = 'kvalifikator ' .. table.concat(pids, ' eller ')
 		end
-		if v.egenskap then tekst = tekst .. ' → [[d:Property:' .. v.egenskap .. '|' .. v.egenskap .. ']]' end
+		local pid = v.wikidata and v.wikidata.property or v.egenskap
+		if pid then tekst = tekst .. ' → [[d:Property:' .. pid .. '|' .. pid .. ']]' end
 		return tekst .. (v.velg and v.velg ~= 'første' and (' (' .. v.velg .. ')') or '')
 	end
 	local rader = def.rader or {}

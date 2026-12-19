@@ -55,7 +55,20 @@ Du kan også undersøke hvem som hadde et verv i en periode. Her ser du begge pe
 {{Referanser}}</pre>
 Hvis datoene på Wikidata er for usikre, kan oppføringer mangle. Se etter varsler i forhåndsvisningen.
 
+== Bruk samme dataside i to maler ==
+Prøv først <code><nowiki>{{Bibliografi|qid=Q36661|elementer=Q669694}}</nowiki></code> med ett verk. Du kan prøve [[Mal:Wikidataindeks/v1]] uten å vente på at boten skal kjøre. Lag en underside på brukersiden din som heter «Verk». Lim inn denne linjen og lagre.
+<pre>{{Wikidataindeks/v1|type=relasjon|gruppe=Q36661|egenskap=P50|antall=1|nokler=1|liste=Q669694@P50}}</pre>
+
+Bytt ut «Eksempel» med brukernavnet ditt og prøv disse malene i sandkassen.
+<pre>{{Bibliografi|qid=Q36661|data=Bruker:Eksempel/Verk}}
+{{Verk i punktliste|qid=Q36661|data=Bruker:Eksempel/Verk}}
+{{Referanser}}</pre>
+Både tabellen og punktlisten skal vise ''Et dukkehjem''. Malene sjekker om Henrik Ibsen (Q36661) står som forfatter (P50) av verket (Q669694). Når du vil bytte fra tabell til punktliste, kan datasiden stå som den er.
+
+Får du en feilmelding, sjekk først om sidetittelen er riktig. På datasiden skal <code>antall</code> telle ulike elementer i gruppen og <code>nokler</code> telle alle ulike oppføringer i listen. På en datoside kan samme person for eksempel ha både tiltrådt og fratrådt et verv. Da teller vi én person og to nøkler.
+
 == Rett en opplysning ==
+* I «Lagspillere» og «Innehavere av verv» kan du bruke <code>utelat</code> for å skjule en person. Vil du bare skjule én periode, skriv ID-en til utsagnet i <code>utelat_hendelse</code>.
 * Skriv inn opplysningen og kilden i infoboksen. Skriv <code>uten</code> i feltet hvis du vil skjule det.
 * Med <code>kun_kildebelagt=ja</code> må opplysningene fra Wikidata ha kilde, også når du har skjult fotnotene. Sjekk selv om kilden dekker det som står i artikkelen.
 * Lurer du på hvorfor malen valgte akkurat dette folketallet for Oslo? Prøv <code><nowiki>{{#invoke:WikidataKjerne|forklar|felt=befolkning|qid=Q585}}</nowiki></code> i sandkassen.
@@ -65,7 +78,6 @@ En datoside handler om én dag. Listen over mulige hendelser ligger på en egen 
 
 <pre>{{Datoside
 |dato=1940-04-08
-|erstatning=eksplisitt
 |utelat_hendelse=Q475557@P730
 |hendelser=
 * Skriv din egen omtale av forliset her og legg ved en kilde.

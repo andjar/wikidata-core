@@ -31,4 +31,19 @@ def test_bundle_integrity_and_page_contracts(tmp_path):
                 assert module in titles, (title, module)
             if title != "Modul:WikidataKjerne/oppslag":
                 assert "mw.wikibase." not in re.sub(r"--[^\n]*", "", text), title
-    assert {"Modul:Tabell/løp", "Mal:Infoboks biografi/dok", "Mal:Datoside/spørring"} <= titles
+    assert {"Modul:Tabell/løp", "Mal:Infoboks biografi/dok", "Mal:Wikidataindeks/v1/spørring"} <= titles
+    assert not any(title.startswith(("Modul:SportsResults/Medalje", "Mal:Datoside/radmal",
+                                     "Mal:Wikidataindeks/rad")) for title in titles)
+
+
+def test_offline_guide_links(tmp_path):
+    target = tmp_path / "pages.zip"
+    build(target)
+    with ZipFile(target) as archive:
+        archive.extractall(tmp_path)
+    assert (tmp_path / "README.md").is_file()
+    for guide in tmp_path.rglob("*.md"):
+        for link in re.findall(r"\]\(([^\s)]+)\)", guide.read_text()):
+            if ":" not in link and not link.startswith("#"):
+                assert (guide.parent / link.split("#")[0]).is_file(), (guide, link)
+    assert "../pages/" in (tmp_path / "docs/indeksformat.md").read_text()
