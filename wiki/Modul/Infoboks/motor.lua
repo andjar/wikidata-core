@@ -10,6 +10,7 @@ local kategori = require('Modul:WikidataKjerne/kategori')
 local definisjon = require('Modul:WikidataKjerne/definisjon')
 local person = require('Modul:Infoboks/felles/person')
 local sted = require('Modul:Infoboks/felles/sted')
+local kart = require('Modul:Infoboks/felles/kart')
 local i18n = mw.loadJsonData('Modul:WikidataKjerne/data/i18n.json')
 
 local p = {}
@@ -105,6 +106,10 @@ local INFOBOKS_SKJEMA = {
 	felt = {
 		klasse = 'string', malNavn = 'string', arver = 'string', blpKrevKilde = 'boolean',
 		bilde = { felt = { param = LISTE_AV_TEKST, property = 'string', tekst = LISTE_AV_TEKST, bredde = LISTE_AV_TEKST, alt = LISTE_AV_TEKST } },
+		kart = { felt = {
+			property = 'string', param = LISTE_AV_TEKST, lat = LISTE_AV_TEKST, lon = LISTE_AV_TEKST,
+			bilde = LISTE_AV_TEKST, tekst = LISTE_AV_TEKST, zoom = LISTE_AV_TEKST, standardZoom = 'number',
+		}, eller = 'boolean' },
 		rader = { liste = RAD_SKJEMA },
 		fjern = { liste = 'string' },
 		leggTil = { liste = { felt = { etter = 'string', foran = 'string', rader = { liste = RAD_SKJEMA } } } },
@@ -120,6 +125,7 @@ local function arvInfoboks(resultat, raa, navn)
 	resultat.klasse = raa.klasse or resultat.klasse
 	resultat.malNavn = raa.malNavn or resultat.malNavn
 	if raa.bilde then resultat.bilde = kopierTabell(raa.bilde) end
+	if raa.kart ~= nil then resultat.kart = kopierTabell(raa.kart) end
 	if raa.blpKrevKilde ~= nil then resultat.blpKrevKilde = raa.blpKrevKilde end
 
 	-- 1. Fjern rader
@@ -275,6 +281,9 @@ local function lesArgumenterEnPass(frame, skjema, oppskrift)
 		for _, pn in ipairs(type(altListe) == 'table' and altListe or { altListe }) do
 			kjente[pn] = true
 		end
+	end
+	if skjema.kart then
+		for _, pn in ipairs(kart.parametre(skjema.kart)) do kjente[pn] = true end
 	end
 	for _, rad in ipairs(skjema.rader or {}) do
 		if rad.bygger == 'person.verv' then harVerv = true end
@@ -436,6 +445,7 @@ local function renderBilde(tbl, skjema, ctx)
 		if alt == '' then alt = nil end
 	end
 
+	local wdAlt
 	if not filnavn and bKonf.property and ctx.qid and ctx.wikidataAktiv then
 		local p18 = utvalg.foerste(ctx.qid, bKonf.property, ctx.krevKildeAlle)
 		local sv = p18 and kjerne.lesSnakVerdi(p18.mainsnak)
@@ -444,23 +454,31 @@ local function renderBilde(tbl, skjema, ctx)
 			if renFil ~= '' then
 				filnavn = mw.text.trim(renFil)
 			end
-			if not tekst then
-				local prio = require('Modul:WikidataKjerne/sprak').prioritet
-				local bestePrio = 99
-				for _, sn in ipairs(kjerne.kvalifikatorer(p18, 'P2096')) do
-					local qv = kjerne.lesSnakVerdi(sn)
-					local sp = qv.snaktype == 'value' and type(qv.verdi) == 'table' and prio[qv.verdi.language]
-					if sp and sp < bestePrio and qv.verdi.text and qv.verdi.text ~= '' then
-						-- Bildetekst fra Wikidata er ren tekst, ikke wikitekst
-						tekst = mw.text.nowiki(qv.verdi.text)
-						bestePrio = sp
-					end
+			local prio = require('Modul:WikidataKjerne/sprak').prioritet
+			local bestePrio, wdTekst = 99, nil
+			for _, sn in ipairs(kjerne.kvalifikatorer(p18, 'P2096')) do
+				local qv = kjerne.lesSnakVerdi(sn)
+				local sp = qv.snaktype == 'value' and type(qv.verdi) == 'table' and prio[qv.verdi.language]
+				if sp and sp < bestePrio and qv.verdi.text and qv.verdi.text ~= '' then
+					wdTekst = qv.verdi.text
+					bestePrio = sp
 				end
+			end
+			-- Bildetekst fra Wikidata er ren tekst, ikke wikitekst
+			if not tekst and wdTekst then tekst = mw.text.nowiki(wdTekst) end
+			-- Wikidata har ingen egen alt-tekst. Bildeteksten (P2096) beskriver som regel motivet;
+			-- ellers sier navnet på elementet hva bildet viser.
+			if renFil ~= '' then
+				wdAlt = wdTekst or kjerne.hentEtikettRen(ctx.qid)
 			end
 		end
 	end
 
 	if not filnavn then return end
+	if not alt and wdAlt then
+		alt = mw.text.trim((tostring(wdAlt):gsub('[\r\n]+', ' ')))
+		alt = alt ~= '' and mw.text.nowiki(alt) or nil
+	end
 	local tr = tbl:tag('tr'):addClass('ib-bilde')
 	local td = tr:tag('td'):addClass('ib-bilde-celle'):attr('colspan', 2)
 	local filLenke = filnavn:find('%[%[') and filnavn
@@ -764,6 +782,10 @@ function p.tegn(frame, skjemaNavn, testOpt, oppskrift)
 		end
 	end
 
+	if skjema.kart then
+		for _, r in ipairs(kart.rader(skjema.kart, ctx)) do visRadMedOverskrift(r) end
+	end
+
 	renderFrieRader(tbl, args)
 
 	if leserKategorierAktiv and wikidataAktiv and qid and skjema.kategorier then
@@ -865,6 +887,14 @@ function p.dok(frame, oppskrift)
 			end
 		end
 	end
+	if skjema.kart then
+		local k = type(skjema.kart) == 'table' and skjema.kart or {}
+		local navn = {}
+		for _, pn in ipairs(kart.parametre(k)) do table.insert(navn, '<code>' .. pn .. '</code>') end
+		local pid = k.property or 'P625'
+		table.insert(ut, '|-\n| ' .. table.concat(navn, ', ') .. ' || – || Koordinater og kart || [[d:Property:'
+			.. pid .. '|' .. pid .. ']] || ' .. kildevalg.vis .. ' || ' .. (oppskrift and 'Oppskrift' or skjemaNavn))
+	end
 	table.insert(ut, '|}')
 	return table.concat(ut, '\n')
 end
@@ -907,6 +937,24 @@ function p.templatedataData(skjemaNavn, oppskrift)
 		leggTilParam(sHoved, 'Oppgi bredden i piksler, for eksempel 250. Vanlig bredde er 220 piksler.', 'line', nil, sAlias)
 		local aHoved, aAlias = hovedOgAlias(skjema.bilde.alt or { 'alt' })
 		leggTilParam(aHoved, 'Beskriv det viktigste i bildet for lesere som ikke ser det.', 'line', nil, aAlias, 'Alt-tekst')
+	end
+
+	if skjema.kart then
+		local k = type(skjema.kart) == 'table' and skjema.kart or {}
+		local function navn(felt) return hovedOgAlias(k[felt] or kart.STANDARD[felt]) end
+		local kHoved, kAlias = navn('param')
+		leggTilParam(kHoved, 'La feltet stå tomt for å hente koordinatene fra Wikidata (' .. (k.property or 'P625') .. '). Skriv for eksempel «59.9133, 10.7389». Skriv «uten» for å skjule koordinatene.', 'line', { 'uten' }, kAlias, 'Koordinater')
+		if kHoved then wdMaps[k.property or 'P625'] = kHoved end
+		local latH, latA = navn('lat')
+		leggTilParam(latH, 'Breddegrad som desimaltall. Bruk heller «koordinater».', 'number', nil, latA, 'Breddegrad')
+		local lonH, lonA = navn('lon')
+		leggTilParam(lonH, 'Lengdegrad som desimaltall. Bruk heller «koordinater».', 'number', nil, lonA, 'Lengdegrad')
+		local bH, bA = navn('bilde')
+		leggTilParam(bH, 'Filnavn på et eget kart. La feltet stå tomt for et interaktivt kart, eller skriv «nei» for å skjule kartet.', 'wiki-file-name', { 'nei' }, bA, 'Kart')
+		local tH, tA = navn('tekst')
+		leggTilParam(tH, 'Tekst under kartet.', 'content', nil, tA, 'Karttekst')
+		local zH, zA = navn('zoom')
+		leggTilParam(zH, 'Hvor nært det interaktive kartet skal vise, fra 0 (hele verden) til 18.', 'number', nil, zA, 'Zoom')
 	end
 
 	for _, rad in ipairs(skjema.rader or {}) do

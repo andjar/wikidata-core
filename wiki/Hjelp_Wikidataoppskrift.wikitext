@@ -29,7 +29,7 @@ I forhåndsvisningen skal det nå stå «Eksempelnavn» ved «Tegnet av». Fjern
 === Velg felt og rekkefølge ===
 Tallet 2 i <code>etikett2</code> betyr at «Tegnet av» hører til <code>felt2</code>. Flytter du arkitekten til et annet nummer, må du også endre nummeret på etiketten.
 
-Uten nummererte felt får du alle standardfeltene for <code>bygning</code>, <code>historisk_bygning</code> eller <code>bok</code>. Så snart du oppgir ett nummerert felt, må du selv ta med alle feltene du vil vise. Med <code>grunnlag=tom</code> velger du alltid feltene selv.
+Uten nummererte felt får du alle standardfeltene for <code>bygning</code>, <code>historisk_bygning</code> eller <code>bok</code>. Så snart du oppgir ett nummerert felt, må du selv ta med alle feltene du vil vise. Med <code>grunnlag=tom</code> velger du alltid feltene selv. Vil du ha koordinater og kart nederst i boksen, legger du til et felt med <code>kart</code>, for eksempel <code>|felt5=kart</code>. Kartet krever utvidelsen Kartographer.
 
 == Lag en resultatliste ==
 Opprett «Mal:Min finale/sandkasse» og lagre denne oppskriften.

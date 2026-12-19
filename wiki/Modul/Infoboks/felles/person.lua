@@ -276,7 +276,20 @@ local function byggDod(rad, ctx)
 	local utRader = {}
 	if datoTekst or stedTekst then
 		local alderTekst = ''
-		if not lokalDato and wdDatoVerdi then
+		-- En lokal dødsdato gir alder når den er en ren dato med dag, måned og år. Tekst fra
+		-- maler som {{dødsdato og alder}} har ofte alderen med fra før, så den lar vi være.
+		local doedTid = wdDatoVerdi
+		if lokalDato then
+			doedTid = nil
+			local ren = mw.text.trim((lokalDato:gsub('\127\'"`UNIQ%-%-ref%-[^`]+`"\'\127', '')))
+			local lt = not ren:find('[{}<>%[%]%(%)|]') and dato.lokalTilTidVerdi(ren) or nil
+			local lp = lt and dato.parsLokalDato(ren)
+			local renDato = ren:match('^%d+%.%s*%a+%s+%d+$') or ren:match('^%d%d%d%d%-%d%d%-%d%d$')
+			if lt and renDato and lt.precision == 11 and not lp.fKr and not lp.upresis then
+				doedTid = lt
+			end
+		end
+		if doedTid then
 			local raaFoedt = foersteLokale(args, { 'født', 'fødselsdato' })
 			local foedtTid = nil
 			if raaFoedt == 'uten' or raaFoedt == '-' then
@@ -288,7 +301,7 @@ local function byggDod(rad, ctx)
 				foedtTid = wf
 			end
 			if foedtTid then
-				local alder = dato.beregnAlder(foedtTid, wdDatoVerdi)
+				local alder = dato.beregnAlder(foedtTid, doedTid)
 				if alder then
 					alderTekst = ' ' .. kjerne.formaterMal(i18n.dato.bleAar, tostring(alder))
 				end

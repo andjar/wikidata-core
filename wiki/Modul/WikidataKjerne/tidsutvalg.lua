@@ -74,7 +74,20 @@ function p.hendelse(st, kvalifikator, dag)
 	return false
 end
 
+--- Dagens dato (UTC) som tall på formen ÅÅÅÅMMDD.
+function p.iDag()
+	return tonumber(os.date('!%Y%m%d'))
+end
+
+--- Sant når utsagnet har nøyaktig én sluttdato, og den er «ingen verdi» (novalue).
+-- En manglende sluttdato regnes ikke som pågående: den kan like gjerne bare mangle.
+function p.erAapenSlutt(st)
+	local liste = snak.kvalifikatorer(st, 'P582')
+	return #liste == 1 and liste[1].snaktype == 'novalue'
+end
+
 --- Gir true ved sikkert treff, false når utsagnet faller utenfor og nil ved tvil.
+-- Med tid.aapenSlutt regnes «ingen verdi» som sluttdato som en pågående periode.
 -- siste_før sammenligner flere utsagn og håndteres i filtrer.
 function p.passer(st, tid)
 	local regel, fra, til = tid.regel, tid.fra, tid.til
@@ -99,6 +112,11 @@ function p.passer(st, tid)
 
 	local startMin, startMaks = grenser(st, 'P580')
 	local sluttMin, sluttMaks = grenser(st, 'P582')
+	if not sluttMin and tid.aapenSlutt and p.erAapenSlutt(st) then
+		-- «Ingen verdi» som sluttdato: perioden løper i dag. Om den fortsatt løper
+		-- en dag fram i tid, vet vi ikke, så tidligste slutt er dagens dato.
+		sluttMin, sluttMaks = p.iDag(), 99991231
+	end
 	if startMin and sluttMaks and startMin > sluttMaks then return nil end
 	-- Start kan ikke være senere enn siste mulige slutt, eller omvendt.
 	-- For et verv fra 15. august til «august» er tidligste slutt 15. august.

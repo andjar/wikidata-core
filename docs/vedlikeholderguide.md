@@ -144,6 +144,12 @@ return {
 }
 ```
 
+### Bilde og kart
+
+`bilde` bestemmer hvilke parametre som gir bildet, bildeteksten, bredden og alt-teksten. Når bildet kommer fra Wikidata og malen ikke har fått en alt-tekst, bruker infoboksen bildeteksten fra Wikidata (P2096) eller navnet på elementet. Et lokalt bilde uten alt-tekst får ingen automatisk tekst, fordi modulen ikke vet hva bildet viser.
+
+Med `kart = {}` (eller `kart = true`) får infoboksen en rad med koordinater og et kart fra Kartographer nederst. Kommuneinfoboksen bruker `kart = { standardZoom = 8 }`. Du kan endre egenskapen (`property`, standard P625), parameternavnene (`param`, `lat`, `lon`, `bilde`, `tekst`, `zoom`) og `standardZoom`. Se [kart.lua](../wiki/Modul/Infoboks/felles/kart.lua). Himmelretningene i koordinatene står under `koordinater` i i18n.json.
+
 ### Hva betyr innstillingene på raden?
 
 * `id` gir raden et fast navn. Andre skjemaer kan vise til dette navnet når de arver raden. Det brukes også i `uten_ref`.
@@ -229,7 +235,7 @@ Prøv `{{#invoke:Tabell/motor|vis|ordførere}}` i en kopi av «Mal:Ordførerlist
 * **Hent bare det du trenger.** Bruk [WikidataKjerne](../wiki/Modul/WikidataKjerne.lua) og [oppslag](../wiki/Modul/WikidataKjerne/oppslag.lua). Velg `hentBesteUtsagn` for beste rang, `hentAlleUtsagn` for historikk og `hentEtikettMedSpraak` for tekst og språk. Med `mw.wikibase.getEntity()` eller `getEntityObject()` registrerer Wikibase bruk av hele elementet. Da kan selv en uvedkommende endring føre til at siden bygges på nytt.
 * **Behold utsagnet til fotnoten er laget.** [snak.lua](../wiki/Modul/WikidataKjerne/snak.lua) leser verdier som allerede er hentet. Bruk `kjerne.snakBelop` for å bevare desimalene i en mengde og `kjerne.snakTall` for å regne med tallet. `kjerne.kvalifikatorVerdi(utsagn, 'P585')` leser første tidspunkt. Bruk `kjerne.kvalifikatorer` hvis flere kan være aktuelle.
 * **Skill tekst fra wikikode.** Bruk `rensTekst` for tekst i wikitekst, `rensAttributt` for HTML-attributter og `tryggUrl` for adressen i en ekstern lenke. Dette gjelder også i fotnoter. `tryggUrl` koder tegn som ellers kan bryte lenken. Du må selv vurdere adressen.
-* **Bruk felles datoregler.** [dato.lua](../wiki/Modul/WikidataKjerne/dato.lua) henter dagens dato i UTC og tar hensyn til kalender og presisjon. `beregnAlder` trenger full dato. `erLevendePerson` bruker blant annet en grense på 115 år. Se [navn.lua](../wiki/Modul/WikidataKjerne/navn.lua) for stedsnavn som har endret seg over tid.
+* **Bruk felles datoregler.** [dato.lua](../wiki/Modul/WikidataKjerne/dato.lua) henter dagens dato i UTC og tar hensyn til kalender og presisjon. `beregnAlder` trenger full dato. I biografier regnes alder ved død ut fra en lokal dødsdato bare når den er en ren dato som «23. januar 1944». Tekst fra maler som allerede viser alder, eller tekst med parentes, får ingen ekstra alder. `erLevendePerson` bruker blant annet en grense på 115 år. Se [navn.lua](../wiki/Modul/WikidataKjerne/navn.lua) for stedsnavn som har endret seg over tid.
 * **Bruk språkprofilen for tekst som varierer med språk.** Månedsnavn, tiår, århundrer og årtusener kommer fra [sprak.json](../wiki/Modul/WikidataKjerne/data/sprak.json) og innholdsspråket. Flere verdier i løpende tekst slås sammen med `mw.text.listToText`, som gir «A, B og C» på bokmål.
 * **Legg nye formater i modulen for fagområdet.** En funksjon med argumentene `(snak, opt)` kan brukes både på hovedverdien og på en kvalifikator. Hele utsagnet ligger i `opt.utsagn`. Send funksjonene med i `opt.formatere`.
 * **Sjekk at koden virker i Lua 5.1.** Bruk lokale variabler, skriv `\127` i stedet for `\x7f`, og bruk parenteser rundt `s:gsub(...)` når bare første returverdi skal sendes videre. Bygg tabellen med `mw.html`. Hold TemplateStyles og kategorilenker utenfor tabellen.

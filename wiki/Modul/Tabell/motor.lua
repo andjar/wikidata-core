@@ -108,6 +108,7 @@ local SKJEMA = {
 				egenskap = 'string', hvor = 'table', rang = { verdier = { 'beste', 'alle' } },
 				kilde = 'string', behandle = 'string', utenKvalifikator = 'string',
 				tidsregel = 'string', radtype = { verdier = { 'utsagn', 'element' } }, velg = { verdier = { 'alle', 'beste' } },
+				aapenSlutt = 'boolean',
 			},
 		},
 		deltabeller = { felt = { egenskap = 'string', klasse = 'string', tittel = 'string' } },
@@ -169,6 +170,9 @@ local function kontrollerInnhold(def, domene, navn)
 	local rader = def.rader or {}
 	if not rader.egenskap then feil('rader.egenskap mangler') end
 	if rader.tidsregel and not tidsutvalg.type(rader.tidsregel) then feil('Ukjent tidsregel.') end
+	if rader.aapenSlutt and tidsutvalg.type(rader.tidsregel) ~= 'dato' and tidsutvalg.type(rader.tidsregel) ~= 'periode' then
+		feil('rader.aapenSlutt krever en tidsregel med start og slutt (på_dato, overlapper eller i_periode)')
+	end
 	if rader.kilde and not domeneFunksjon(domene, 'radkilder', rader.kilde) then
 		feil('rader.kilde: domenemodulen har ingen radkilde «' .. rader.kilde .. '»')
 	end
@@ -405,6 +409,7 @@ local function hentRader(def, qid, ctx)
 	if def.rader.tidsregel then
 		tid, feil = tidsutvalg.les(def.rader.tidsregel, ctx.args)
 		if not tid then return nil, feil end
+		tid.aapenSlutt = def.rader.aapenSlutt == true
 	elseif def.rader.kilde == 'indeks' and (ctx.args.dato or ctx.args.fra or ctx.args.til) then
 		return nil, 'Velg en tidsregel i oppskriften før du oppgir datoer.'
 	end
@@ -641,6 +646,7 @@ function p.dok(frame, oppskrift)
 		definisjon.dokProblemer(problemer) .. (def.beskrivelse and (def.beskrivelse .. '\n\n') or '')
 			.. 'Opplysningene kommer fra utsagn om [[d:Property:' .. tostring(rader.egenskap) .. '|' .. tostring(rader.egenskap) .. ']].'
 			.. (rader.tidsregel and (' Tidsregel «' .. rader.tidsregel .. '».') or '')
+			.. (rader.aapenSlutt and ' «Ingen verdi» som sluttdato regnes som en pågående periode.' or '')
 			.. (rader.kilde and (' Funksjonen «' .. rader.kilde .. '» finner elementene.') or '')
 			.. (def.deltabeller and (' Hver del får sin egen tabell (' .. (def.deltabeller.egenskap or 'P527')
 				.. (def.deltabeller.klasse and (', P31 = ' .. def.deltabeller.klasse) or '') .. ').') or '')

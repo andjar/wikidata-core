@@ -36,6 +36,7 @@ DEMO_MODULES = (
     "Infoboks/felles/filtre.lua",
     "Infoboks/felles/person.lua",
     "Infoboks/felles/sted.lua",
+    "Infoboks/felles/kart.lua",
     "Infoboks/biografi.lua",
     "Infoboks/motor.lua",
     "Infoboks/forfatter.lua",

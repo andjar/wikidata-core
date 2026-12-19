@@ -3,6 +3,12 @@
 		"somevalue": "ukjent",
 		"novalue": "ingen"
 	},
+	"koordinater": {
+		"nord": "N",
+		"sor": "S",
+		"ost": "Ø",
+		"vest": "V"
+	},
 	"liste": {
 		"visMer": "og $1 til",
 		"visFaerre": "vis færre"

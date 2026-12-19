@@ -110,6 +110,19 @@ Med `data=` kan du velge en annen side. Med bare `elementer=` slipper du oppslag
 
 * **Datoer.** Spørringen krever en artikkellenke til nettstedet i `SERVERNAME`, gregoriansk kalender og minst dagspresisjon. På en testwiki uten egne artikkellenker må du sette nettstedet du vil undersøke i spørringen, for eksempel `https://no.wikipedia.org/`. Julianske datoer faller utenfor. En del egenskaper er utelatt for å begrense støy, blant annet land og naboområder. Datoside velger hvilke hendelser som hører hjemme i hver seksjon.
 * **Lag og verv.** Begge spørringene krever registrert start og slutt. En manglende sluttdato, en uttrykkelig ukjent verdi og opplysningen «ingen verdi» gir ingen sikker sluttdag. Også pågående medlemskap kan derfor falle ut. Bruk en presis overskrift som «Spillere med registrert start- og sluttdato». Lagtilhørighet dokumenterer ikke uttak til et mesterskap.
+
+  Bruker malen `åpen_slutt=ja`, må spørringen også ta med utsagn der sluttdatoen er «ingen verdi». Bytt ut kravet til `pqv:P582` og de to siste filtrene med dette. Varianten er ikke prøvd i spørretjenesten ennå. Prøv den med en kjent pågående periode før du tar den i bruk.
+
+  ```sparql
+  OPTIONAL {
+    ?utsagn pqv:P582 ?b .
+    ?b wikibase:timeValue ?slutt ; wikibase:timePrecision ?ep ; wikibase:timeCalendarModel wd:Q1985727 .
+  }
+  BIND(EXISTS { ?utsagn a wdno:P582 } AS ?aapen)
+  FILTER(?sp >= 9 && (?aapen || ?ep >= 9))
+  FILTER(?start <= ?siste || (?sp < 11 && YEAR(?start) = YEAR(?siste)))
+  FILTER(?aapen || ?slutt >= ?forste || (?ep < 11 && YEAR(?slutt) = YEAR(?forste)))
+  ```
 * **Verk.** P50-søket bruker beste rang og utelater utgaver med P629. Det finner ikke navn som bare er oppgitt som tekst (P2093). Vitenskapelige artikler kan ligge i en [egen del av spørretjenesten](https://www.wikidata.org/wiki/Wikidata:SPARQL_query_service/WDQS_graph_split). Oppgi hvilken del som ble brukt. Kontroller dekningen før du kaller en bibliografi fullstendig.
 * **Utgaver.** P629-søket tar med utgaver som viser direkte til verket med beste rang. En prøve med *Et dukkehjem* ga 17 kandidater. Antallet kan endre seg.
 * **Bygninger.** P131-søket krever en direkte tilknytning til området og en klasse (P31) som er bygning (Q41176) eller en underklasse. Søket følger underklasser via P279, men går ikke ned i underområder. Prøven for Oslo ga 831 kandidater. Begynn med et mindre område, eller del søket etter et tydelig kriterium og vis delene i hver sin artikkel. Prøv én bygning med `{{Bygninger i kommune|qid=Q5245991|elementer=Q43280}}`.
