@@ -490,26 +490,32 @@ local function renderBilde(tbl, skjema, ctx)
 end
 
 local function renderRadHTML(tbl, r)
+	-- r.klasse er en ekstra klasse på raden, f.eks. ib-verv-del for radene som hører til ett verv
+	local sisteRad
+	local function rad(klasse)
+		sisteRad = tbl:tag('tr'):addClass(klasse)
+		return sisteRad
+	end
 	if r.type == 'overskrift' or r.overskrift then
-		local tr = tbl:tag('tr'):addClass('ib-seksjon')
+		local tr = rad('ib-seksjon')
 		if r.id then tr:addClass('ib-rad--' .. r.id) end
 		tr:tag('th'):addClass('ib-seksjon-celle'):attr('colspan', 2):wikitext(r.overskrift or r.innhold)
 	elseif r.type == 'verv_hode' then
-		tbl:tag('tr'):addClass('ib-verv-hode')
-			:tag('th'):addClass('ib-verv-hode-celle'):attr('colspan', 2):wikitext(r.innhold)
+		rad('ib-verv-hode')
+			:tag('th'):addClass('ib-verv-hode-celle'):attr('colspan', 2):attr('scope', 'colgroup'):wikitext(r.innhold)
 	elseif r.type == 'verv_periode' then
-		tbl:tag('tr'):addClass('ib-verv-periode')
+		rad('ib-verv-periode')
 			:tag('td'):addClass('ib-verv-periode-celle'):attr('colspan', 2):wikitext(r.innhold)
 	elseif r.type == 'signatur' or r.type == 'vaapen' or r.type == 'slutt' or r.type == 'full' then
 		local cls = 'ib-' .. (r.type == 'full' and 'rad-full' or r.type)
-		tbl:tag('tr'):addClass(cls)
-			:tag('td'):addClass(cls .. '-celle'):attr('colspan', 2):wikitext(r.innhold)
+		rad(cls):tag('td'):addClass(cls .. '-celle'):attr('colspan', 2):wikitext(r.innhold)
 	else
-		local tr = tbl:tag('tr'):addClass('ib-rad')
+		local tr = rad('ib-rad')
 		if r.id then tr:addClass('ib-rad--' .. r.id) end
 		tr:tag('th'):addClass('ib-label'):attr('scope', 'row'):wikitext(r.label or '')
 		tr:tag('td'):addClass('ib-data'):wikitext(r.innhold or '')
 	end
+	if r.klasse and sisteRad then sisteRad:addClass(r.klasse) end
 end
 
 local function renderFrieRader(tbl, args)

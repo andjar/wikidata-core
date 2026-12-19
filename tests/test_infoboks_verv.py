@@ -183,3 +183,16 @@ def test_signature_alt_text_names_the_person(name, expected):
     })
     env = ScribuntoEnv(store=store)
     assert expected in env.invoke("Modul:Infoboks/motor", "vis", args={"1": "biografi"}, parent_args={})
+
+
+def test_office_rows_are_marked_as_one_block_for_styling():
+    html = render({"P39": STOLTENBERG_P39})
+    classes = re.findall(r'<tr class="([^"]*)">', html)
+    head = classes.index("ib-verv-hode")
+    # Term line and detail rows below an office heading belong to the block; the heading itself does not.
+    assert classes[head + 1].split() == ["ib-verv-periode", "ib-verv-del"]
+    assert classes[head + 2].split()[-1] == "ib-verv-del"
+    assert classes[-1].split() == ["ib-rad-full", "ib-verv-flere"]
+    local = render({}, verv1="Ordfører", periode1="1990–1994", parti1="Høyre")
+    assert re.findall(r'<tr class="([^"]*)">', local)[-2:] == ["ib-verv-periode ib-verv-del",
+                                                                "ib-rad ib-rad--verv_parti1 ib-verv-del"]
