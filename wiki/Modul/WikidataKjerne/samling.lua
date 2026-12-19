@@ -24,24 +24,24 @@ function p.finn(gruppe, pid, opt)
 	local function leggTil(id)
 		if not sett[id] then
 			sett[id] = true
-			table.insert(ut, { element = id, sti = pid, gruppe = gruppe })
+			table.insert(ut, { element = id, egenskap = pid })
 		end
 	end
-	if opt.data or not opt.elementer then
+	if not opt.data and not opt.elementer then return nil, 'Oppgi elementer eller en dataside i data.' end
+	if opt.data then
 		local sider = {}
-		local standard = 'Mal:Wikidataindeks/' .. pid .. '/' .. gruppe
-		for side in (opt.data or standard):gmatch('[^,]+') do
+		for side in opt.data:gmatch('[^,]+') do
 			table.insert(sider, mw.text.trim(side))
 		end
 		local feil
-		indeks, feil = dataside.hent(sider, nil, {
+		indeks, feil = dataside.hent(sider, {
 			type = 'relasjon', gruppe = gruppe, egenskap = pid, tidsregel = opt.tidsregel,
 			dato = opt.dato, fra = opt.fra, til = opt.til,
 		})
 		if not indeks then return nil, feil, { feil = feil } end
 		for _, id in ipairs(indeks.orden) do
 			local stier = indeks.elementer[id].grupper[gruppe]
-			if stier and (stier['*'] or stier[pid]) then leggTil(id) end
+			if stier and stier[pid] then leggTil(id) end
 		end
 	end
 	for _, id in ipairs(ekstra) do leggTil(id) end
@@ -58,7 +58,7 @@ function p.rader(elementer, spec, tid, radtype)
 	}
 	local eksempel = {}
 	for _, el in ipairs(elementer) do
-		local kandidat = type(el) == 'table' and el or { element = el, sti = spec.property }
+		local kandidat = type(el) == 'table' and el or { element = el }
 		local treff, antall = utvalg.treff(kandidat, valg, { tid = tid, utelat = spec.utelat })
 		usikre = usikre + antall
 		if antall > 0 then eksempel.usikker = eksempel.usikker or kandidat.element end

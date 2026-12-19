@@ -413,11 +413,9 @@ end
 
 --- Velger utsagn for én kandidat, uavhengig av hvor elementet ble funnet.
 -- Beholder gruppe og opprinnelig utsagn helt til visningen lager fotnotene.
--- Kandidatens gruppe er gruppen i indeksen. En feltgruppe kommer fra spec.grupper.
 function p.treff(kandidat, spec, opt)
 	local id, sti = kandidat.element, kandidat.sti or spec.property
-	local pid, kval = sti:match('^(P%d+):(P%d+)$')
-	pid = pid or sti
+	local pid, kval = kandidat.egenskap or spec.property, kandidat.kvalifikator
 	if pid ~= spec.property then error('Egenskapen stemmer ikke med kandidaten.') end
 	local ut = {}
 	local filter = { usikre = 0, tid = opt and opt.tid, dag = opt and opt.dag, utelat = opt and opt.utelat }
@@ -433,14 +431,10 @@ function p.treff(kandidat, spec, opt)
 	end
 	for _, gruppe in ipairs(p.utvalg(id, spec, nil, filter)) do
 		for _, st in ipairs(gruppe.utsagn) do
-			local fakta = p.fakta(id, pid, st, not filter.dag and 'P585' or nil, false)
-			if spec.kilde == 'krev' then fakta.kildestatus = 'ok' end
-			if datoer[st] then
-				fakta.tidspunkt, fakta.presisjon = datoer[st], datoer[st].precision
-			end
-			fakta.sti, fakta.gruppe, fakta.feltgruppe = sti, kandidat.gruppe, gruppe.gruppe
-			fakta.grupper = kandidat.grupper
-			fakta.konflikt = gruppe.konflikt
+			local fakta = {
+				element = id, egenskap = pid, utsagn = st, verdi = snak.verdi(st.mainsnak),
+				feltgruppe = gruppe.gruppe, konflikt = gruppe.konflikt, tidspunkt = datoer[st],
+			}
 			table.insert(ut, fakta)
 		end
 	end

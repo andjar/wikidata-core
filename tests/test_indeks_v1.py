@@ -1,10 +1,10 @@
 """Exercise the row contract between Listeria and the actual article entry points."""
 import json
-import re
 from pathlib import Path
 
 import pytest
 
+from harness.indeks import captured_day, relation, row
 from harness.scribunto import ScribuntoEnv, WikibaseStore
 from harness.wikidata_utdrag import load_utdrag
 from tools.bundle import pages
@@ -15,11 +15,6 @@ TEAM = dict(type="relasjon", gruppe="Q18656", egenskap="P54", tidsregel="på_dat
             dato=DAY, antall=1, nokler=1, liste="Q11571@P54")
 EVENT = dict(type="hendelser", gruppe="Q5", dato=DAY, antall=1, nokler=2,
              liste="Q2@P39:P580 Q2@P39:P582")
-
-
-def row(fields, **kwargs):
-    params = (f"| {k} = {v}" for k, v in {**fields, **kwargs}.items() if v is not None)
-    return "{{Wikidataindeks/v1\n" + "\n".join(params) + "\n}}"
 
 
 def team(text, **extra):
@@ -33,25 +28,22 @@ def team(text, **extra):
 
 def date_page(day, text, **kwargs):
     env = ScribuntoEnv(store=WikibaseStore(entities=json.loads((DATA / "dates.json").read_text())),
-                       pages={"Mal:Datoside/data/A": text})
+                       pages={"Mal:Wikidataindeks/v1/dato/A": text})
     out = env.invoke("Modul:Datoside", "side", parent_args=dict(dato=day, data="A", **kwargs))
     return out, env
 
 
 @pytest.mark.parametrize("path", sorted((DATA / "datoside").glob("*.wikitext")))
 def test_captured_days_keep_text_and_references(path):
-    legacy = path.read_text()
-    rows = []
-    for body in re.findall(r"{{Datoside/radmal\s*\|([^{}]+)}}", legacy):
-        a = {k.strip(): v.strip() for k, v in (field.split("=", 1) for field in body.split("|"))}
-        rows.append(row(EVENT, gruppe=a["kid"], dato=path.stem, antall=a["antall"],
-                        nokler=len(a["liste"].split()), liste=a["liste"]))
-    assert len(rows) == legacy.count("{{Datoside/radmal") > 0
-    before, old = date_page(path.stem, legacy)
-    after, new = date_page(path.stem, "\n".join(rows))
+    rows = captured_day(path)
+    before, old = date_page(path.stem, rows)
+    # Repeating a candidate in another part must not duplicate facts or references.
+    env = ScribuntoEnv(store=WikibaseStore(entities=json.loads((DATA / "dates.json").read_text())),
+                       pages={"Mal:A": rows, "Mal:B": rows})
+    after = env.invoke("Modul:Datoside", "side", parent_args=dict(dato=path.stem, data="Mal:A,Mal:B"))
     assert 'class="error"' not in after and before == after
-    assert old.strip_markers == new.strip_markers
-    assert old.store.accessed_entities == new.store.accessed_entities
+    assert old.strip_markers == env.strip_markers
+    assert old.store.accessed_entities == env.store.accessed_entities
 
 
 def test_missing_path_cannot_hide_behind_correct_item_count():
@@ -93,13 +85,10 @@ def test_stale_warning_and_group_deduplication():
     assert len(env.strip_markers) == 1
 
 
-def test_verified_empty_and_missing_are_different_for_both_formats():
-    for empty in [row(TEAM, antall=0, nokler=0, liste=None),
-                  "{{Wikidataindeks/rad|gruppe=Q18656|antall=0}}"]:
-        assert team(empty)[0] == "Ingen treff."
-    for empty in [row(EVENT, gruppe="Q35120", antall=0, nokler=0, liste=None),
-                  "{{Datoside/radmal|kid=Q5|antall=0}}"]:
-        assert 'class="error"' not in date_page(DAY, empty)[0]
+def test_verified_empty_and_missing_are_different_for_both_types():
+    assert team(row(TEAM, antall=0, nokler=0, liste=None))[0] == "Ingen treff."
+    empty = row(EVENT, gruppe="Q35120", antall=0, nokler=0, liste=None)
+    assert 'class="error"' not in date_page(DAY, empty)[0]
     for invalid in ["", "{{Wikidataindeks/rad|gruppe=Q18656}}", row(TEAM, antall=0, liste=None),
                     row(TEAM, antall=0, nokler=None, liste=None)]:
         assert 'class="error"' in team(invalid)[0]
@@ -139,7 +128,8 @@ def test_bundle_has_all_index_pages():
     files = {title: text for title, _, text in pages()}
     base = "Mal:Wikidataindeks/v1"
     assert base in files and "timeCalendarModel wd:Q1985727" in files[base + "/spørring"]
-    for path in ["dato/<YYYY-MM-DD>", "P54/<QID>/<YYYY-MM-DD>", "P39/<QID>/<FRA>/<TIL>", "P50/<QID>"]:
+    for path in ["dato/<YYYY-MM-DD>", "P54/<QID>/<YYYY-MM-DD>", "P39/<QID>/<FRA>/<TIL>", "P50/<QID>",
+                 "P131/<QID>", "P629/<QID>"]:
         text = files[base + "/" + path]
         assert "|row_template=Wikidataindeks/v1" in text
         assert "?antall:antall,?nokler:nokler,?liste:liste" in text
@@ -154,14 +144,14 @@ def test_metadata_includes_every_part_and_retains_group_membership():
         "B": row(EVENT, antall=0, nokler=0, liste=None, gyldig_til="2001-01-01"),
     })
     reader = env.lua.globals().require("Modul:WikidataKjerne/dataside")
-    data = reader.hent(env.to_lua(["A", "B"]), "Datoside/radmal", env.to_lua(dict(dato=DAY)))
+    data = reader.hent(env.to_lua(["A", "B"]), env.to_lua(dict(type="hendelser", dato=DAY)))
     assert data.utdatert and list(data.orden.values()) == ["Q2"]
     first, last = data.sider.values()
     assert first.dato == DAY and first.type == "hendelser" and not first.tom and not first.utdatert
     assert last.tom and last.utdatert and last.side == "B"
     assert set(data.elementer.Q2.grupper.Q3) == {"P39:P580"}
     assert set(data.elementer.Q2.grupper.Q5) == {"P39:P580", "P39:P582"}
-    assert "annen dato" in reader.les("A", None, env.to_lua(dict(dato="2024-02-29")))[1]
+    assert "annen dato" in reader.hent("A", env.to_lua(dict(dato="2024-02-29")))[1]
 
 
 def test_statement_exclusion_precedes_one_row_per_item():
@@ -207,3 +197,32 @@ def test_dense_pages_share_one_budget_per_article():
         render(halves)
     for part in halves:
         render([part])
+
+
+@pytest.mark.parametrize("name,group,path,scope", [
+    ("Lagspillere", "Q18656", "P54/Q18656/2021-12-01", dict(dato=DAY)),
+    ("Innehavere_av_verv", "Q2334076", "P39/Q2334076/2000-01-01/2014-01-01",
+     dict(fra="2000-01-01", til="2014-01-01")),
+    ("Bibliografi", "Q36661", "P50/Q36661", {}),
+    ("Verk_i_punktliste", "Q36661", "P50/Q36661", {}),
+    ("Utgivelser_etter_aar", "Q669694", "P629/Q669694", {}),
+    ("Bygninger_i_kommune", "Q5245991", "P131/Q5245991", {}),
+])
+def test_default_pages_match_the_shipped_queries(name, group, path, scope):
+    from tools.recipes import recipes
+
+    method, args = next((m, a) for p, _, m, a in recipes() if p.stem == name)
+    title = "Mal:Wikidataindeks/v1/" + path
+    data = relation(group, path.split("/")[0], "", tidsregel=args.get("tidsregel"), **scope)
+    env = ScribuntoEnv(pages={title: data})
+    out = env.invoke("Modul:WikidataOppskrift", method, args=args, parent_args=dict(qid=group, **scope))
+    assert out == "Ingen treff." and not env.warnings
+    assert "utelat_hendelse" in env.invoke("Modul:WikidataOppskrift", method,
+                                          args=dict(args, visning="templatedata"))
+
+
+def test_unbounded_generic_relationship_does_not_guess_a_restrictive_query():
+    env = ScribuntoEnv(pages={"Mal:Wikidataindeks/v1/P50/Q1": relation("Q1", "P50", "")})
+    out = env.invoke("Modul:WikidataOppskrift", "tabell", args=dict(grunnlag="samling", relasjon="P50"),
+                     parent_args={"qid": "Q1"})
+    assert "Oppgi elementer" in out and "Wikidataindekser med feil" not in out

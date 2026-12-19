@@ -3,7 +3,6 @@
 -- Lager innhold til en datoside («19. februar 1983») ut fra Wikidata.
 --
 -- ListeriaBot vedlikeholder en dataside per dato, med én rad per Wikidata-klasse:
---   {{Datoside/radmal|kid=Q5|antall=9|liste=Q111@P569 Q222@P570 Q333@P39:P580 …}}
 --   {{Wikidataindeks/v1|type=hendelser|gruppe=Q5|dato=1983-02-19|antall=1|nokler=1|liste=Q333@P39:P580}}
 -- «Q333@P39:P580» betyr at datoen er kvalifikatoren P580 på et P39-utsagn.
 -- Denne modulen klassifiserer elementene (Modul:Datoside/typer), fordeler dem
@@ -13,7 +12,7 @@
 -- Bruk: {{Datoside}} på siden «19. februar 1983» (eller en underside med det navnet)
 -- Parametere:
 --   dato      = datoen, som 1983-02-19 eller «19. februar 1983» (standard: sidenavnet)
---   data      = dataside (standard: Mal:Datoside/data/<ISO-dato>)
+--   data      = dataside (standard: Mal:Wikidataindeks/v1/dato/<ISO-dato>)
 --   hendelser, fødsler, dødsfall, tiltredelser, priser, opprettet, verk, milepæler, annet
 --             = manuelt innhold som vises først i seksjonen
 --   utelat    = Q-ID-er som ikke skal vises
@@ -31,7 +30,7 @@ local p = {}
 
 local config = require('Modul:Datoside/typer')
 
-local DATA_PREFIX = 'Mal:Datoside/data/'
+local DATA_PREFIX = 'Mal:Wikidataindeks/v1/dato/'
 local kjerne = require('Modul:WikidataKjerne')
 local dato = require('Modul:WikidataKjerne/dato')
 local tidsutvalg = require('Modul:WikidataKjerne/tidsutvalg')
@@ -186,18 +185,11 @@ end
 
 -- Data -----------------------------------------------------------------------------
 
--- «P39:P580» -> 'P39', 'P580';  «P569» -> 'P569', nil
-local function splitKey(key)
-	local main, qual = key:match('^(P%d+):(P%d+)$')
-	if main then return main, qual end
-	return key, nil
-end
-
 -- Hovedverdier går til første seksjon som passer. Kvalifikatordatoer vises
 -- bare i seksjoner som eksplisitt lister dem («P39:P580» eller «P39:*»), så
 -- ukjente kvalifikatorer ikke fyller sidene.
-local function sectionFor(typ, key)
-	local main, qual = splitKey(key)
+local function sectionFor(typ, kandidat)
+	local key, main, qual = kandidat.sti, kandidat.egenskap, kandidat.kvalifikator
 	for _, sec in ipairs(config.seksjoner) do
 		local typeOk = not sec.typer or sec.typer[typ]
 		local propOk
@@ -213,8 +205,8 @@ end
 -- Har elementet en dato som kan vises? Hovedverdier kan alltid vises, men
 -- kvalifikatordatoer bare når en seksjon lister dem.
 local function canShow(it)
-	for _, key in ipairs(it.propOrder) do
-		local main, qual = splitKey(key)
+	for _, kandidat in ipairs(it.kandidater) do
+		local key, main, qual = kandidat.sti, kandidat.egenskap, kandidat.kvalifikator
 		if not qual then return true end
 		for _, sec in ipairs(config.seksjoner) do
 			if sec.egenskaper and (sec.egenskaper[key] or sec.egenskaper[main .. ':*']) then return true end
@@ -285,7 +277,7 @@ function p.side(frame)
 	dataPage = dataPage or (DATA_PREFIX .. iso)
 	local sider = {}
 	for side in dataPage:gmatch('[^,]+') do table.insert(sider, trim(side)) end
-	local data, feil = indeks.hent(sider, 'Datoside/radmal', { type = 'hendelser', dato = iso })
+	local data, feil = indeks.hent(sider, { type = 'hendelser', dato = iso })
 	if not data then
 		out[#out + 1] = '<span class="error">Datoside: ' .. kjerne.rensTekst(feil) .. '.</span>'
 		cats['Wikidataindekser med feil'] = true
@@ -320,12 +312,13 @@ function p.side(frame)
 		if not skip then
 			local info = { qid = qid, type = typ, classes = it.classes,
 				label = show and label(qid) or qid, sitelink = page }
-			for _, prop in ipairs(it.propOrder) do
-				local sec = sectionFor(typ, prop)
+			for _, kandidat in ipairs(it.kandidater) do
+				local prop = kandidat.sti
+				local sec = sectionFor(typ, kandidat)
 				if sec then
-					local main, qual = splitKey(prop)
+					local main, qual = kandidat.egenskap, kandidat.kvalifikator
 					local personTreff
-					local treff, antall = utvalg.treff({ element = qid, sti = prop, grupper = it.grupper }, {
+					local treff, antall = utvalg.treff(kandidat, {
 						property = main, rang = 'alle', velg = 'alle',
 						kilde = args.kun_kildebelagt == 'ja' and 'krev' or nil,
 					}, filter)
@@ -353,7 +346,7 @@ function p.side(frame)
 				else
 					if not ignored[prop] then
 						ignored[prop] = 0
-						ignoredOrder[#ignoredOrder + 1] = prop
+						ignoredOrder[#ignoredOrder + 1] = kandidat
 					end
 					ignored[prop] = ignored[prop] + 1
 				end
@@ -389,8 +382,8 @@ function p.side(frame)
 		return ' <small>[[d:' .. e.qid .. '#' .. (e.mainProp or e.prop) .. '|✎]]</small>'
 	end
 	-- Oppsett for en kvalifikatordato, f.eks. «P39:P580».
-	function ctx.qualifierConfig(key)
-		return (config.kvalifikatorer or {})[key] or { tekst = (label(splitKey(key)) or key) .. ': $verdi' }
+	function ctx.qualifierConfig(key, main)
+		return (config.kvalifikatorer or {})[key] or { tekst = (label(main) or key) .. ': $verdi' }
 	end
 	local referanser = kilde.nyKontekst()
 	function ctx.refs(e, skrevet)
@@ -500,8 +493,8 @@ function p.side(frame)
 		out[#out + 1] = '== Klassifisering (feilsøk) ==\n' .. table.concat(lines, '\n')
 		if #ignoredOrder > 0 then
 			local ign = {}
-			for _, key in ipairs(ignoredOrder) do
-				local main, qual = splitKey(key)
+			for _, kandidat in ipairs(ignoredOrder) do
+				local key, main, qual = kandidat.sti, kandidat.egenskap, kandidat.kvalifikator
 				local name = (label(main) or main) .. (qual and (' → ' .. (label(qual) or qual)) or '')
 				ign[#ign + 1] = '* ' .. key .. ' (' .. name .. '): ' .. ignored[key]
 			end

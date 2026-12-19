@@ -6,12 +6,23 @@ local utvalg = require('Modul:WikidataKjerne/utvalg')
 local egenskaper = require('Modul:WikidataKjerne/egenskaper')
 local M = { radkilder = {}, behandlere = {} }
 
+-- Bare innebygde søk med samme avgrensning kan velges automatisk.
+local function standardside(gruppe, pid, opt)
+	local side = 'Mal:Wikidataindeks/v1/' .. pid .. '/' .. gruppe
+	if opt.oppskrift then return side end
+	if pid == 'P54' and opt.tidsregel == 'på_dato' then return side .. '/' .. opt.dato end
+	if pid == 'P39' and opt.tidsregel == 'overlapper' then return side .. '/' .. opt.fra .. '/' .. opt.til end
+end
+
 function M.radkilder.indeks(ctx)
 	local opt = {
 		data = ctx.args.data, elementer = ctx.args.elementer, utelat = ctx.args.utelat,
 		tidsregel = ctx.def.rader.tidsregel, dato = ctx.args.dato, fra = ctx.args.fra, til = ctx.args.til,
 		oppskrift = ctx.def.rader.behandle,
 	}
+	if not opt.data and not opt.elementer then
+		opt.data = standardside(ctx.qid, ctx.def.rader.egenskap, opt)
+	end
 	local kandidater, feil, indeks = samling.finn(ctx.qid, ctx.def.rader.egenskap, opt)
 	if not kandidater then
 		if indeks and indeks.feil then ctx.kategori('Wikidataindekser med feil', true) end

@@ -13,7 +13,7 @@ Se [[Hjelp:Wikidataoppskrift]].
     "data": {
       "label": "Dataside",
       "type": "line",
-      "description": "Oppgi hele sidetittelen hvis listen ligger et annet sted enn på Mal:Datoside/data/ÅÅÅÅ-MM-DD. Skill flere titler med komma."
+      "description": "Oppgi hele sidetittelen hvis listen ligger et annet sted enn på Mal:Wikidataindeks/v1/dato/ÅÅÅÅ-MM-DD. Skill flere titler med komma."
     },
     "uke": {
       "label": "Vis ukenummer",

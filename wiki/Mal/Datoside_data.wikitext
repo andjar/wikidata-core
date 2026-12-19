@@ -1,9 +1,0 @@
-{{Wikidata list
-|sparql={{Datoside/spørring}}
-|columns=?kid:kid,?antall:antall,?liste:liste
-|row_template=Datoside/radmal
-|skip_table=true
-|freq=7
-|sparql_endpoint=wdqs-v2
-}}
-{{Wikidata list end}}

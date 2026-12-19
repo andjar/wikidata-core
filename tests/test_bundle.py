@@ -31,4 +31,4 @@ def test_bundle_integrity_and_page_contracts(tmp_path):
                 assert module in titles, (title, module)
             if title != "Modul:WikidataKjerne/oppslag":
                 assert "mw.wikibase." not in re.sub(r"--[^\n]*", "", text), title
-    assert {"Modul:Tabell/løp", "Mal:Infoboks biografi/dok", "Mal:Datoside/spørring"} <= titles
+    assert {"Modul:Tabell/løp", "Mal:Infoboks biografi/dok", "Mal:Wikidataindeks/v1/spørring"} <= titles

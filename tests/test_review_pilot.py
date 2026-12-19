@@ -2,6 +2,7 @@
 import pytest
 
 from harness.fixtures import make_ref, make_snak as sn, make_statement as st
+from harness.indeks import events, relation
 from harness.scribunto import ScribuntoEnv, WikibaseStore
 
 
@@ -82,25 +83,21 @@ def collection(store, rows):
                       parent_args={"data": "A"})
 
 
-def index_row(group, keys):
-    return "{{Wikidataindeks/rad|gruppe=" + group + "|liste=" + keys + "}}"
-
-
 def test_index_paths_belong_to_their_target_group():
     store = WikibaseStore(current_qid="Q1")
     store.add_entity("Q2", labels={"nb": "Included"}, claims={"P50": [item("P50", "Q1")]})
     store.add_entity("Q3", labels={"nb": "Other"}, claims={"P50": [item("P50", "Q1")]})
-    rows = index_row("Q1", "Q2 Q3@P629") + index_row("Q4", "Q2@P629 Q3@P50")
+    rows = relation("Q1", "P50", "Q2") + relation("Q4", "P50", "Q3")
     out = collection(store, rows)
     assert "Included" in out and "Other" not in out
 
 
-@pytest.mark.parametrize("broken", ["{{Wikidataindeks/rad|gruppe=Q1|liste=Q3",
-                                    "{{Wikidataindeks/rad|gruppe=Q1|liste={{feil}}}}"])
+@pytest.mark.parametrize("broken", ["{{Wikidataindeks/v1|gruppe=Q1|liste=Q3",
+                                    "{{Wikidataindeks/v1|gruppe=Q1|liste={{feil}}}}"])
 def test_corrupt_row_must_not_produce_partial_index(broken):
-    env = ScribuntoEnv(pages={"A": index_row("Q1", "Q2") + broken})
+    env = ScribuntoEnv(pages={"A": relation("Q1", "P50", "Q2") + broken})
     reader = env.lua.globals().require("Modul:WikidataKjerne/dataside")
-    result, message = reader.les("A")
+    result, message = reader.hent("A")
     assert result is None and "rad" in message
 
 
@@ -111,7 +108,7 @@ def test_stale_candidates_rechecked_against_query_rank_and_all_edition_links():
     store.add_entity("Q3", labels={"nb": "Edition"}, claims={
         "P50": [item("P50", "Q1")], "P629": [
             st("P629", "wikibase-item", snaktype="somevalue"), item("P629", "Q8")]})
-    assert collection(store, index_row("Q1", "Q2 Q3")) == "Ingen treff."
+    assert collection(store, relation("Q1", "P50", "Q2 Q3")) == "Ingen treff."
 
 
 def test_missing_qualifier_subject_does_not_create_an_empty_event():
@@ -119,7 +116,7 @@ def test_missing_qualifier_subject_does_not_create_an_empty_event():
     store.add_entity("Q1", labels={"nb": "Ada"}, claims={"P39": [
         st("P39", "wikibase-item", snaktype="novalue",
            qualifiers={"P580": sn("P580", "time", "+2000-01-01")})]})
-    env = ScribuntoEnv(store=store, pages={"D:A": "{{Datoside/radmal|kid=Q5|liste=Q1@P39:P580}}"})
+    env = ScribuntoEnv(store=store, pages={"D:A": events("2000-01-01", "Q1@P39:P580")})
     out = env.invoke("Modul:Datoside", "side", parent_args={"data": "D:A", "dato": "2000-01-01"})
     assert "Ada" not in out and "Tiltredelser" not in out
 
@@ -129,7 +126,7 @@ def test_repeated_birth_is_one_event_with_both_sources():
     store.add_entity("Q1", labels={"nb": "Ada"}, claims={"P569": [
         st("P569", "time", "+2000-01-01", statement_id=str(i), references=[web(f"https://example.org/{i}")])
         for i in (1, 2)]})
-    env = ScribuntoEnv(store=store, pages={"D:A": "{{Datoside/radmal|kid=Q5|liste=Q1@P569}}"})
+    env = ScribuntoEnv(store=store, pages={"D:A": events("2000-01-01", "Q1@P569")})
     out = env.invoke("Modul:Datoside", "side", parent_args={"data": "D:A", "dato": "2000-01-01"})
     assert out.count("Ada") == 1
     assert sum(tag == "ref" for tag, *_ in env.strip_markers.values()) == 2

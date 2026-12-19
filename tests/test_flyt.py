@@ -3,13 +3,14 @@ import json
 from pathlib import Path
 
 from harness.fixtures import make_snak as sn, make_statement as st, make_ref
+from harness.indeks import relation
 from harness.scribunto import ScribuntoEnv, WikibaseStore
 
 
 def test_same_author_statement_from_four_inputs():
     entities = json.loads((Path(__file__).parent / "data/collections.json").read_text())
     author = entities["Q669694"]["claims"]["P50"][0]["id"]
-    index = "{{Wikidataindeks/rad|gruppe=Q36661|liste=Q669694@P50|antall=1}}"
+    index = relation("Q36661", "P50", "Q669694")
     for method, recipe, params, page in [
         ("infoboks", {"grunnlag": "bok", "felt1": "forfatter"}, {}, "Q669694"),
         ("vis", {}, {"qid": "Q669694", "felt": "forfatter"}, "Q585"),
@@ -44,7 +45,7 @@ def test_event_path_matches_second_date_and_preserves_both_roles():
         for role in ["Q2", "Q3"]]})
     env = ScribuntoEnv(store=store)
     select = env.lua.globals().require("Modul:WikidataKjerne/utvalg").treff
-    candidate = env.to_lua(dict(element="Q1", sti="P39:P580"))
+    candidate = env.lua.globals().require("Modul:WikidataKjerne/indeks").nokkel("Q1@P39:P580")
     spec = env.to_lua(dict(property="P39", rang="alle", velg="alle"))
     for exclude, expected in [({}, ["Q2", "Q3"]), ({"Q2": True}, ["Q3"]), ({"Q1@P39:P580": True}, [])]:
         facts, count = select(candidate, spec, env.to_lua(dict(dag=20010203, utelat=exclude)))

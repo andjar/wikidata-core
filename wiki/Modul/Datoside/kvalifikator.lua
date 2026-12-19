@@ -180,7 +180,7 @@ function M.render(entries, ctx, sec)
 	local people, size = {}, {}
 	local seenPairs = {}
 	for _, e in ipairs(entries) do
-		e.cfg = ctx.qualifierConfig(e.prop)
+		e.cfg = ctx.qualifierConfig(e.prop, e.mainProp)
 		e.vText, e.vId, e.vLabel = valueOf(ctx, e)
 		local skip = false
 		if e.cfg.symmetrisk and e.vId then
