@@ -30,7 +30,7 @@ Pakk ut filen og åpne `manifest.json`. Der står sidetittel, filnavn, innholdsm
 
 ## 2. Prøv lister som ListeriaBot oppdaterer
 
-Bruk [sidenavnene og malene for v1](indeksformat.md#sett-opp-en-side-for-listeriabot) på testwikien. Har du prøvd en eldre versjon, må du lage nye datasider. Ta vare på de gamle sidene og revisjonsnumrene for moduler, maler, spørringer og artikler. Prøv først `data=` i en kopi av artikkelen. Prøv så uten parameteren for å kontrollere at malen velger riktig side.
+Bruk [sidenavnene og malene for v1](indeksformat.md#sett-opp-en-side-for-listeriabot) på testwikien. Har du prøvd versjonen med to tellinger, må du oppdatere spørringene, radmalen og Lua-modulene. La boten lage nye rader før du prøver artiklene. Ta vare på de gamle sidene og revisjonsnumrene for moduler, maler, spørringer og artikler. Prøv først `data=` i en kopi av artikkelen. Prøv så uten parameteren for å kontrollere at malen velger riktig side.
 
 Sjekk manuelle tillegg på datosidene. En lenke skjuler ikke lenger automatiske treff. Bruk `utelat_hendelse` for å fjerne en dobbeltføring.
 
@@ -59,12 +59,12 @@ Boten må skrive én rad om gangen med navngitte parametre. Verdiene kan ikke in
 Etter to vellykkede oppdateringer kan du sammenligne resultatene. Her er et eksempel på en rad der samme person forekommer to ganger.
 
 ```wikitext
-{{Wikidataindeks/v1|type=hendelser|gruppe=Q5|dato=2021-10-14|antall=1|nokler=2|liste=Q11973135@P39:P580 Q11973135@P39:P582}}
+{{Wikidataindeks/v1|type=hendelser|gruppe=Q5|dato=2021-10-14|antall=2|liste=Q11973135@P39:P580 Q11973135@P39:P582}}
 ```
 
-`antall=1` stemmer fordi begge oppføringene gjelder samme person. Den ene ber modulen undersøke når personen tiltrådte et verv, den andre når personen gikk av. Sjekk derfor både gruppen, antall ulike elementer på hver rad, hvilke egenskaper listen viser til, og hvilke hendelser som faktisk kommer med på siden.
+Her gjelder begge nøklene samme person. Den ene viser til en tiltredelse, den andre til en avgang. Derfor gir spørringen `antall=2`. ListeriaBot fyller ut feltet på nytt hver gang den kjører. Kontroller at tallet stemmer med listen fra samme kjøring. Det kan ha endret seg siden sist.
 
-En tom liste må ha både `antall=0` og `nokler=0`. En side som mangler eller ikke har lesbare rader, gir feilmelding. Finn årsaken før du går videre.
+Et tomt søk skal gi en rad med `antall=0`. En side som mangler eller ikke har lesbare rader, gir feilmelding. Finn årsaken før du går videre.
 
 ### Følg med mellom oppdateringene
 

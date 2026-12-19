@@ -1,9 +1,9 @@
-<includeonly>* [[d:{{{gruppe}}}|{{{gruppe}}}]] · {{{type}}} {{{egenskap|}}} {{{tidsregel|}}} {{{dato|}}} {{{fra|}}} {{{til|}}} · Antall elementer: {{{antall}}} · Antall nøkler: {{{nokler}}}<br /><code>{{{liste|}}}</code></includeonly><noinclude>
+<includeonly>* [[d:{{{gruppe}}}|{{{gruppe}}}]] · {{{type}}} {{{egenskap|}}} {{{tidsregel|}}} {{{dato|}}} {{{fra|}}} {{{til|}}} · Antall nøkler: {{{antall}}}<br /><code>{{{liste|}}}</code></includeonly><noinclude>
 Denne malen viser én gruppe på en dataside som ListeriaBot oppdaterer. Modulen leser selve malkallet i kildeteksten. Bruk bare navngitte parametre med ren tekst. La boten skrive én rad per gruppe.
 
 * <code>type=hendelser</code> krever en dato og en klasse i <code>gruppe</code>.
 * <code>type=relasjon</code> krever en egenskap og elementet utsagnene viser til i <code>gruppe</code>. Ved tidsavgrensning må du også oppgi tidsregel og dato eller periode.
-* <code>antall</code> teller ulike elementer. <code>nokler</code> teller ulike nøkler i <code>liste</code>. Når begge er null, kan listen mangle.
+* Spørringen teller hvor mange ulike nøkler det er i <code>liste</code> for hver gruppe. ListeriaBot fyller ut <code>antall</code> ved hver oppdatering. Du skal ikke oppgi tallet i artikkelen eller endre det på datasiden. Ved <code>antall=0</code> kan listen mangle.
 
 Se [[Hjelp:Wikidataoppskrift]] for eksempler.
 </noinclude>

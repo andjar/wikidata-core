@@ -2,6 +2,8 @@
 
 Hvordan kan en artikkel om Henrik Ibsen vise hvilke verk han har skrevet? På Wikidata står forfatteren vanligvis på hvert verk. ListeriaBot kan finne verkene på forhånd og legge en kort liste på en egen wikiside. Vi kaller listen en **indeks**. Når Wikipedia bygger artikkelen, sjekker Lua hvilke verk som fremdeles har Ibsen som forfatter. Samme liste kan brukes i en tabell eller en punktliste.
 
+**Du trenger ikke vite hvor mange treff søket vil gi.** Ved hver oppdatering teller spørringen de ulike nøklene i hver gruppe. ListeriaBot lagrer tallet i `antall` sammen med listen. Tallet kan endre seg fra gang til gang. Du skal verken fylle ut `antall` i artikkelen eller vedlikeholde tallet på datasiden.
+
 **Før du begynner.** Malene i denne pakken leser bare v1. Lag nye datasider hvis du har prøvd et eldre format. Vi må fortsatt prøve oppdateringer med ListeriaBot på en testwiki. Se [prøveplanen](pilot.md).
 
 ## Prøv med ett verk uten å vente på boten
@@ -9,10 +11,10 @@ Hvordan kan en artikkel om Henrik Ibsen vise hvilke verk han har skrevet? På Wi
 Forhåndsvis `{{Bibliografi|qid=Q36661|elementer=Q669694}}` i sandkassen. Malen slår opp *Et dukkehjem* og sjekker hvem som skrev det. Nå skal du flytte nummeret på verket til en egen side og bruke den i to maler.
 
 1. Lag en underside på brukersiden din på testwikien. Gi den navnet «Verk».
-2. Lim inn denne linjen og lagre. Den ber malen undersøke hvem som er forfatter (P50) av *Et dukkehjem* (Q669694).
+2. Kopier hele eksempelraden og lagre. Den viser hva boten ville ha skrevet for ett verk.
 
 ```wikitext
-{{Wikidataindeks/v1|type=relasjon|gruppe=Q36661|egenskap=P50|antall=1|nokler=1|liste=Q669694@P50}}
+{{Wikidataindeks/v1|type=relasjon|gruppe=Q36661|egenskap=P50|antall=1|liste=Q669694@P50}}
 ```
 
 3. Lim inn følgende i en annen sandkasse. Bytt ut «Eksempel» med brukernavnet ditt.
@@ -24,7 +26,7 @@ Forhåndsvis `{{Bibliografi|qid=Q36661|elementer=Q669694}}` i sandkassen. Malen 
 {{Referanser}}
 ```
 
-Begge visningene skal ta med *Et dukkehjem*. Prøv å endre `nokler=1` til `nokler=2` på undersiden. Nå skal begge gi beskjed om at antallet nøkler er feil. Sett det tilbake til 1.
+Begge visningene skal ta med *Et dukkehjem*. I artikkelen er det nok å vise til datasiden.
 
 **Når trenger du en dataside?** Skal du bare vise forfatteren i infoboksen til *Et dukkehjem*, har du allerede riktig verk. Da holder det at siden er knyttet til verket, eller at du oppgir `qid=Q669694`. Kjenner du noen få kandidater til en [samling](samlinger.md), kan du skrive dem i `elementer`. En dataside er nyttig når du vil finne mange elementer som peker tilbake på det samme laget, vervet eller forfatterskapet.
 
@@ -37,13 +39,14 @@ En nøkkel forteller Lua hvor den skal lete. `Q475557@P730` viser til en egenska
 |type=hendelser
 |gruppe=Q852190
 |dato=1940-04-08
-|antall=1
-|nokler=2
+|antall=2
 |liste=Q475557@P730 Q475557@P793:P585
 }}
 ```
 
-Skipet teller én gang i `antall`. De to stedene å lete teller hver sin gang i `nokler`. Forsvinner den ene nøkkelen, vil den andre tellingen avdekke feilen. Én nøkkel kan likevel gi flere treff, for eksempel hvis en person tiltrådte to verv samme dag.
+Her står det `antall=2` fordi listen har to forskjellige nøkler for samme skip. Hvis én av dem faller bort når listen lagres, finner Lua bare én nøkkel og melder fra om feilen. Ved neste oppdatering kan søket godt gi bare én nøkkel. Da lagrer boten `antall=1`, og kontrollen går gjennom.
+
+Antallet hendelser som vises i artikkelen, kan være et annet. Én nøkkel kan for eksempel gi flere treff hvis en person tiltrådte flere verv samme dag.
 
 En lagliste avgrenser i stedet søket til én egenskap og ett lag. Her er et utdrag med én spiller.
 
@@ -55,7 +58,6 @@ En lagliste avgrenser i stedet søket til én egenskap og ett lag. Her er et utd
 |tidsregel=på_dato
 |dato=2021-12-01
 |antall=1
-|nokler=1
 |liste=Q11571@P54
 }}
 ```
@@ -66,7 +68,7 @@ En lagliste avgrenser i stedet søket til én egenskap og ett lag. Her er et utd
 | `egenskap` | Bare for `relasjon`. Bruk én P-ID. Hver nøkkel må ende på `@` og denne P-ID-en. |
 | `dato`, `fra` og `til` | Bruk `ÅÅÅÅ-MM-DD`. Hendelser krever én dato. For en tidsavgrenset relasjon følger feltene [tidsregelen i oppskriften](samlinger.md#velg-tidspunkt-eller-tidsrom). |
 | `tidsregel` | Bare for relasjoner. Utelat både regel og datoer dersom søket dekker alle perioder. |
-| `antall` og `nokler` | Begge er obligatoriske heltall per gruppe. Tell ulike Q-ID-er og ulike fullstendige nøkler hver for seg. |
+| `antall` | ListeriaBot fyller automatisk inn antallet ulike nøkler i gruppens liste. Feltet er obligatorisk på datasiden og brukes bare til kontroll. |
 | `liste` | Skill nøklene med mellomrom. Hver nøkkel må ha en egenskap. Bare hendelser kan ha en ekstra P-ID etter kolon. Unngå gjentakelser. |
 | `gyldig_til` | Valgfri siste gyldige dag i UTC. Boten må få en egen rutine for å sette fristen. |
 
@@ -74,10 +76,10 @@ Bruk én rad per gruppe på hver side, og samme type, egenskap og tidsavgrensnin
 
 ### Tom, skadet eller gammel?
 
-* **Ingen kandidater.** Boten skal skrive en rad med `antall=0|nokler=0`. Da kan `liste` mangle. Et vellykket tomt datosøk gir en slik rad for Q35120. Denne gruppen tar også imot elementer uten kjent klasse.
+* **Ingen kandidater.** Boten skal skrive en rad med `antall=0`. Da kan `liste` mangle. Et vellykket tomt datosøk gir en slik rad for Q35120. Denne gruppen tar også imot elementer uten kjent klasse.
 * **Feil.** Manglende side, ukjent versjon, feil gruppe i en relasjon eller feil telling gir en feilmelding. Artikkelen havner i «Wikidataindekser med feil». Hvis én av flere sider svikter, stopper det automatiske utvalget. Manuell tekst på datosiden blir stående.
 * **Fristen er passert.** Neste gang siden bygges, vises treffene fortsatt. Redaktøren får varsel i forhåndsvisningen og artikkelen havner i «Utdaterte Wikidataindekser». Eksempelspørringene setter ingen frist. Kontroller botloggen også når siste redigering er gammel.
-* **Feil i søket.** Tellingene kan stemme selv om en hel gruppe har falt ut. Sammenlign med eksempler du kjenner fra før.
+* **Feil i søket.** Antallet kan stemme selv om en hel gruppe har falt ut. Sammenlign med eksempler du kjenner fra før.
 
 ## Sett opp en side for ListeriaBot
 
@@ -118,6 +120,6 @@ Alle seks eksemplene ber boten bruke `wdqs-v2`. Kontroller hvilken del av Wikida
 
 Begynn med en kjent gruppe og et eksempel der du vet hva svaret skal bli. Bruk `p:` og `ps:` når historiske utsagn med normal rang skal med. Velg bort foreldede utsagn. Sjekk start og slutt på **samme utsagn**. I lag- og vervseksemplene leser `pqv:` både dato, kalender og presisjon. Ved grov presisjon slipper vi gjennom flere kandidater i grenseåret. Lua prøver deretter om alle mulige, kronologisk gyldige datoer gir samme svar.
 
-Lag én streng `?par` per nøkkel. Bruk `COUNT(DISTINCT ?x)` for elementer, `COUNT(DISTINCT ?par)` for nøkler og `GROUP_CONCAT` med `DISTINCT` for listen. Behold en gruppe også når ingen kandidater passer. Kontroller at `columns`, `row_template=Wikidataindeks/v1` og `skip_table=true` gir riktige navn i den lagrede wikiteksten. Rekkefølgen fra `GROUP_CONCAT` kan variere. Velg sortering i malen når rekkefølgen betyr noe.
+Lag én streng `?par` per nøkkel. Beregn `(COUNT(DISTINCT ?par) AS ?antall)` og lag listen med `GROUP_CONCAT` og `DISTINCT` fra samme variabel. Behold en gruppe også når ingen kandidater passer. Kontroller at `columns`, `row_template=Wikidataindeks/v1` og `skip_table=true` gir riktige navn i den lagrede wikiteksten. Rekkefølgen fra `GROUP_CONCAT` kan variere. Velg sortering i malen når rekkefølgen betyr noe.
 
 Spørringen står på datasiden, slik at andre kan lese og endre den. Lua genererer ingen SPARQL. Hvis du bruker en språkmodell til førsteutkastet, gi den et fungerende eksempel og be om en forklaring på hvilke kandidater søket kan miste. Prøv alltid både en kjent periode, en grensedato og et tomt resultat i [spørretjenesten](https://query.wikidata.org/) og med boten.

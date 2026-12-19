@@ -1,6 +1,5 @@
 {{Wikidata list
-|sparql=SELECT ?item ?gruppe ?type ?egenskap ?tidsregel ?dato (COUNT(DISTINCT ?x) AS ?antall)
-  (COUNT(DISTINCT ?par) AS ?nokler)
+|sparql=SELECT ?item ?gruppe ?type ?egenskap ?tidsregel ?dato (COUNT(DISTINCT ?par) AS ?antall)
   (GROUP_CONCAT(DISTINCT COALESCE(?par, ""); separator=" ") AS ?liste)
 WHERE {
   BIND(wd:{{SUBPAGENAME:{{NAMESPACE}}:{{BASEPAGENAME}}}} AS ?item)
@@ -27,7 +26,7 @@ WHERE {
   }
 }
 GROUP BY ?item ?gruppe ?type ?egenskap ?tidsregel ?dato
-|columns=?gruppe:gruppe,?type:type,?egenskap:egenskap,?tidsregel:tidsregel,?dato:dato,?antall:antall,?nokler:nokler,?liste:liste
+|columns=?gruppe:gruppe,?type:type,?egenskap:egenskap,?tidsregel:tidsregel,?dato:dato,?antall:antall,?liste:liste
 |row_template=Wikidataindeks/v1
 |skip_table=true
 |freq=7

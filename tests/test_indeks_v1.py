@@ -12,8 +12,8 @@ from tools.bundle import pages
 DATA = Path(__file__).parent / "data"
 DAY = "2021-12-01"
 TEAM = dict(type="relasjon", gruppe="Q18656", egenskap="P54", tidsregel="på_dato",
-            dato=DAY, antall=1, nokler=1, liste="Q11571@P54")
-EVENT = dict(type="hendelser", gruppe="Q5", dato=DAY, antall=1, nokler=2,
+            dato=DAY, antall=1, liste="Q11571@P54")
+EVENT = dict(type="hendelser", gruppe="Q5", dato=DAY, antall=2,
              liste="Q2@P39:P580 Q2@P39:P582")
 
 
@@ -46,15 +46,26 @@ def test_captured_days_keep_text_and_references(path):
     assert old.store.accessed_entities == env.store.accessed_entities
 
 
-def test_missing_path_cannot_hide_behind_correct_item_count():
+def test_each_refresh_checks_its_own_key_count():
+    # The same group may gain or lose a key without changing the number of people.
+    for count, keys in [(1, "Q2@P39:P580"), (2, EVENT["liste"]), (0, None)]:
+        env = ScribuntoEnv(pages={"A": row(EVENT, antall=count, liste=keys)})
+        reader = env.lua.globals().require("Modul:WikidataKjerne/dataside")
+        data = reader.hent("A")
+        assert len(data.orden) == (1 if count else 0)
+        if count:
+            assert len(data.elementer.Q2.kandidater) == count
+
+
+def test_missing_key_for_the_same_person_is_detected():
     out, _ = date_page(DAY, row(EVENT, liste="Q2@P39:P580"), hendelser="Manuell tekst")
     assert "antall nøkler" in out and "Manuell tekst" in out and "Wikidataindekser med feil" in out
 
 
 @pytest.mark.parametrize("fields", [
-    dict(antall=None), dict(nokler=None), dict(nokler=0), dict(antall=2),
+    dict(antall=None), dict(antall=0), dict(antall=2), dict(antall="1.0"), dict(nokler=1),
     dict(liste=None), dict(liste="Q11571"), dict(liste="Q11571@P39"),
-    dict(liste="Q11571@P54:P580"), dict(liste="Q11571@P54 Q11571@P54", nokler=2),
+    dict(liste="Q11571@P54:P580"), dict(liste="Q11571@P54 Q11571@P54", antall=2),
     dict(egenskap="P39", liste="Q11571@P39"), dict(egenskap=None), dict(gruppe="Q1"),
     dict(type="hendelser"), dict(type=None), dict(ukjent="test"), dict(tidsregel=None),
     dict(tidsregel="hendelse_på"), dict(dato="2021-02-29"), dict(dato="2021-12-02"),
@@ -86,11 +97,11 @@ def test_stale_warning_and_group_deduplication():
 
 
 def test_verified_empty_and_missing_are_different_for_both_types():
-    assert team(row(TEAM, antall=0, nokler=0, liste=None))[0] == "Ingen treff."
-    empty = row(EVENT, gruppe="Q35120", antall=0, nokler=0, liste=None)
+    assert team(row(TEAM, antall=0, liste=None))[0] == "Ingen treff."
+    empty = row(EVENT, gruppe="Q35120", antall=0, liste=None)
     assert 'class="error"' not in date_page(DAY, empty)[0]
-    for invalid in ["", "{{Wikidataindeks/rad|gruppe=Q18656}}", row(TEAM, antall=0, liste=None),
-                    row(TEAM, antall=0, nokler=None, liste=None)]:
+    for invalid in ["", "{{Wikidataindeks/rad|gruppe=Q18656}}", row(TEAM, antall=None, liste=None),
+                    row(TEAM, antall=1, liste=None)]:
         assert 'class="error"' in team(invalid)[0]
     for invalid in [row(EVENT, dato="2020-01-01"), row(TEAM), row(EVENT, egenskap="P39")]:
         assert "Wikidataindekser med feil" in date_page(DAY, invalid)[0]
@@ -98,7 +109,7 @@ def test_verified_empty_and_missing_are_different_for_both_types():
 
 def test_period_must_match_the_requested_rule_and_dates():
     period = dict(type="relasjon", gruppe="Q2334076", egenskap="P39", tidsregel="overlapper",
-                  antall=1, nokler=1, liste="Q57665@P39", fra="2000-01-01", til="2014-01-01")
+                  antall=1, liste="Q57665@P39", fra="2000-01-01", til="2014-01-01")
     env = ScribuntoEnv(store=load_utdrag(DATA / "oslo_stoltenberg.json"),
                        pages={"A": row(period), "B": row(period, tidsregel=None, fra=None, til=None)})
 
@@ -115,7 +126,7 @@ def test_period_must_match_the_requested_rule_and_dates():
 
 def test_bibliography_shares_index_between_views():
     data = row(dict(type="relasjon", gruppe="Q36661", egenskap="P50", antall=1,
-                    nokler=1, liste="Q669694@P50"))
+                    liste="Q669694@P50"))
     store = WikibaseStore(entities=json.loads((DATA / "collections.json").read_text()))
     env = ScribuntoEnv(store=store, pages={"A": data})
     for method in ("tabell", "forHver"):
@@ -132,7 +143,11 @@ def test_bundle_has_all_index_pages():
                  "P131/<QID>", "P629/<QID>"]:
         text = files[base + "/" + path]
         assert "|row_template=Wikidataindeks/v1" in text
-        assert "?antall:antall,?nokler:nokler,?liste:liste" in text
+        assert "?antall:antall,?liste:liste" in text
+        query = files[base + "/spørring"] if path.startswith("dato/") else text
+        assert query.count("COUNT(") == 1 and "(COUNT(DISTINCT ?par) AS ?antall)" in query
+        assert "GROUP_CONCAT(DISTINCT COALESCE(?par," in query
+        assert "nokler" not in text + query + files[base]
         assert "|skip_table=true" in text
     for category in ["Wikidataindekser med feil", "Utdaterte Wikidataindekser"]:
         assert "__HIDDENCAT__" in files["Kategori:" + category]
@@ -140,8 +155,8 @@ def test_bundle_has_all_index_pages():
 
 def test_metadata_includes_every_part_and_retains_group_membership():
     env = ScribuntoEnv(pages={
-        "A": row(EVENT) + row(EVENT, gruppe="Q3", nokler=1, liste="Q2@P39:P580"),
-        "B": row(EVENT, antall=0, nokler=0, liste=None, gyldig_til="2001-01-01"),
+        "A": row(EVENT) + row(EVENT, gruppe="Q3", antall=1, liste="Q2@P39:P580"),
+        "B": row(EVENT, antall=0, liste=None, gyldig_til="2001-01-01"),
     })
     reader = env.lua.globals().require("Modul:WikidataKjerne/dataside")
     data = reader.hent(env.to_lua(["A", "B"]), env.to_lua(dict(type="hendelser", dato=DAY)))
@@ -180,7 +195,7 @@ def test_dense_pages_share_one_budget_per_article():
     _, entities, _, _, _, _, _ = dense_date_case(600)
 
     def render(parts):
-        pages = {f"Mal:Del{i}": row(EVENT, dato=day, antall=len(ids), nokler=len(ids),
+        pages = {f"Mal:Del{i}": row(EVENT, dato=day, antall=len(ids),
                                    liste=" ".join(k + "@P569" for k in ids))
                  for i, ids in enumerate(parts)}
         env = ScribuntoEnv(store=WikibaseStore(entities=entities), pages=pages)

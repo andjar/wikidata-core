@@ -1,6 +1,5 @@
 {{Wikidata list
-|sparql=SELECT ?item ?gruppe ?type ?egenskap (COUNT(DISTINCT ?x) AS ?antall)
-  (COUNT(DISTINCT ?par) AS ?nokler)
+|sparql=SELECT ?item ?gruppe ?type ?egenskap (COUNT(DISTINCT ?par) AS ?antall)
   (GROUP_CONCAT(DISTINCT COALESCE(?par, ""); separator=" ") AS ?liste)
 WHERE {
   BIND(wd:{{SUBPAGENAME}} AS ?item)
@@ -14,7 +13,7 @@ WHERE {
   }
 }
 GROUP BY ?item ?gruppe ?type ?egenskap
-|columns=?gruppe:gruppe,?type:type,?egenskap:egenskap,?antall:antall,?nokler:nokler,?liste:liste
+|columns=?gruppe:gruppe,?type:type,?egenskap:egenskap,?antall:antall,?liste:liste
 |row_template=Wikidataindeks/v1
 |skip_table=true
 |freq=7

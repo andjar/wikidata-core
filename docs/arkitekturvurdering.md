@@ -110,7 +110,7 @@ Vurderingen bygger på [diskusjonen på Torget](https://no.wikipedia.org/w/index
 | [10. april 1940](https://no.wikipedia.org/wiki/10._april_1940) · [data](https://no.wikipedia.org/wiki/Mal:Datoside/data/1940-04-10) | 17 | 15 | 14 | 101 av 500 | 0,426 s |
 | [14. oktober 2021, brukerside](https://no.wikipedia.org/wiki/Bruker:Kjetil_r/14._oktober_2021) · [data](https://no.wikipedia.org/wiki/Mal:Datoside/data/2021-10-14) | 305 | 223 | 194 | 162 av 500 | 1,291 s |
 
-De tre første tallkolonnene kommer fra datasidenes kildetekst og modulens `readData`. Samme element kan ha flere klasser. `antall` teller distinkte elementer per klasse. De to siste kolonnene kommer fra MediaWikis «NewPP limit report» for de viste sidene. Sidene kan være mellomlagret på ulike tidspunkter. Enkelte kandidater filtreres bort før oppslag, mens klassehierarkier, steder og kilder kan føre til flere oppslag. Tallene kan derfor ikke brukes som en fast kostnad per hendelse.
+De tre første tallkolonnene kommer fra datasidenes kildetekst og modulens `readData`. Samme element kan ha flere klasser. I det daværende formatet talte `antall` ulike elementer per klasse. I [Wikidataindeks v1](indeksformat.md) teller spørringen ulike nøkler per gruppe. De to siste kolonnene kommer fra MediaWikis «NewPP limit report» for de viste sidene. Sidene kan være mellomlagret på ulike tidspunkter. Enkelte kandidater filtreres bort før oppslag, mens klassehierarkier, steder og kilder kan føre til flere oppslag. Tallene kan derfor ikke brukes som en fast kostnad per hendelse.
 
 ### Hva bør endres først?
 

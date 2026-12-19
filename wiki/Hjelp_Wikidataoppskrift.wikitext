@@ -56,8 +56,8 @@ Du kan også undersøke hvem som hadde et verv i en periode. Her ser du begge pe
 Hvis datoene på Wikidata er for usikre, kan oppføringer mangle. Se etter varsler i forhåndsvisningen.
 
 == Bruk samme dataside i to maler ==
-Prøv først <code><nowiki>{{Bibliografi|qid=Q36661|elementer=Q669694}}</nowiki></code> med ett verk. Du kan prøve [[Mal:Wikidataindeks/v1]] uten å vente på at boten skal kjøre. Lag en underside på brukersiden din som heter «Verk». Lim inn denne linjen og lagre.
-<pre>{{Wikidataindeks/v1|type=relasjon|gruppe=Q36661|egenskap=P50|antall=1|nokler=1|liste=Q669694@P50}}</pre>
+Prøv først <code><nowiki>{{Bibliografi|qid=Q36661|elementer=Q669694}}</nowiki></code> med ett verk. Du kan prøve [[Mal:Wikidataindeks/v1]] uten å vente på at boten skal kjøre. Lag en underside på brukersiden din som heter «Verk». Kopier hele eksempelraden nedenfor og lagre. Den viser hvordan en rad fra boten ser ut.
+<pre>{{Wikidataindeks/v1|type=relasjon|gruppe=Q36661|egenskap=P50|antall=1|liste=Q669694@P50}}</pre>
 
 Bytt ut «Eksempel» med brukernavnet ditt og prøv disse malene i sandkassen.
 <pre>{{Bibliografi|qid=Q36661|data=Bruker:Eksempel/Verk}}
@@ -65,7 +65,7 @@ Bytt ut «Eksempel» med brukernavnet ditt og prøv disse malene i sandkassen.
 {{Referanser}}</pre>
 Både tabellen og punktlisten skal vise ''Et dukkehjem''. Malene sjekker om Henrik Ibsen (Q36661) står som forfatter (P50) av verket (Q669694). Når du vil bytte fra tabell til punktliste, kan datasiden stå som den er.
 
-Får du en feilmelding, sjekk først om sidetittelen er riktig. På datasiden skal <code>antall</code> telle ulike elementer i gruppen og <code>nokler</code> telle alle ulike oppføringer i listen. På en datoside kan samme person for eksempel ha både tiltrådt og fratrådt et verv. Da teller vi én person og to nøkler.
+'''Du trenger ikke å telle.''' ListeriaBot fyller ut <code>antall</code> automatisk ved hver oppdatering. Tallet viser hvor mange ulike nøkler det er i listen. En person som tiltrådte ett verv og fratrådte et annet samme dag, kan ha to nøkler. La boten holde tallet oppdatert på datasiden. Du skal ikke oppgi det i artikkelen.
 
 == Rett en opplysning ==
 * I «Lagspillere» og «Innehavere av verv» kan du bruke <code>utelat</code> for å skjule en person. Vil du bare skjule én periode, skriv ID-en til utsagnet i <code>utelat_hendelse</code>.

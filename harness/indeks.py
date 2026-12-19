@@ -11,13 +11,12 @@ def row(fields, **overrides):
 def relation(group, pid, items, **scope):
     ids = items.split()
     return row(dict(type="relasjon", gruppe=group, egenskap=pid, antall=len(set(ids)),
-                    nokler=len(ids), liste=" ".join(f"{q}@{pid}" for q in ids)), **scope)
+                    liste=" ".join(f"{q}@{pid}" for q in ids)), **scope)
 
 
 def events(day, keys, group="Q5", **overrides):
-    ids = {k.split("@")[0] for k in keys.split()}
     return row(dict(type="hendelser", gruppe=group, dato=day, liste=keys,
-                    antall=len(ids), nokler=len(keys.split())), **overrides)
+                    antall=len(set(keys.split()))), **overrides)
 
 
 def captured_day(path: Path):
@@ -25,7 +24,11 @@ def captured_day(path: Path):
     rows = []
     for body in re.findall(r"{{Datoside/radmal\s*\|([^{}]+)}}", text):
         fields = {k.strip(): v.strip() for k, v in (part.split("=", 1) for part in body.split("|"))}
-        rows.append(events(path.stem, fields["liste"], fields["kid"], antall=fields["antall"]))
+        # The original rows counted items. Check the capture before deriving the key count.
+        keys = fields["liste"]
+        if len({key.split("@")[0] for key in keys.split()}) != int(fields["antall"]):
+            raise ValueError(f"Incomplete group in {path}: {fields['kid']}")
+        rows.append(events(path.stem, keys, fields["kid"]))
     if len(rows) != text.count("{{Datoside/radmal") or not rows:
         raise ValueError(f"Incomplete date fixture: {path}")
     return "\n".join(rows)
