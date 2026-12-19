@@ -2,6 +2,7 @@
 import pytest
 
 from harness.fixtures import make_ref, make_snak, make_statement
+from harness.indeks import events
 from harness.scribunto import ScribuntoEnv, WikibaseStore
 
 
@@ -83,8 +84,8 @@ def test_numbered_parameters_only_recognized_by_an_active_office_block(schema, a
     assert any("til7" in w for w in env.warnings)
 
 
-@pytest.mark.parametrize("connection", ["P1365", "P1366", None])
-def test_date_view_only_joins_a_documented_handover(connection):
+@pytest.mark.parametrize("connection,departure", [("P1365", True), ("P1366", True), (None, True), ("P1365", False)])
+def test_date_view_only_joins_a_documented_handover(connection, departure):
     day = "2020-01-01"
     store = WikibaseStore()
     for person, date, link, other in [("Q1", "P580", "P1365", "Q2"), ("Q2", "P582", "P1366", "Q1")]:
@@ -96,8 +97,7 @@ def test_date_view_only_joins_a_documented_handover(connection):
                             statement_id=person + "$office", references=[ref])
         store.add_entity(person, labels={"nb": "Ada" if person == "Q1" else "Brit"}, claims={"P39": [st]})
     store.add_entity("Q3", labels={"nb": "ordfører"})
-    row = ("{{Wikidataindeks/v1|type=hendelser|gruppe=Q5|dato=2020-01-01|antall=2|nokler=2"
-           "|liste=Q1@P39:P580 Q2@P39:P582}}")
+    row = events(day, "Q1@P39:P580 Q2@P39:P582" if departure else "Q1@P39:P580")
     env = ScribuntoEnv(store=store, pages={"Mal:A": row})
     out = env.invoke("Modul:Datoside", "side", parent_args=dict(dato=day, data="Mal:A", kun_kildebelagt="ja"))
     if connection:
@@ -105,4 +105,5 @@ def test_date_view_only_joins_a_documented_handover(connection):
     else:
         assert "tok over for" not in out and "tiltrådte" in out and "fratrådte" in out
     refs = [body for tag, body, _ in env.strip_markers.values() if tag == "ref"]
-    assert len(refs) == 2 and all(any(q in r for r in refs) for q in ["Q1", "Q2"])
+    expected = ["Q1", "Q2"] if departure else ["Q1"]
+    assert len(refs) == len(expected) and all(any(q in r for r in refs) for q in expected)

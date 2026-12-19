@@ -5,6 +5,13 @@
 -- Endringer her slår gjennom på alle datosider uten at datasidene må endres.
 
 return {
+	-- Fjern aviser hvis wikien ikke har et tilsvarende arkiv.
+	aviser = {
+		fra = 1763, overskrift = 'Eksterne lenker',
+		url = 'https://www.nb.no/search?mediatype=aviser&fromDate=$1&toDate=$1',
+		tekst = 'Norske aviser fra $1',
+	},
+
 	-- Største antall klasseoppslag (P279) per side, og hvor høyt det klatres.
 	maksKlasseoppslag = 150,
 	maksDybde = 6,

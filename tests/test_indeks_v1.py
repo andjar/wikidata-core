@@ -226,3 +226,21 @@ def test_unbounded_generic_relationship_does_not_guess_a_restrictive_query():
     out = env.invoke("Modul:WikidataOppskrift", "tabell", args=dict(grunnlag="samling", relasjon="P50"),
                      parent_args={"qid": "Q1"})
     assert "Oppgi elementer" in out and "Wikidataindekser med feil" not in out
+
+
+@pytest.mark.parametrize("recipe,group,pid,items", [
+    ("bygninger", "Q5245991", "P131", "Q43280"),
+    ("utgivelser", "Q669694", "P629", "Q50249887 Q59994201"),
+])
+def test_manual_and_indexed_presets_keep_the_same_content(recipe, group, pid, items):
+    title = f"Mal:Wikidataindeks/v1/{pid}/{group}"
+
+    def render(**params):
+        store = WikibaseStore(entities=json.loads((DATA / "collections.json").read_text()))
+        env = ScribuntoEnv(store=store, pages={title: relation(group, pid, items)})
+        text = env.invoke("Modul:WikidataOppskrift", "tabell", args=dict(grunnlag=recipe),
+                          parent_args=dict(qid=group, **params))
+        assert 'class="error"' not in text and text.count("<tr>") == 1 + len(items.split())
+        return text, env.strip_markers
+
+    assert render(elementer=items) == render() == render(data=title, elementer=items)

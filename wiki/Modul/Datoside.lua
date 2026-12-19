@@ -290,7 +290,13 @@ function p.side(frame)
 	-- En lenke i brødteksten sier ingenting om hvilke hendelser den erstatter.
 	local skjult = utvalg.unntak(args.utelat_hendelse)
 	local excluded = {}
-	for q in (args.utelat or ''):gmatch('Q%d+') do excluded[q] = true end
+	for q in (args.utelat or ''):gmatch('[^,%s]+') do
+		if q:match('^Q[1-9]%d*$') then
+			excluded[q] = true
+		else
+			mw.addWarning('Bruk hele Q-ID-er i utelat. Oppgi enkelthendelser i utelat_hendelse.')
+		end
+	end
 
 	-- Klassifiser og fordel på seksjoner
 	local classify, resolveClass = makeClassifier()
@@ -507,9 +513,11 @@ function p.side(frame)
 	if showFrame then
 		local refs = frame:expandTemplate{ title = 'Referanser' }
 		out[#out + 1] = '== Referanser ==\n' .. refs
-		if y >= 1763 then
-			out[#out + 1] = '== Eksterne lenker ==\n* [https://www.nb.no/search?mediatype=aviser&fromDate='
-				.. iso:gsub('-', '') .. '&toDate=' .. iso:gsub('-', '') .. ' Norske aviser fra ' .. dateText .. ']'
+		local aviser = config.aviser
+		if aviser and y >= aviser.fra then
+			local url = kjerne.formaterMal(aviser.url, (iso:gsub('-', '')))
+			out[#out + 1] = '== ' .. aviser.overskrift .. ' ==\n* [' .. url .. ' '
+				.. kjerne.formaterMal(aviser.tekst, dateText) .. ']'
 		end
 		if title.namespace == 0 then
 			out[#out + 1] = '[[Kategori:' .. y .. ']]'

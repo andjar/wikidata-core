@@ -123,3 +123,9 @@ def test_dense_benchmark_renders_every_subject_and_citation():
     assert out.count("Testperson ") == 194
     assert sum(tag == "ref" for tag, _, _ in env.strip_markers.values()) == 194
     assert len(store.accessed_entities) < 350
+
+
+def test_misplaced_event_key_does_not_suppress_the_whole_item():
+    before, _ = render("1940-04-08")
+    after, env = render("1940-04-08", utelat="Q475557@P730")
+    assert before == after and any("utelat_hendelse" in w for w in env.warnings)
