@@ -36,6 +36,8 @@ local dato = require('Modul:WikidataKjerne/dato')
 local tidsutvalg = require('Modul:WikidataKjerne/tidsutvalg')
 local kilde = require('Modul:WikidataKjerne/kilde')
 local indeks = require('Modul:WikidataKjerne/dataside')
+local kategori = require('Modul:WikidataKjerne/kategori')
+local i18n = mw.loadJsonData('Modul:WikidataKjerne/data/i18n.json')
 local MONTHS = mw.loadJsonData('Modul:WikidataKjerne/data/i18n.json').dato.maaneder
 local MONTH_NUM = {}
 for i, name in ipairs(MONTHS) do MONTH_NUM[name] = i end
@@ -280,10 +282,10 @@ function p.side(frame)
 	local data, feil = indeks.hent(sider, { type = 'hendelser', dato = iso })
 	if not data then
 		out[#out + 1] = '<span class="error">Datoside: ' .. kjerne.rensTekst(feil) .. '.</span>'
-		cats['Wikidataindekser med feil'] = true
+		cats[i18n.kategorier.indeksFeil] = true
 		data = { elementer = {}, orden = {} }
 	elseif data.utdatert then
-		cats['Utdaterte Wikidataindekser'] = true
+		cats[i18n.kategorier.indeksUtdatert] = true
 	end
 	local items, order = data.elementer, data.orden
 
@@ -523,7 +525,9 @@ function p.side(frame)
 			out[#out + 1] = '[[Kategori:' .. y .. ']]'
 		end
 	end
-	if title.namespace == 0 then
+	-- Alle kategoriene i cats er vedlikeholdskategorier. Årskategorien over gjelder selve datoen
+	-- og står utenfor bryteren.
+	if title.namespace == 0 and kategori.vedlikeholdAktiv() then
 		-- Fast rekkefølge, så samme data alltid gir samme wikitekst (pairs har ingen bestemt rekkefølge)
 		local sortert = {}
 		for cat in pairs(cats) do sortert[#sortert + 1] = cat end

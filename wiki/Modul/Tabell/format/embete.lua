@@ -12,7 +12,7 @@ local kjerne = require('Modul:WikidataKjerne')
 local dato = require('Modul:WikidataKjerne/dato')
 
 local STANDARD_DATASIDE = 'Mal:Ordførerliste/data'
-local KATEGORI = 'Ordførerlister med mangler i Wikidata'
+local KATEGORI = mw.loadJsonData('Modul:WikidataKjerne/data/i18n.json').kategorier.ordforerlisteMangler
 local SITTENDE_BAKGRUNN = 'rgba(0, 160, 0, 0.12)' -- fungerer i både lys og mørk modus
 local KJOENN = {
 	Q6581097 = '<span title="mann">♂</span>',

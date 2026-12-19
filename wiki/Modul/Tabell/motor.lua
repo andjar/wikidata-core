@@ -572,9 +572,11 @@ function p.vis(frame, oppskrift, liste)
 		visTittel = args.tittel ~= 'nei',
 		rediger = args.rediger ~= 'nei',
 	}
-	--- Feil på en dataside angår artikkelen også når malen har en egen Q-ID.
+	--- Vedlikeholdskategori (feil på datasider, mangler i Wikidata). Følger bryteren «vedlikehold».
+	-- Feil på en dataside angår artikkelen også når malen har en egen Q-ID.
+	local vedlikehold = require('Modul:WikidataKjerne/kategori').vedlikeholdAktiv()
 	function ctx.kategori(katNavn, gjelderSiden)
-		if erArtikkel and (gjelderSiden or not info.egendefinert) and katNavn and not katSett[katNavn] then
+		if vedlikehold and erArtikkel and (gjelderSiden or not info.egendefinert) and katNavn and not katSett[katNavn] then
 			katSett[katNavn] = true
 			table.insert(kategorier, '[[Kategori:' .. katNavn .. ']]')
 		end

@@ -66,6 +66,16 @@ Under `kategorier` står kategorinavnene uten «Kategori:». Du kan for eksempel
 
 Under `automatiskeKategorier` velger du hvilke regler som skal gjelde. I prøveversjonen er `foedslerOgDoedsfall` slått på. Reglene for lærested (`almaMater`), parti, embete og takson er slått av. Når en regel er slått av, hopper modulen over oppslagene for denne regelen.
 
+`vedlikehold` slår alle vedlikeholdskategoriene av eller på samlet. Det er kategorier som sier noe om hvordan malen er brukt eller om tilstanden til dataene, ikke om emnet:
+
+* ukjente parametre, `uten`, `wikidata=nei` og lokale verdier som avviker fra eller samsvarer med Wikidata (infobokser)
+* levende personer med opplysninger uten kilde (`blpUtenKilde`)
+* feil på eller utdaterte datasider (`indeksFeil`, `indeksUtdatert`), både i tabeller og på datosider
+* datosider med uklassifiserte elementer eller elementer uten beskrivelse
+* ordførerlister med mangler, gamle folketall og rødlistestatus som står både lokalt og på Wikidata
+
+Bryteren er slått på. Varslene i forhåndsvisningen vises uansett. Innholdskategorier som «Fødsler i 1959», «Levende personer» og årskategorien på datosider styres av sine egne regler og påvirkes ikke. Navnene på vedlikeholdskategoriene står under `kategorier`, også de som deles av flere moduler. Navnene på de to kategoriene som bare gjelder datosider, står i `kategorier` i [Datoside/typer.lua](../wiki/Modul/Datoside/typer.lua).
+
 ### Hvilken kilde får fotnoten?
 
 I [kildescore.json](../wiki/Modul/WikidataKjerne/data/kildescore.json) betyr lavere poengsum høyere prioritet. Poengene brukes til å velge mellom kilder. En bidragsyter må fortsatt sjekke om kilden er pålitelig og dekker opplysningen.

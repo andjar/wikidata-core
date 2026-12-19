@@ -47,7 +47,9 @@ local function byggFolketall(rad, ctx)
 		return nil
 	end
 	if data.erGammel and ctx.erArtikkel then
-		table.insert(ctx.kategorier, i18n.kategorier.gammeltTall)
+		if require('Modul:WikidataKjerne/kategori').vedlikeholdAktiv(ctx.kategoriPolicy) then
+			table.insert(ctx.kategorier, i18n.kategorier.gammeltTall)
+		end
 	end
 	local tekst = data.formatert
 	if data.aar then

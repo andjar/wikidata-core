@@ -69,7 +69,7 @@ function p.vis(frame)
 			local navn = kjerne.hentEtikettRen(qid) or qid or ''
 			mw.addWarning(kjerne.formaterMal(i18n.advarsler.gammeltTall, navn, tostring(maksAlder)))
 		end
-		if titleObj and titleObj.namespace == 0 then
+		if titleObj and titleObj.namespace == 0 and require('Modul:WikidataKjerne/kategori').vedlikeholdAktiv() then
 			kat = '[[Kategori:' .. i18n.kategorier.gammeltTall .. ']]'
 		end
 	end
