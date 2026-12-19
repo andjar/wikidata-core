@@ -257,33 +257,9 @@ function p.losSkjema(navn, blokkerStr)
 	return resultat, ugyldigeBlokker, problemer
 end
 
-local function erLegacySlotParam(k)
-	local s = tostring(k)
-	return s:match('^høyre%d+$') ~= nil
-		or s:match('^venstre%d+$') ~= nil
-		or s:match('^dobbel%d+$') ~= nil
-		or s:match('^4rad%d+$') ~= nil
-		or s:match('^verv%d*$') ~= nil
-		or s:match('^fra%d*$') ~= nil
-		or s:match('^til%d*$') ~= nil
-		or s:match('^forgjenger%d*$') ~= nil
-		or s:match('^etterfølger%d*$') ~= nil
-		or s:match('^valgkrets%d*$') ~= nil
-		or s:match('^valgdistrikt%d*$') ~= nil
-		or s:match('^parti%d*$') ~= nil
-		or s:match('^periode%d*$') ~= nil
-		or s:match('^regjering%d*$') ~= nil
-		or s:match('^statsminister%d*$') ~= nil
-		or s:match('^monark%d*$') ~= nil
-		or s:match('^president%d*$') ~= nil
-		or s:match('^utnevnt%d*$') ~= nil
-		or s:match('^vara%d*$') ~= nil
-		or s:match('^varanavn%d*$') ~= nil
-end
-
 --- Leser innstillingene i malen og lar det som står i artikkelen, gå foran.
 local function lesArgumenterEnPass(frame, skjema, oppskrift)
-	local kjente = {}
+	local kjente, harVerv = {}, false
 	for k, v in pairs(GLOBALE_PARAMETRE) do kjente[k] = v end
 	if skjema.bilde then
 		for _, pn in ipairs(type(skjema.bilde.param) == 'table' and skjema.bilde.param or { skjema.bilde.param }) do
@@ -301,6 +277,7 @@ local function lesArgumenterEnPass(frame, skjema, oppskrift)
 		end
 	end
 	for _, rad in ipairs(skjema.rader or {}) do
+		if rad.bygger == 'person.verv' then harVerv = true end
 		local plist = type(rad.param) == 'table' and rad.param or (rad.param and { rad.param } or {})
 		for _, pn in ipairs(plist) do
 			kjente[pn] = true
@@ -314,7 +291,15 @@ local function lesArgumenterEnPass(frame, skjema, oppskrift)
 		kjente[pn] = true
 	end
 
-	return definisjon.lesArgumenter(frame, { kunForelder = oppskrift, kjente = kjente, ignorer = erLegacySlotParam })
+	local args, ukjente = definisjon.lesArgumenter(frame, { kunForelder = oppskrift, kjente = kjente })
+	local varsler = {}
+	for _, k in ipairs(ukjente) do
+		local nr = k:match('^venstre(%d+)$')
+		local fri = k:match('^høyre%d+$') or k:match('^dobbel%d+$') or k:match('^4rad%d+$')
+			or (nr and args['høyre' .. nr])
+		if not fri and not (harVerv and person.erVervfelt(k, args)) then table.insert(varsler, k) end
+	end
+	return args, varsler
 end
 
 local function foersteLokale(args, param)
@@ -962,12 +947,6 @@ function p.templatedataData(skjemaNavn, oppskrift)
 		paramOrder = order,
 		maps = { wikidata = wdMaps },
 	}
-end
-
---- Gir TemplateData som JSON, slik at teksten kan lagres på dokumentasjonssiden.
-function p.templatedataJson(frame)
-	local skjemaNavn = mw.text.trim(tostring(frame.args[1] or ''))
-	return mw.text.jsonEncode(p.templatedataData(skjemaNavn))
 end
 
 return p

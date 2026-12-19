@@ -617,6 +617,18 @@ function p.dod()
 	}
 end
 
+-- En tilleggsopplysning må høre til et verv som faktisk vises.
+local vervfelt = {
+	fra = true, til = true, forgjenger = true, ['etterfølger'] = true, valgkrets = true,
+	valgdistrikt = true, parti = true, periode = true, regjering = true, statsminister = true,
+	monark = true, president = true, utnevnt = true, vara = true, varanavn = true,
+}
+
+function p.erVervfelt(navn, args)
+	local felt, nr = navn:match('^(.-)(%d*)$')
+	return felt == 'verv' or (vervfelt[felt] and args['verv' .. nr] ~= nil)
+end
+
 function p.vervBlokker()
 	return {
 		id = 'verv',

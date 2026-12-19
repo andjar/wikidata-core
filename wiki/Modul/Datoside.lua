@@ -24,7 +24,6 @@
 --   rediger   = ja for å vise redigeringslenkene til Wikidata
 --   feilsøk   = ja for å se hvilken type hendelse modulen valgte for hvert treff
 --   uke       = ja for å vise ukenummer
---   erstatning = eksplisitt for å beholde automatiske treff selv om teksten lenker til samme artikkel
 --   utelat_hendelse = nøkkelen til en hendelse (Q…@P…) eller ID-en til ett bestemt utsagn
 --   kun_kildebelagt = ja for å kreve kilde til hendelser fra Wikidata
 
@@ -100,11 +99,6 @@ end
 
 local function linked(id)
 	return kjerne.hentLenke(id) or id
-end
-
-local function normTitle(t)
-	t = trim(t:gsub('_', ' '):gsub('#.*$', ''))
-	return mw.getContentLanguage():ucfirst(t)
 end
 
 -- Datoer ---------------------------------------------------------------------------
@@ -197,17 +191,6 @@ local function splitKey(key)
 	local main, qual = key:match('^(P%d+):(P%d+)$')
 	if main then return main, qual end
 	return key, nil
-end
-
--- Lenkemål som allerede finnes i teksten, så de ikke vises to ganger.
-local function collectLinks(texts)
-	local set = {}
-	for _, text in ipairs(texts) do
-		for target in (text or ''):gmatch('%[%[([^|%]]+)') do
-			set[normTitle(target)] = true
-		end
-	end
-	return set
 end
 
 -- Hovedverdier går til første seksjon som passer. Kvalifikatordatoer vises
@@ -312,9 +295,7 @@ function p.side(frame)
 	end
 	local items, order = data.elementer, data.orden
 
-	-- Elementer som allerede er lenket i sidens kildetekst (også i manuelt
-	-- innhold), og elementer som skal utelates
-	local linkedSet = args.erstatning == 'eksplisitt' and {} or collectLinks({ title:getContent() })
+	-- En lenke i brødteksten sier ingenting om hvilke hendelser den erstatter.
 	local skjult = utvalg.unntak(args.utelat_hendelse)
 	local excluded = {}
 	for q in (args.utelat or ''):gmatch('Q%d+') do excluded[q] = true end
@@ -335,7 +316,7 @@ function p.side(frame)
 			cats[config.kategorier.uklassifisert] = true
 		end
 		local page = show and kjerne.hentSitelink(qid) or nil
-		local skip = excluded[qid] or typ == 'utelat' or (page and linkedSet[normTitle(page)])
+		local skip = excluded[qid] or typ == 'utelat'
 		if not skip then
 			local info = { qid = qid, type = typ, classes = it.classes,
 				label = show and label(qid) or qid, sitelink = page }

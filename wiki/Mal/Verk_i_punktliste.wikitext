@@ -11,12 +11,17 @@
 |visning=dok}}
 <templatedata>
 {
-  "description": "Viser verk av en forfatter. Listen bygger på en egen dataside.",
+  "description": "Viser verk av en forfatter. Oppgi elementer eller bruk en dataside.",
   "params": {
     "data": {
       "description": "Oppgi hele sidetittelen, også navnerommet. Skill flere titler med komma.",
       "label": "Dataside",
       "type": "wiki-page-name"
+    },
+    "elementer": {
+      "description": "Oppgi Q-ID-er med mellomrom. Bruk data i tillegg for å supplere en dataside.",
+      "label": "Elementer",
+      "type": "line"
     },
     "kun_kildebelagt": {
       "description": "Skriv «ja» for å kreve kilde til opplysninger fra Wikidata.",
@@ -24,9 +29,19 @@
       "type": "line"
     },
     "qid": {
-      "description": "La feltet stå tomt for å bruke sidens eget element. Oppgi en Q-ID hvis listen gjelder et annet element.",
+      "description": "Oppgi Q-ID for elementet som opplysningene skal vise til, for eksempel laget eller vervet.",
       "label": "Wikidata-element",
       "type": "string"
+    },
+    "utelat": {
+      "description": "Oppgi Q-ID-ene som skal utelates.",
+      "label": "Utelat elementer",
+      "type": "line"
+    },
+    "utelat_hendelse": {
+      "description": "Oppgi ID-en til ett utsagn eller en nøkkel som Q11571@P54. Skill flere med mellomrom.",
+      "label": "Utelat enkeltutsagn",
+      "type": "line"
     }
   }
 }

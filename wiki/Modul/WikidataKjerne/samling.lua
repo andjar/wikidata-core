@@ -38,7 +38,7 @@ function p.finn(gruppe, pid, opt)
 			type = 'relasjon', gruppe = gruppe, egenskap = pid, tidsregel = opt.tidsregel,
 			dato = opt.dato, fra = opt.fra, til = opt.til,
 		})
-		if not indeks then return nil, feil end
+		if not indeks then return nil, feil, { feil = feil } end
 		for _, id in ipairs(indeks.orden) do
 			local stier = indeks.elementer[id].grupper[gruppe]
 			if stier and (stier['*'] or stier[pid]) then leggTil(id) end
@@ -48,22 +48,13 @@ function p.finn(gruppe, pid, opt)
 	return ut, nil, indeks
 end
 
---- Eldre kall som bare trenger ID-ene.
-function p.kandidater(gruppe, pid, opt)
-	local kandidater, feil = p.finn(gruppe, pid, opt)
-	if not kandidater then return nil, feil end
-	local ider = {}
-	for i, k in ipairs(kandidater) do ider[i] = k.element end
-	return ider
-end
-
 --- Én rad per utsagn. To perioder for samme person må beholde hver sin kilde.
 -- Når vi ber om én rad per element, skal vi aldri gjette hvilken periode som er riktig.
 function p.rader(elementer, spec, tid, radtype)
 	local rader, usikre, tvetydige = {}, 0, 0
 	local valg = {
 		property = spec.property, hvor = spec.hvor, utenKvalifikator = spec.utenKvalifikator,
-		kilde = spec.kilde, velg = 'alle', rang = tid and 'alle' or spec.rang or 'beste',
+		kilde = spec.kilde, velg = spec.velg or 'alle', rang = tid and 'alle' or spec.rang or 'beste',
 	}
 	local eksempel = {}
 	for _, el in ipairs(elementer) do

@@ -7,15 +7,14 @@ local egenskaper = require('Modul:WikidataKjerne/egenskaper')
 local M = { radkilder = {}, behandlere = {} }
 
 function M.radkilder.indeks(ctx)
-	local opt = { data = ctx.args.data }
-	if ctx.def.rader.kandidater then
-		opt.elementer, opt.utelat = ctx.args.elementer, ctx.args.utelat
-		opt.tidsregel = ctx.def.rader.tidsregel
-		opt.dato, opt.fra, opt.til = ctx.args.dato, ctx.args.fra, ctx.args.til
-	end
+	local opt = {
+		data = ctx.args.data, elementer = ctx.args.elementer, utelat = ctx.args.utelat,
+		tidsregel = ctx.def.rader.tidsregel, dato = ctx.args.dato, fra = ctx.args.fra, til = ctx.args.til,
+		oppskrift = ctx.def.rader.behandle,
+	}
 	local kandidater, feil, indeks = samling.finn(ctx.qid, ctx.def.rader.egenskap, opt)
 	if not kandidater then
-		ctx.kategori('Wikidataindekser med feil', true)
+		if indeks and indeks.feil then ctx.kategori('Wikidataindekser med feil', true) end
 		return nil, kjerne.rensTekst(feil)
 	end
 	if indeks and indeks.utdatert then ctx.kategori('Utdaterte Wikidataindekser', true) end
@@ -57,33 +56,39 @@ local function erBygning(id, ctx)
 	return sett.Q41176
 end
 
--- Ett verk per rad, også ved gjentatte forfatterutsagn. Skill verk fra utgaver.
-function M.behandlere.unike(rader, ctx)
-	local ut, sett = {}, {}
+-- Utvalget har allerede valgt det best belagte utsagnet for hvert element.
+local function behold(rader, godta)
+	local ut = {}
 	for _, rad in ipairs(rader) do
-		local id = rad.element
-		local erUtgave = ctx.def.rader.egenskap == 'P50' and utvalg.foerste(id, 'P629')
-		local riktigType = ctx.def.rader.egenskap ~= 'P131' or erBygning(id, ctx)
-		if not sett[id] and not erUtgave and riktigType then
-			sett[id] = true
-			if ctx.def.rader.egenskap ~= 'P131' then
-				local spec = egenskaper.felt('utgivelsesår').wikidata
-				if ctx.krevKilde then spec.kilde = 'krev' end
-				local gruppe = utvalg.utvalg(id, spec)[1]
-				local tid = gruppe and kjerne.snakVerdi(gruppe.utsagn[1].mainsnak)
-				rad.tid = dato.tilSorteringsNoekkel(tid)
-			end
-			table.insert(ut, rad)
-		end
+		if godta(rad.element) then table.insert(ut, rad) end
 	end
-	table.sort(ut, function(a, b)
-		if a.tid ~= b.tid then
-			if a.tid == '' then return false end
-			if b.tid == '' then return true end
-			return a.tid < b.tid
-		end
-		return a.element < b.element
-	end)
 	return ut
 end
+
+function M.behandlere.bygninger(rader, ctx)
+	local ut = behold(rader, function(id) return erBygning(id, ctx) end)
+	table.sort(ut, function(a, b) return a.element < b.element end)
+	return ut
+end
+
+function M.behandlere.utgivelser(rader, ctx)
+	local spec = egenskaper.felt('utgivelsesår').wikidata
+	if ctx.krevKilde then spec.kilde = 'krev' end
+	for _, rad in ipairs(rader) do
+		local treff = utvalg.treff({ element = rad.element }, spec)[1]
+		rad.tid = dato.tilSorteringsNoekkel(treff and treff.verdi)
+	end
+	table.sort(rader, function(a, b)
+		if a.tid == b.tid then return a.element < b.element end
+		if a.tid == '' then return false end
+		return b.tid == '' or a.tid < b.tid
+	end)
+	return rader
+end
+
+function M.behandlere.bibliografi(rader, ctx)
+	local verk = behold(rader, function(id) return not utvalg.foerste(id, 'P629') end)
+	return M.behandlere.utgivelser(verk, ctx)
+end
+
 return M

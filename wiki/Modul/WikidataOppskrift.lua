@@ -14,9 +14,9 @@ local tabeller = {
 	semifinaler = 'semifinaler', teknisk = 'teknisk', verv = 'verv', befolkning = 'befolkning',
 }
 local samlinger = {
-	bibliografi = { 'P50', 'utgivelsesår tittel sjanger språk kilder', 'forfatterverk' },
-	utgivelser = { 'P629', 'utgivelsesår tittel språk oversetter kilder', 'utgaver' },
-	bygninger = { 'P131', 'tittel arkitekt byggeår vern kilder', 'kommunebygg' },
+	bibliografi = { 'P50', 'utgivelsesår tittel sjanger språk kilder' },
+	utgivelser = { 'P629', 'utgivelsesår tittel språk oversetter kilder' },
+	bygninger = { 'P131', 'tittel arkitekt byggeår vern kilder' },
 }
 
 -- En mal uten egen tittel trenger også en beskrivelse i det visuelle redigeringsverktøyet.
@@ -34,9 +34,9 @@ local beskrivelser = {
 	teknisk = 'Viser resultatene i hopp eller kast med én kolonne for hvert forsøk.',
 	verv = 'Viser hvilke verv og stillinger en person har hatt.',
 	befolkning = 'Viser hvordan folketallet har endret seg over tid.',
-	bibliografi = 'Viser verk av en forfatter. Listen bygger på en egen dataside.',
-	utgivelser = 'Viser utgaver av et verk. Listen bygger på en egen dataside.',
-	bygninger = 'Viser bygninger i et område. Listen bygger på en egen dataside.',
+	bibliografi = 'Viser verk av en forfatter. Oppgi elementer eller bruk en dataside.',
+	utgivelser = 'Viser utgaver av et verk. Oppgi elementer eller bruk en dataside.',
+	bygninger = 'Viser bygninger i et område. Oppgi elementer eller bruk en dataside.',
 }
 
 local function sjekk(ok, tekst)
@@ -106,12 +106,11 @@ local function samlingsrader(a, sam)
 		sjekk(a.relasjon and a.relasjon:match('^P[1-9]%d*$'), 'Oppgi en relasjon, for eksempel relasjon=P39.')
 		sjekk(not a.rad or a.rad == 'element' or a.rad == 'utsagn', 'Velg rad=element eller rad=utsagn.')
 		sjekk(not a.tidsregel or tidsutvalg.type(a.tidsregel), 'Ukjent tidsregel.')
-		sjekk(not a.datakilde or a.datakilde == 'indeks', 'Velg datakilde=indeks.')
 		return { egenskap = a.relasjon, rang = 'alle', kilde = 'indeks',
-			tidsregel = a.tidsregel, radtype = a.rad or 'utsagn', kandidater = true }
+			tidsregel = a.tidsregel, radtype = a.rad or 'utsagn' }
 	end
-	sjekk(not a.datakilde or a.datakilde == sam[3], 'Forventet datakilde ' .. sam[3])
-	return { egenskap = sam[1], rang = 'beste', kilde = 'indeks', behandle = 'unike' }
+	-- Velg ett utsagn per verk, utgave eller bygning etter at målet er kontrollert.
+	return { egenskap = sam[1], rang = 'beste', velg = 'beste', kilde = 'indeks', behandle = a.grunnlag }
 end
 
 local function tabell(a, motor)
@@ -158,12 +157,7 @@ local function tabell(a, motor)
 				-- Et vanlig oppslag på personen kan gi dagens opplysninger på en historisk rad.
 				sjekk(not a.tidsregel or id == 'født', 'Bruk en kvalifikator på det daterte utsagnet for «' .. id .. '».')
 				local r = hentFelt(id, a, n)
-				local v = (generell or sam) and { element = true, egenskap = r.wikidata.property } or { kvalifikator = id }
-				if generell or sam then
-					if egenskaper.felt(id) then v.registerfelt = id end
-					v.krevKilde = r.wikidata.kilde == 'krev'
-					v.visKilde = r.wikidata.kilde ~= 'skjul'
-				end
+				local v = (generell or sam) and { element = true, wikidata = r.wikidata } or { kvalifikator = id }
 				if r.wikidata.velg == 'alle' then v.velg = 'alle' end
 				kol = { id = id, overskrift = r.label, verdi = v, format = r.wikidata.format }
 			end
@@ -208,7 +202,7 @@ local function bygg(frame, erBoks, liste)
 				or (liste and k == 'mal')
 				or (generell and (k == 'beskrivelse' or k == 'relasjon' or k == 'tidsregel'
 					or k == 'rad' or k:match('^kvalifikator%d+$')))
-				or (not erBoks and (k == 'sorter' or k == 'synkende' or k == 'datakilde'))
+				or (not erBoks and (k == 'sorter' or k == 'synkende'))
 				or k:match('^etikett%d+$') or k:match('^format%d+$')
 				or (erBoks and (k:match('^felt%d+$') or k:match('^kilde%d+$')))
 				or (not erBoks and k:match('^kolonne%d+$'))
@@ -218,7 +212,7 @@ local function bygg(frame, erBoks, liste)
 	end
 	sjekk(a.grunnlag, 'Angi grunnlag=…')
 	local erSamling = a.grunnlag == 'samling' or samlinger[a.grunnlag]
-	if a.datakilde or liste then sjekk(erSamling, 'Dette grunnlaget bruker ingen dataside.') end
+	if liste then sjekk(erSamling, 'Dette grunnlaget bruker ingen dataside.') end
 	if a.mal then
 		sjekk(not a.mal:find('[%c:#{}%[%]|<>]'), 'Oppgi navnet på radmalen uten «Mal:».')
 	end
@@ -254,12 +248,12 @@ local function bygg(frame, erBoks, liste)
 				rediger = { label = 'Vis redigeringslenker', description = 'Skriv «nei» for å skjule lenkene til redigering på Wikidata.', type = 'line' },
 				kun_kildebelagt = { label = 'Krev kilder', description = 'Skriv «ja» for å kreve kilde til opplysninger fra Wikidata.', type = 'line' },
 			} }
-			if erSamling then td.params.data = { label = 'Dataside', description = 'Oppgi hele sidetittelen, også navnerommet. Skill flere titler med komma.', type = 'wiki-page-name' } end
 			if liste then
 				td.params.tittel, td.params.rediger = nil, nil
 				td.params.qid.description = 'La feltet stå tomt for å bruke sidens eget element. Oppgi en Q-ID hvis listen gjelder et annet element.'
 			end
-			if generell then
+			if erSamling then
+				td.params.data = { label = 'Dataside', description = 'Oppgi hele sidetittelen, også navnerommet. Skill flere titler med komma.', type = 'wiki-page-name' }
 				td.params.qid.description = 'Oppgi Q-ID for elementet som opplysningene skal vise til, for eksempel laget eller vervet.'
 				td.params.elementer = { label = 'Elementer', type = 'line', description = 'Oppgi Q-ID-er med mellomrom. Bruk data i tillegg for å supplere en dataside.' }
 				td.params.utelat = { label = 'Utelat elementer', type = 'line', description = 'Oppgi Q-ID-ene som skal utelates.' }
