@@ -1,2 +1,0 @@
-<!-- Mal:InfoboksV2 person med verv -->
-{{#invoke:InfoboksV2/motor|vis|person_med_verv}}<noinclude>{{Dokumentasjon}}</noinclude>

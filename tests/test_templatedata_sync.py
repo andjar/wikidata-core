@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -41,12 +42,22 @@ def test_templatedata_visualeditor_rules():
     assert td_bef["format"] == "inline"
 
 
-def test_demo_bundle_matches_sources(tmp_path):
+def test_demo_dependencies_in_clean_directory(tmp_path):
     from tools.export_nowiki_demo import export_demo
 
-    bundle = ROOT / "export" / "InfoboksV2"
-    for generated in export_demo("InfoboksV2", tmp_path):
-        tracked = bundle / generated.name
-        assert tracked.read_text(encoding="utf-8") == generated.read_text(encoding="utf-8"), (
-            f"{tracked.name} is stale. Run python tools/export_nowiki_demo.py"
-        )
+    export_demo("Prøve", tmp_path)
+    order = (tmp_path / "OPPRETTINGSREKKEFOLGE.md").read_text()
+    rows = re.findall(r"\| \d+ \| `([^`]+)` \| `([^`]+)` \| `([^`]+)` \|", order)
+    titles = {title for _, title, _ in rows}
+    assert len(titles) == len(rows)
+    assert {"Modul:WikidataKjerne/sitat", "Modul:Prøve/motor", "Modul:Prøve/styles.css"} <= titles
+    assert (tmp_path / "ATTRIBUTION.md").read_bytes() == (ROOT / "ATTRIBUTION.md").read_bytes()
+    for filename, title, model in rows:
+        content = (tmp_path / filename).read_text()
+        assert "Modul:Infoboks/" not in content
+        if model == "Scribunto":
+            for module in re.findall(r"(?:require|mw.loadJsonData)\(['\"](Modul:[^'\"]+)['\"]\)", content):
+                assert module in titles, (title, module)
+    for page in tmp_path.glob("*.wikitext"):
+        for module in re.findall(r"\{\{#invoke:([^|}]+)", page.read_text()):
+            assert "Modul:" + module in titles

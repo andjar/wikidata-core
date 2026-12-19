@@ -4,8 +4,11 @@
 
 * Share candidate and statement selection across infoboxes, prose, tables, lists and date pages. Keep sources with their original statements and support single-statement exclusions in collection recipes.
 * Correct interval selection when the start and end have different precision. Reject contradictory dates and retain historical statements of normal rank for dated queries.
-* Add opt-in [Wikidataindeks v1](docs/indeksformat.md), four example queries and maintenance categories. Legacy indexes now need an explicit zero count when the list is empty.
-* Update the isolated InfoboksV2 export, editor help and [pilot checklist](docs/pilot.md). A live ListeriaBot trial is still pending.
+* Select the same statement for a named field and its equivalent raw property specification. Keep the best eligible citation when several claims identify the same work. Warn when an infobox would ignore a numbered parameter.
+* Use [Wikidataindeks v1](docs/indeksformat.md) for date pages and collections. Six example queries include both counts and explicit empty results. Rebuild old prototype pages before switching. The Norwegian mayor mapping stays in the office module.
+* Use explicit exclusions for date events. Review manual entries for duplicates. Collection presets now accept the same additions, exclusions and page overrides.
+* Retire the forwarding medal modules, `datakilde`, `dataside.les`, `samling.kandidater`, `formater.hentRegistry` and `templatedataJson`. Use `Medaljer`, `data`, `dataside.hent`, `samling.finn` and `visning=templatedata` where applicable.
+* Separate citation style from scoring. Generate the demo and pilot archives from the same sources. A live ListeriaBot trial is still pending.
 
 ## 0.2.0a1 · pilot
 

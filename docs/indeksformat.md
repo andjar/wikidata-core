@@ -2,9 +2,11 @@
 
 Hvordan kan en artikkel om Henrik Ibsen vise hvilke verk han har skrevet? På Wikidata står forfatteren vanligvis på hvert verk. ListeriaBot kan finne verkene på forhånd og legge en kort liste på en egen wikiside. Vi kaller listen en **indeks**. Når Wikipedia bygger artikkelen, sjekker Lua hvilke verk som fremdeles har Ibsen som forfatter. Samme liste kan brukes i en tabell eller en punktliste.
 
-**Status** · v1 kan prøves i sandkassen. Eksisterende maler bruker fortsatt de gamle sidetitlene som standard. Vi må prøve minst én hel oppdatering med boten før vi kan anbefale v1 til vanlig bruk. Se [prøveplanen](pilot.md).
+**Før du begynner.** Malene i denne pakken leser bare v1. Lag nye datasider hvis du har prøvd et eldre format. Vi må fortsatt prøve oppdateringer med ListeriaBot på en testwiki. Se [prøveplanen](pilot.md).
 
 ## Prøv med ett verk uten å vente på boten
+
+Forhåndsvis `{{Bibliografi|qid=Q36661|elementer=Q669694}}` i sandkassen. Malen slår opp *Et dukkehjem* og sjekker hvem som skrev det. Nå skal du flytte nummeret på verket til en egen side og bruke den i to maler.
 
 1. Lag en underside på brukersiden din på testwikien. Gi den navnet «Verk».
 2. Lim inn denne linjen og lagre. Den ber malen undersøke hvem som er forfatter (P50) av *Et dukkehjem* (Q669694).
@@ -75,7 +77,7 @@ Bruk én rad per gruppe på hver side, og samme type, egenskap og tidsavgrensnin
 * **Ingen kandidater.** Boten skal skrive en rad med `antall=0|nokler=0`. Da kan `liste` mangle. Et vellykket tomt datosøk gir en slik rad for Q35120. Denne gruppen tar også imot elementer uten kjent klasse.
 * **Feil.** Manglende side, ukjent versjon, feil gruppe i en relasjon eller feil telling gir en feilmelding. Artikkelen havner i «Wikidataindekser med feil». Hvis én av flere sider svikter, stopper det automatiske utvalget. Manuell tekst på datosiden blir stående.
 * **Fristen er passert.** Neste gang siden bygges, vises treffene fortsatt. Redaktøren får varsel i forhåndsvisningen og artikkelen havner i «Utdaterte Wikidataindekser». Eksempelspørringene setter ingen frist. Kontroller botloggen også når siste redigering er gammel.
-* **Gammelt format.** `Datoside/radmal` og `Wikidataindeks/rad` kan fortsatt leses. Et tomt resultat krever `antall=0`. Hold ulike radformater på hver sin side. Tellingene kan ikke avdekke en helt bortfalt klasse eller en feil i selve søket.
+* **Feil i søket.** Tellingene kan stemme selv om en hel gruppe har falt ut. Sammenlign med eksempler du kjenner fra før.
 
 ## Sett opp en side for ListeriaBot
 
@@ -87,25 +89,30 @@ Installer [radmalen](../wiki/Mal/Wikidataindeks_v1.wikitext) som `Mal:Wikidatain
 | [Lag](../wiki/Mal/Wikidataindeks_v1_P54.wikitext) | `Mal:Wikidataindeks/v1/P54/Q18656/2021-12-01` |
 | [Verv](../wiki/Mal/Wikidataindeks_v1_P39.wikitext) | `Mal:Wikidataindeks/v1/P39/Q2334076/2000-01-01/2014-01-01` |
 | [Verk](../wiki/Mal/Wikidataindeks_v1_P50.wikitext) | `Mal:Wikidataindeks/v1/P50/Q36661` |
+| [Utgaver](../wiki/Mal/Wikidataindeks_v1_P629.wikitext) | `Mal:Wikidataindeks/v1/P629/Q669694` |
+| [Bygninger](../wiki/Mal/Wikidataindeks_v1_P131.wikitext) | `Mal:Wikidataindeks/v1/P131/Q5245991` |
 
-Når boten har skrevet radene, prøv ett av disse kallene om gangen.
+Når boten har skrevet radene, finner disse malene selv fram til sidene i tabellen.
 
 ```wikitext
-{{Datoside|dato=1940-04-08|data=Mal:Wikidataindeks/v1/dato/1940-04-08}}
-
-{{Lagspillere|qid=Q18656|dato=2021-12-01|data=Mal:Wikidataindeks/v1/P54/Q18656/2021-12-01}}
-
-{{Innehavere av verv|qid=Q2334076|fra=2000-01-01|til=2014-01-01
-|data=Mal:Wikidataindeks/v1/P39/Q2334076/2000-01-01/2014-01-01}}
-
-{{Bibliografi|qid=Q36661|data=Mal:Wikidataindeks/v1/P50/Q36661}}
+{{Datoside|dato=1940-04-08}}
+{{Lagspillere|qid=Q18656|dato=2021-12-01}}
+{{Innehavere av verv|qid=Q2334076|fra=2000-01-01|til=2014-01-01}}
+{{Bibliografi|qid=Q36661}}
+{{Utgivelser etter år|qid=Q669694}}
 ```
+
+Med `data=` kan du velge en annen side. Med bare `elementer=` slipper du oppslag på datasiden. Bruker du begge, kommer de ekstra elementene i tillegg til dem fra listen. I en egen samling uten en passende standardspørring må du oppgi minst én av dem.
 
 ### Hva kan falle utenfor søket?
 
 * **Datoer.** Spørringen krever en artikkellenke til nettstedet i `SERVERNAME`, gregoriansk kalender og minst dagspresisjon. På en testwiki uten egne artikkellenker må du sette nettstedet du vil undersøke i spørringen, for eksempel `https://no.wikipedia.org/`. Julianske datoer faller utenfor. En del egenskaper er utelatt for å begrense støy, blant annet land og naboområder. Datoside velger hvilke hendelser som hører hjemme i hver seksjon.
 * **Lag og verv.** Begge spørringene krever registrert start og slutt. En manglende sluttdato, en uttrykkelig ukjent verdi og opplysningen «ingen verdi» gir ingen sikker sluttdag. Også pågående medlemskap kan derfor falle ut. Bruk en presis overskrift som «Spillere med registrert start- og sluttdato». Lagtilhørighet dokumenterer ikke uttak til et mesterskap.
 * **Verk.** P50-søket bruker beste rang og utelater utgaver med P629. Det finner ikke navn som bare er oppgitt som tekst (P2093). Vitenskapelige artikler kan ligge i en [egen del av spørretjenesten](https://www.wikidata.org/wiki/Wikidata:SPARQL_query_service/WDQS_graph_split). Oppgi hvilken del som ble brukt. Kontroller dekningen før du kaller en bibliografi fullstendig.
+* **Utgaver.** P629-søket tar med utgaver som viser direkte til verket med beste rang. En prøve med *Et dukkehjem* ga 17 kandidater. Antallet kan endre seg.
+* **Bygninger.** P131-søket krever en direkte tilknytning til området og en klasse (P31) som er bygning (Q41176) eller en underklasse. Søket følger underklasser via P279, men går ikke ned i underområder. Prøven for Oslo ga 831 kandidater. Begynn med et mindre område, eller del søket etter et tydelig kriterium og vis delene i hver sin artikkel. Prøv én bygning med `{{Bygninger i kommune|qid=Q5245991|elementer=Q43280}}`.
+
+Alle seks eksemplene ber boten bruke `wdqs-v2`. Kontroller hvilken del av Wikidata tjenesten dekker på den aktuelle wikien. Prøvene for utgaver og bygninger brukte den offentlige spørretjenesten og etterlignet måten boten skriver radene på.
 
 ### Tilpass en spørring
 

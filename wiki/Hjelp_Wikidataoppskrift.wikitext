@@ -56,7 +56,7 @@ Du kan også undersøke hvem som hadde et verv i en periode. Her ser du begge pe
 Hvis datoene på Wikidata er for usikre, kan oppføringer mangle. Se etter varsler i forhåndsvisningen.
 
 == Bruk samme dataside i to maler ==
-Du kan prøve [[Mal:Wikidataindeks/v1]] uten å vente på at boten skal kjøre. Lag en underside på brukersiden din som heter «Verk». Lim inn denne linjen og lagre.
+Prøv først <code><nowiki>{{Bibliografi|qid=Q36661|elementer=Q669694}}</nowiki></code> med ett verk. Du kan prøve [[Mal:Wikidataindeks/v1]] uten å vente på at boten skal kjøre. Lag en underside på brukersiden din som heter «Verk». Lim inn denne linjen og lagre.
 <pre>{{Wikidataindeks/v1|type=relasjon|gruppe=Q36661|egenskap=P50|antall=1|nokler=1|liste=Q669694@P50}}</pre>
 
 Bytt ut «Eksempel» med brukernavnet ditt og prøv disse malene i sandkassen.
@@ -78,7 +78,6 @@ En datoside handler om én dag. Listen over mulige hendelser ligger på en egen 
 
 <pre>{{Datoside
 |dato=1940-04-08
-|erstatning=eksplisitt
 |utelat_hendelse=Q475557@P730
 |hendelser=
 * Skriv din egen omtale av forliset her og legg ved en kilde.

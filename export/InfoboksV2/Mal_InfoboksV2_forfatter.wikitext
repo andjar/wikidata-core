@@ -1,2 +1,0 @@
-<!-- Mal:InfoboksV2 forfatter -->
-{{#invoke:InfoboksV2/motor|vis|forfatter}}<noinclude>{{Dokumentasjon}}</noinclude>

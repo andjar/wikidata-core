@@ -11,7 +11,7 @@ A shared Wikidata toolkit for Wikipedia infoboxes, tables, date pages and runnin
 | Extend the core or port it to another wiki | [Integration guide](docs/architecture.md) · [Norwegian maintainer guide](docs/vedlikeholderguide.md) |
 | Review the release | [Changes](CHANGELOG.md) · [Source history and licensing](ATTRIBUTION.md) |
 
-Templates can start with the current page, explicit IDs or a candidate list prepared by ListeriaBot. The same Lua selection code checks the underlying statements before a view formats them. **Wikidataindeks v1 is opt-in.** The existing index formats and default page titles remain available while the new queries await a full bot trial.
+Templates can start with the current page, explicit IDs or a candidate list prepared by ListeriaBot. The same Lua selection code checks the underlying statements before a view formats them. **Wikidataindeks v1** is the only shared index format. Rebuild prototype indexes before switching. The Norwegian mayor mapping remains separate. The six sample queries still need an end-to-end trial with ListeriaBot.
 
 ## Quickstart
 
@@ -78,10 +78,8 @@ use `{{InfoboksV2 biografi}}` with the same parameters.
 * After changing schema parameters, run `python tools/generate_templatedata.py`.
   Run `python tools/recipes.py` to refresh the recipe templates.
   Review the generated changes in [wiki/Mal/](wiki/Mal/) and rerun the checks above.
-* Run `python tools/export_nowiki_demo.py` to refresh the tracked
-  [InfoboksV2 bundle](export/InfoboksV2/OPPRETTINGSREKKEFOLGE.md).
-  The script writes local files only. Follow the page creation order in the bundle
-  for a wiki trial. The core modules keep their shared names.
+* Run `python tools/export_nowiki_demo.py`
+  to generate `export/InfoboksV2` or download `wikidata-core-infoboks` from CI. Follow `OPPRETTINGSREKKEFOLGE.md` on an isolated wiki. The demo shares the core module titles.
 * Run `python sports/sammenlign.py` to compare the table engine with the original
   modules on a saved snapshot. The [sports guide](sports/README.md) explains expected differences.
 
@@ -98,7 +96,7 @@ python tools/compare_nowiki.py --articles "Henrik Ibsen" "Edvard Munch" "Oslo" -
   * Memoized `getBestStatements` / `getLabelWithLang` / `getSitelink` / `getReferencedEntityId` (`C.Px`/`L.xx`/`S` only; `getEntity` prohibited).
   * `dato.lua`: Precision-aware Norwegian dates and age calculations using UTC from `os.date('!*t')`.
   * `navn.lua`: Historical place/institution names (`P1448` + `P580`/`P582`) with ambiguity detection and zero reference leakage.
-  * `kilde.lua`: Anti-circularity filter, quality scorer, dynamic `P1630`/`P9073`/`P248` 4-tier pure-Lua CS1 + Zotero COinS synthesizer, per-context `P813` canonicalizer, and deterministic `wd-<hash>` `<ref>` deduplication.
+  * `kilde.lua` selects eligible sources and builds reusable named references. `sitat.lua` formats the citation and its COinS metadata.
   * `utvalg.lua` & `formater.lua`: 5-step declarative statement filter and extensible formatter registry.
   * `snak.lua` & `definisjon.lua`: Shared snak/qualifier readers (also re-exported by the core), and definition loading for both engines: inheritance, key checking against a schema, template arguments and item selection.
   * `data/*.json`: Policy & UI `mw.loadJsonData` configuration only (`kildescore.json`, `i18n.json`, `sprak.json`); all factual source metadata, formatter URLs (`P1630`), labels, and language names come dynamically from Wikidata and MediaWiki CLDR.

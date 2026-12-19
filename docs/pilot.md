@@ -10,7 +10,7 @@ Følg [oppsettet i README](../README.md#quickstart) og kjør kontrollene der. De
 python tools/bundle.py --out reports/pilot.zip
 ```
 
-Pakk ut filen og åpne `manifest.json`. Der står sidetittel, filnavn, innholdsmodell og kontrollsum (SHA-256) for hver side. Tallene først i filnavnene viser hvilken rekkefølge du skal opprette sidene i. Bytt ut `<QID>` med nummeret til elementet. Bruk datoer på formen ÅÅÅÅ-MM-DD for `<YYYY-MM-DD>`, `<FRA>` og `<TIL>`.
+Pakk ut filen og åpne `manifest.json`. Der står sidetittel, filnavn, innholdsmodell og kontrollsum (SHA-256) for hver side. Numrene viser til filene i pakken. Følg trinnene nedenfor når du oppretter sidene. Bytt ut `<QID>` med nummeret til elementet. Bruk datoer på formen ÅÅÅÅ-MM-DD for `<YYYY-MM-DD>`, `<FRA>` og `<TIL>`.
 
 ### Sjekk hva som finnes på wikien fra før
 
@@ -30,19 +30,9 @@ Pakk ut filen og åpne `manifest.json`. Der står sidetittel, filnavn, innholdsm
 
 ## 2. Prøv lister som ListeriaBot oppdaterer
 
-I forsøket lagrer boten en kort liste med numre på elementer og egenskaper. Denne listen kalles en indeks. Vi beholder dagens formater for Datoside og Ordførerliste mens vi undersøker om flere maler kan bruke samme type indeks.
+Bruk [sidenavnene og malene for v1](indeksformat.md#sett-opp-en-side-for-listeriabot) på testwikien. Har du prøvd en eldre versjon, må du lage nye datasider. Ta vare på de gamle sidene og revisjonsnumrene for moduler, maler, spørringer og artikler. Prøv først `data=` i en kopi av artikkelen. Prøv så uten parameteren for å kontrollere at malen velger riktig side.
 
-| Bruksområde | Mal for datasiden | Eksempel på målside |
-|---|---|---|
-| Verk av en forfatter | [P50](../wiki/Mal/Wikidataindeks_P50.wikitext) | `Mal:Wikidataindeks/P50/Q36661` |
-| Bygninger | [P131](../wiki/Mal/Wikidataindeks_P131.wikitext) | `Mal:Wikidataindeks/P131/Q5245991` |
-| Utgaver | [P629](../wiki/Mal/Wikidataindeks_P629.wikitext) | `Mal:Wikidataindeks/P629/Q669694` |
-| Dato | [Dataside](../wiki/Mal/Datoside_data.wikitext) og [spørring](../wiki/Mal/Datoside_sporring.wikitext) | `Mal:Datoside/data/1940-04-10` |
-
-
-### Prøv v1 ved siden av den gamle listen
-
-Bruk [sidenavnene og malene for v1](indeksformat.md#sett-opp-en-side-for-listeriabot) på egne undersider. Behold de gamle listene og manuelt vedlikeholdte artiklene under hele forsøket. Pek en kopi av artikkelen til den nye listen med `data=`. Noter hvilken revisjon av malen, spørringen og datasiden som hører sammen.
+Sjekk manuelle tillegg på datosidene. En lenke skjuler ikke lenger automatiske treff. Bruk `utelat_hendelse` for å fjerne en dobbeltføring.
 
 Avtal hvem som kan endre søket, hvem som sjekker botloggen og vedlikeholdskategoriene, og hvem som kan rulle tilbake. Noter nettsted, hvilken del av Wikidata som er med, kalender, tidsrom og kildekrav. Kontroller hvilken tjeneste `wdqs-v2` viser til på testwikien. Ved prøving mot norsk Wikipedia må datospørringen bruke `https://no.wikipedia.org/` selv om testwikien har et annet navn.
 
@@ -58,7 +48,7 @@ I [den lokale belastningsprøven](../tests/test_indeks_v1.py) kom alle navn og k
 
 Kjør én oppdatering der listen endrer seg og én der den blir uendret. Be fem bidragsytere uten Lua-erfaring bytte visning og rette et enkelt treff. Målet er at minst fire av fem klarer begge deler uten hjelp.
 
-**Prøv tilbakeføring.** Gjenopprett den tidligere verdien av `data` eller fjern parameteren hvis malen brukte standardsiden. Hvis delte moduler er endret, gjenopprett også de lagrede revisjonene. Sjekk manuell tekst, fotnoter og lenker mot utgangspunktet. Stans utvidelsen ved uforklarte utelatelser, tap av kilder eller brudd på ressursgrensene.
+**Prøv tilbakeføring.** Gjenopprett revisjonene av artikler, maler, moduler, spørringer og datasider som hører sammen. En gammel dataside kan ikke leses av den nye modulen. Sjekk manuell tekst, fotnoter og lenker mot utgangspunktet. Stans utvidelsen ved uforklarte utelatelser, tap av kilder eller brudd på ressursgrensene.
 
 ### Kontroller at boten finner de riktige elementene
 
@@ -69,12 +59,12 @@ Boten må skrive én rad om gangen med navngitte parametre. Verdiene kan ikke in
 Etter to vellykkede oppdateringer kan du sammenligne resultatene. Her er et eksempel på en rad der samme person forekommer to ganger.
 
 ```wikitext
-{{Datoside/radmal|kid=Q5|antall=1|liste=Q11973135@P39:P580 Q11973135@P39:P582}}
+{{Wikidataindeks/v1|type=hendelser|gruppe=Q5|dato=2021-10-14|antall=1|nokler=2|liste=Q11973135@P39:P580 Q11973135@P39:P582}}
 ```
 
 `antall=1` stemmer fordi begge oppføringene gjelder samme person. Den ene ber modulen undersøke når personen tiltrådte et verv, den andre når personen gikk av. Sjekk derfor både gruppen, antall ulike elementer på hver rad, hvilke egenskaper listen viser til, og hvilke hendelser som faktisk kommer med på siden.
 
-En tom liste må ha `antall=0`. I v1 må den også ha `nokler=0`. En side som mangler eller ikke har lesbare rader, gir feilmelding. Finn årsaken før du går videre.
+En tom liste må ha både `antall=0` og `nokler=0`. En side som mangler eller ikke har lesbare rader, gir feilmelding. Finn årsaken før du går videre.
 
 ### Følg med mellom oppdateringene
 

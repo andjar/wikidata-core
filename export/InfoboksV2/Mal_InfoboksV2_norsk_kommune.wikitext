@@ -1,2 +1,0 @@
-<!-- Mal:InfoboksV2 norsk kommune -->
-{{#invoke:InfoboksV2/motor|vis|norsk_kommune}}<noinclude>{{Dokumentasjon}}</noinclude>

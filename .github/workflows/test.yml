@@ -24,3 +24,10 @@ jobs:
         with:
           name: wikidata-core-pilot
           path: reports/pilot.zip
+      - run: python tools/export_nowiki_demo.py --out reports/demo
+        if: matrix.python == '3.12'
+      - uses: actions/upload-artifact@v4
+        if: matrix.python == '3.12'
+        with:
+          name: wikidata-core-infoboks
+          path: reports/demo/
