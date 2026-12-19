@@ -16,7 +16,7 @@ Lim inn dette og velg «Forhåndsvisning».
 {{Referanser}}
 ```
 
-Du bør få en infoboks om Operahuset i Oslo, med Snøhetta som arkitekt. Prøv å fjerne linjen med `bilde=uten`. Nå kan malen vise bildet fra Wikidata. Bildet får en alt-tekst for lesere som ikke ser det: bildeteksten fra Wikidata (P2096) hvis den finnes, ellers navnet på elementet. Skriv `|alt=` for å gi en bedre beskrivelse selv.
+Du bør få en infoboks om Operahuset i Oslo, med Snøhetta som arkitekt. Prøv å fjerne linjen med `bilde=uten`. Nå kan malen vise bildet fra Wikidata. Bildet får navnet på elementet som alt-tekst for lesere som ikke ser det. Skriv `|alt=` for å gi en bedre beskrivelse selv.
 
 `Q43280` er nummeret til [Operahuset på Wikidata](https://www.wikidata.org/wiki/Q43280). I en artikkel som allerede er knyttet til riktig element, kan du sløyfe hele linjen med `qid`. I sandkassen trenger du den for å fortelle malen hvilken bygning du vil se.
 

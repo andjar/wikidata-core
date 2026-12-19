@@ -466,10 +466,10 @@ local function renderBilde(tbl, skjema, ctx)
 			end
 			-- Bildetekst fra Wikidata er ren tekst, ikke wikitekst
 			if not tekst and wdTekst then tekst = mw.text.nowiki(wdTekst) end
-			-- Wikidata har ingen egen alt-tekst. Bildeteksten (P2096) beskriver som regel motivet;
-			-- ellers sier navnet på elementet hva bildet viser.
+			-- Wikidata har ingen egen alt-tekst. Bildeteksten vises allerede under bildet, og en
+			-- skjermleser ville lest den to ganger. Navnet på elementet sier i stedet hva bildet viser.
 			if renFil ~= '' then
-				wdAlt = wdTekst or kjerne.hentEtikettRen(ctx.qid)
+				wdAlt = kjerne.hentEtikettRen(ctx.qid) or (not tekst and wdTekst) or nil
 			end
 		end
 	end

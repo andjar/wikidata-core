@@ -29,6 +29,7 @@
 		"ektefelle",
 		"far",
 		"mor",
+		"søsken",
 		"barn",
 		"parti",
 		"gravlagt",
@@ -72,7 +73,8 @@
 			"P512": "akademisk grad",
 			"P569": "født",
 			"P570": "død",
-			"P856": "nettsted"
+			"P856": "nettsted",
+			"P3373": "søsken"
 		}
 	},
 	"params": {
@@ -250,6 +252,14 @@
 			"type": "line",
 			"description": "La feltet stå tomt for å hente opplysningen fra Wikidata (P25). Skriv «uten» for å skjule feltet.",
 			"label": "Mor"
+		},
+		"søsken": {
+			"suggestedvalues": [
+				"uten"
+			],
+			"type": "line",
+			"description": "La feltet stå tomt for å hente opplysningen fra Wikidata (P3373). Skriv «uten» for å skjule feltet.",
+			"label": "Søsken"
 		},
 		"barn": {
 			"suggestedvalues": [

@@ -170,7 +170,8 @@ def picture(caption=None):
 
 
 @pytest.mark.parametrize("caption,params,expected", [
-    ("Rådhuset sett fra fjorden", {}, "alt=Rådhuset sett fra fjorden"),
+    # The caption is shown under the image, so the alt text names the subject instead of repeating it.
+    ("Rådhuset sett fra fjorden", {}, "alt=Oslo]]"),
     (None, {}, "alt=Oslo]]"),
     ("Rådhuset", {"alt": "Eget alternativ"}, "alt=Eget alternativ"),
 ])
