@@ -368,6 +368,91 @@ local function kvalLenkeListe(s, pid)
 	return #ut > 0 and table.concat(ut, ', ') or nil
 end
 
+-- Dagnummer for en gregoriansk dato, så vi kan se om to perioder henger sammen.
+local function dagnummer(y, m, d)
+	local a = math.floor((14 - m) / 12)
+	local yy, mm = y + 4800 - a, m + 12 * a - 3
+	return d + math.floor((153 * mm + 2) / 5) + 365 * yy + math.floor(yy / 4) - math.floor(yy / 100) + math.floor(yy / 400) - 32045
+end
+
+local function kvalTid(s, pid)
+	local liste = kjerne.kvalifikatorer(s, pid)
+	if #liste ~= 1 then return nil end
+	local v = kjerne.lesSnakVerdi(liste[1])
+	return v.snaktype == 'value' and v.verdi or nil
+end
+
+local function dagFor(tid)
+	local d = tid and dato.parsTid(tid)
+	if not d or d.fKr or d.presisjon < 11 or d.juliansk then return nil end
+	return dagnummer(d.aar, d.maaned, d.dag)
+end
+
+-- Periode med full dato når Wikidata har det: «1. oktober 2014 – 1. oktober 2024», «fra 4. februar 2025».
+local function periodeTekst(fra, til)
+	local f = fra and dato.formaterTid(fra)
+	local t = til and dato.formaterTid(til)
+	if f and t then
+		if f == t then return f end
+		local skille = (f:find(' ') or t:find(' ')) and ' – ' or '–'
+		return f .. skille .. t
+	elseif f then
+		return (i18n.dato.fra:gsub('%$1', function() return f end))
+	elseif t then
+		return (i18n.dato.til:gsub('%$1', function() return t end))
+	end
+end
+
+local function idSett(s, pid)
+	local ider = kjerne.kvalifikatorIder(s, pid)
+	table.sort(ider)
+	return table.concat(ider, ' ')
+end
+
+-- To perioder kan slås sammen når den ene starter dagen etter (eller samme dag som) den andre slutter,
+-- og ingenting som vises per periode, er forskjellig. Regjering og rolle hindrer sammenslåing.
+local function kanSlaasSammen(tidlig, sen)
+	for _, pid in ipairs({ 'P5054', 'P2868' }) do
+		if #kjerne.kvalifikatorer(tidlig, pid) > 0 or #kjerne.kvalifikatorer(sen, pid) > 0 then return false end
+	end
+	if idSett(tidlig, 'P768') ~= idSett(sen, 'P768') or idSett(tidlig, 'P4100') ~= idSett(sen, 'P4100') then
+		return false
+	end
+	local slutt, start = dagFor(kvalTid(tidlig, 'P582')), dagFor(kvalTid(sen, 'P580'))
+	return slutt and start and start - slutt >= 0 and start - slutt <= 1 or false
+end
+
+--- Periodene for ett verv, nyeste først. Sammenhengende perioder slås sammen.
+-- Hver periode: { utsagn = første utsagn, siste = siste utsagn, tekst = periodetekst }
+local function vervPerioder(utsagn)
+	local liste = {}
+	for i, s in ipairs(utsagn) do
+		table.insert(liste, { s = s, start = dato.sorteringsDato(s), idx = i })
+	end
+	table.sort(liste, function(a, b)
+		if a.start ~= b.start then return a.start < b.start end
+		return a.idx < b.idx
+	end)
+	local perioder = {}
+	for _, e in ipairs(liste) do
+		local forrige = perioder[#perioder]
+		if forrige and forrige.start ~= '' and e.start ~= '' and kanSlaasSammen(forrige.siste, e.s) then
+			forrige.siste = e.s
+		else
+			table.insert(perioder, { utsagn = e.s, siste = e.s, start = e.start })
+		end
+	end
+	local ut = {}
+	for i = #perioder, 1, -1 do
+		local per = perioder[i]
+		local fra = kvalTid(per.utsagn, 'P580')
+		local til = kvalTid(per.siste, 'P582')
+		per.tekst = (fra or til) and periodeTekst(fra, til) or dato.formaterPeriode(per.utsagn)
+		table.insert(ut, per)
+	end
+	return ut
+end
+
 --- Hvis noen har fylt ut verv i artikkelen, bruker vi disse for å unngå å vise samme verv to ganger.
 local function byggVerv(rad, ctx)
 	local args = ctx.args
@@ -455,69 +540,115 @@ local function byggVerv(rad, ctx)
 		return nil
 	end
 
-	-- Hent P39-utsagn fra Wikidata, sortert med preferred først, deretter nyeste startdato (daterte først)
-	local grupper = utvalg.utvalg(ctx.qid, {
+	-- Hent P39-utsagn fra Wikidata
+	local grupperUtvalg = utvalg.utvalg(ctx.qid, {
 		property = 'P39',
 		velg = 'alle',
 		kilde = ctx.krevKildeAlle and 'krev' or 'vis',
 	})
-	local stmts = grupper[1] and grupper[1].utsagn or {}
+	local stmts = grupperUtvalg[1] and grupperUtvalg[1].utsagn or {}
 	if #stmts == 0 then return nil end
 
-	local sortert = {}
+	-- Ett verv kan ha flere perioder (to perioder som statsminister, sju som stortingsrepresentant).
+	-- Vi samler dem under én overskrift per verv og organisasjon (P2389).
+	local grupper, rekke = {}, {}
 	for i, s in ipairs(stmts) do
-		table.insert(sortert, {
-			s = s,
-			pref = (s.rank == 'preferred'),
-			dato = dato.sorteringsDato(s),
-			idx = i,
-		})
+		local sv = kjerne.lesSnakVerdi(s.mainsnak)
+		if sv.snaktype == 'value' and type(sv.verdi) == 'table' and sv.verdi.id then
+			local org = kjerne.kvalifikatorIder(s, 'P2389')[1]
+			local nokkel = sv.verdi.id .. '|' .. (org or '')
+			local g = grupper[nokkel]
+			if not g then
+				g = { id = sv.verdi.id, org = org, utsagn = {}, pref = false, sist = '', idx = i }
+				grupper[nokkel] = g
+				table.insert(rekke, g)
+			end
+			table.insert(g.utsagn, s)
+			g.pref = g.pref or s.rank == 'preferred'
+			local d = dato.sorteringsDato(s)
+			if d > g.sist then g.sist = d end
+		end
 	end
-	table.sort(sortert, function(a, b)
+	-- Foretrukne verv først, deretter det som sist startet. Verv uten dato til slutt.
+	table.sort(rekke, function(a, b)
 		if a.pref ~= b.pref then return a.pref end
-		local aHar = (a.dato ~= '')
-		local bHar = (b.dato ~= '')
-		if aHar ~= bHar then return aHar end
-		if aHar and a.dato ~= b.dato then return a.dato > b.dato end
+		if (a.sist ~= '') ~= (b.sist ~= '') then return a.sist ~= '' end
+		if a.sist ~= b.sist then return a.sist > b.sist end
 		return a.idx < b.idx
 	end)
 
-	local maksVerv = rad.maksVerv or 5
+	local maksVerv = rad.maksVerv or 8
 	local brukteVervUtsagn = {}
-	for i = 1, math.min(maksVerv, #sortert) do
-		local s = sortert[i].s
-		local sv = kjerne.lesSnakVerdi(s.mainsnak)
-		if sv.snaktype == 'value' and type(sv.verdi) == 'table' and sv.verdi.id then
-			local lenke = kjerne.hentLenke(sv.verdi.id)
-			if lenke then
+	local kanRef = ctx.kanHaRef(rad.id, { 'embete', 'verv', 'Embete', 'Politiske verv' })
+	local resterende = {}
+
+	for gi, g in ipairs(rekke) do
+		local lenke = kjerne.hentLenke(g.id)
+		if lenke then
+			local orgLenke = g.org and kjerne.hentLenke(g.org)
+			local tittel = orgLenke and (lenke .. ' i ' .. orgLenke) or lenke
+			local perioder = vervPerioder(g.utsagn)
+			for _, s in ipairs(g.utsagn) do
 				table.insert(brukteVervUtsagn, s)
 				if ctx.erBLP and not kilde.harGyldigKilde(s) then
 					ctx.sporing.blpUtenKilde = true
 				end
-				local refStr = ''
-				if ctx.kanHaRef(rad.id, { 'embete', 'verv', 'Embete', 'Politiske verv' }) then
-					refStr = kilde.lagRefTagger(ctx.frame, s, {
-						qid = ctx.qid,
-						pid = 'P39',
-						maksKilder = 1,
-						kontekst = ctx.kildeKontekst,
-					})
+			end
+			if gi > maksVerv then
+				local tider = {}
+				for _, per in ipairs(perioder) do
+					if per.tekst then table.insert(tider, per.tekst) end
 				end
-				table.insert(utRader, { type = 'verv_hode', innhold = lenke .. refStr, id = 'verv_wd_' .. i })
-				local per = dato.formaterPeriode(s)
-				if per then
-					table.insert(utRader, { type = 'verv_periode', innhold = per, id = 'verv_wd_per_' .. i })
+				table.insert(resterende, tittel .. (#tider > 0 and (' (' .. table.concat(tider, ', ') .. ')') or ''))
+			else
+				local hodeIdx = #utRader + 1
+				table.insert(utRader, { type = 'verv_hode', innhold = tittel, id = 'verv_wd_' .. gi })
+				for pi, per in ipairs(perioder) do
+					local s = per.utsagn
+					local refStr = ''
+					if kanRef then
+						refStr = kilde.lagRefTagger(ctx.frame, s, {
+							qid = ctx.qid, pid = 'P39', maksKilder = 1, kontekst = ctx.kildeKontekst,
+						})
+					end
+					local suffiks = gi .. (pi > 1 and ('_' .. pi) or '')
+					local rolle = kvalLenkeListe(s, 'P2868')
+					local perTekst = per.tekst
+					if rolle then perTekst = (perTekst and (perTekst .. ' ') or '') .. '(' .. rolle .. ')' end
+					if perTekst then
+						table.insert(utRader, { type = 'verv_periode', innhold = perTekst .. refStr, id = 'verv_wd_per_' .. suffiks })
+					elseif refStr ~= '' then
+						utRader[hodeIdx].innhold = utRader[hodeIdx].innhold .. refStr
+					end
+					local felt = {
+						{ 'P5054', 'Regjering', 'regjering' },
+						{ 'P1365', 'Forgjenger', 'forg' },
+						{ 'P1366', 'Etterfølger', 'etter' },
+						{ 'P768', 'Valgkrets', 'valgkr' },
+						{ 'P4100', 'Gruppe', 'gruppe' },
+					}
+					for _, f in ipairs(felt) do
+						-- En sammenslått periode viser forgjenger fra første og etterfølger fra siste del.
+						local kildeUtsagn = (f[1] == 'P1366' and per.siste) or s
+						local verdi = kvalLenkeListe(kildeUtsagn, f[1])
+						if verdi then
+							table.insert(utRader, { label = f[2], innhold = verdi, id = 'verv_wd_' .. f[3] .. '_' .. suffiks })
+						end
+					end
 				end
-				local forg = kvalLenkeListe(s, 'P1365')
-				if forg then table.insert(utRader, { label = 'Forgjenger', innhold = forg, id = 'verv_wd_forg_' .. i }) end
-				local etter = kvalLenkeListe(s, 'P1366')
-				if etter then table.insert(utRader, { label = 'Etterfølger', innhold = etter, id = 'verv_wd_etter_' .. i }) end
-				local valgkr = kvalLenkeListe(s, 'P768')
-				if valgkr then table.insert(utRader, { label = 'Valgkrets', innhold = valgkr, id = 'verv_wd_valgkr_' .. i }) end
-				local parti = kvalLenkeListe(s, 'P4100')
-				if parti then table.insert(utRader, { label = 'Gruppe', innhold = parti, id = 'verv_wd_gruppe_' .. i }) end
 			end
 		end
+	end
+
+	if #resterende > 0 then
+		local utvid = (i18n.liste.visMer:gsub('%$1', function() return tostring(#resterende) end))
+		local rest = mw.html.create('div')
+			:addClass('mw-collapsible mw-collapsed ib-mer')
+			:attr('data-expandtext', utvid)
+			:attr('data-collapsetext', i18n.liste.visFaerre)
+		local ul = rest:tag('ul'):addClass('ib-liste plainlist mw-collapsible-content')
+		for _, tekst in ipairs(resterende) do ul:tag('li'):wikitext(tekst) end
+		table.insert(utRader, { type = 'full', innhold = tostring(rest), id = 'verv_wd_flere' })
 	end
 
 	local leserKatOk = (ctx.leserKategorierAktiv ~= false) and ctx.erArtikkel and not ctx.harEgendefinertQid
@@ -528,6 +659,13 @@ local function byggVerv(rad, ctx)
 	end
 
 	return #utRader > 0 and utRader or nil
+end
+
+-- «Jens Stoltenbergs signatur», «Hans Nielsen Hauges signatur», «Marx' signatur».
+local function signaturAlt(navnTekst)
+	if not navnTekst or navnTekst == '' then return 'Signatur' end
+	local genitiv = navnTekst:find('[sxzSXZ]$') and (navnTekst .. "'") or (navnTekst .. 's')
+	return genitiv .. ' signatur'
 end
 
 --- Viser signatur (P109), våpen (P94) og Commons-kategori (P373) nederst i boksen.
@@ -544,7 +682,8 @@ local function byggSlutt(rad, ctx)
 			if sv and sv.snaktype == 'value' and type(sv.verdi) == 'string' then
 				local fil = rensFilnavn(sv.verdi, '^[Ff]il%s*:%s*')
 				if fil then
-					sig = '[[Fil:' .. fil .. '|150px|class=skin-invert-image|alt=Signatur]]'
+					sig = '[[Fil:' .. fil .. '|150px|class=skin-invert-image|alt='
+						.. mw.text.nowiki(signaturAlt(kjerne.hentEtikettRen(qid))) .. ']]'
 				end
 			end
 		end
@@ -653,7 +792,7 @@ function p.vervBlokker()
 		},
 		property = 'P39',
 		kilde = 'vis',
-		maksVerv = 5,
+		maksVerv = 8,
 		kategori = {
 			regel = 'embete',
 			kategoriEgenskap = { 'P6365', 'P910' },

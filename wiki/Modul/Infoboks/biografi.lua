@@ -53,7 +53,7 @@ return {
 			id = 'akademisk_grad',
 			label = 'Akademisk grad',
 			param = { 'akademisk grad' },
-			wikidata = { property = 'P512', velg = 'alle', format = 'lenke', kilde = 'vis', liste = { unik = true, vis = 5 } },
+			wikidata = { property = 'P512', velg = 'alle', format = 'lenke med periode', kilde = 'vis', liste = { unik = true, vis = 5 } },
 		},
 		{
 			id = 'utdannet_ved',
@@ -103,6 +103,18 @@ return {
 			wikidata = { property = 'P25', velg = 'beste', format = 'lenke', kilde = 'vis' },
 		},
 		{
+			id = 'soesken',
+			label = 'Søsken',
+			param = { 'søsken' },
+			wikidata = {
+				property = 'P3373',
+				velg = 'alle',
+				format = 'lenke',
+				kilde = 'vis',
+				liste = { unik = true, vis = 5 },
+			},
+		},
+		{
 			id = 'barn',
 			label = 'Barn',
 			param = { 'barn' },
@@ -149,7 +161,7 @@ return {
 			wikidata = {
 				property = 'P463',
 				velg = 'alle',
-				format = 'lenke',
+				format = 'lenke med periode',
 				kilde = 'vis',
 				liste = { unik = true, vis = 5 },
 			},

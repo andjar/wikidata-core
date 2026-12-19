@@ -144,9 +144,18 @@ return {
 }
 ```
 
+### Verv i biografier
+
+`person.vervBlokker()` i [person.lua](../wiki/Modul/Infoboks/felles/person.lua) viser verv fra Wikidata (P39) når artikkelen ikke har egne `verv1`, `verv2` …
+
+* **Ett verv, én overskrift.** Utsagn om samme verv samles under én overskrift. To perioder som statsminister blir altså to periodelinjer under «Norges statsminister», nyeste først. Har vervet en organisasjon (P2389), står den i overskriften: «partileder i Arbeiderpartiet».
+* **Sammenhengende perioder slås sammen.** Starter en periode dagen etter (eller samme dag som) den forrige slutter, og valgkrets og gruppe er de samme, blir de én linje: «1. oktober 1993 – 30. september 2017». Perioder med regjering (P5054) eller en egen rolle (P2868) slås aldri sammen.
+* **Under hver periode** vises regjering, forgjenger, etterfølger, valgkrets og gruppe. Rollen står i parentes etter perioden. Datoene vises så nøyaktig som Wikidata har dem.
+* **Rekkefølge og antall.** Foretrukne verv kommer først, deretter vervet som sist startet. De første `maksVerv` (standard 8) vervene vises i sin helhet. Resten står i en sammenslått liste med navn og årstall under «og N til». Ingen verv forsvinner.
+
 ### Bilde og kart
 
-`bilde` bestemmer hvilke parametre som gir bildet, bildeteksten, bredden og alt-teksten. Når bildet kommer fra Wikidata og malen ikke har fått en alt-tekst, bruker infoboksen bildeteksten fra Wikidata (P2096) eller navnet på elementet. Et lokalt bilde uten alt-tekst får ingen automatisk tekst, fordi modulen ikke vet hva bildet viser.
+`bilde` bestemmer hvilke parametre som gir bildet, bildeteksten, bredden og alt-teksten. Når bildet kommer fra Wikidata og malen ikke har fått en alt-tekst, bruker infoboksen navnet på elementet. Bildeteksten vises allerede under bildet, så den gjentas ikke i alt-teksten. En signatur fra Wikidata får alt-teksten «Jens Stoltenbergs signatur». Et lokalt bilde uten alt-tekst får ingen automatisk tekst, fordi modulen ikke vet hva bildet viser.
 
 Med `kart = {}` (eller `kart = true`) får infoboksen en rad med koordinater og et kart fra Kartographer nederst. Kommuneinfoboksen bruker `kart = { standardZoom = 8 }`. Du kan endre egenskapen (`property`, standard P625), parameternavnene (`param`, `lat`, `lon`, `bilde`, `tekst`, `zoom`) og `standardZoom`. Se [kart.lua](../wiki/Modul/Infoboks/felles/kart.lua). Himmelretningene i koordinatene står under `koordinater` i i18n.json.
 
