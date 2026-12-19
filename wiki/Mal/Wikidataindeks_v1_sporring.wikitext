@@ -1,5 +1,4 @@
-<includeonly>SELECT ?item ?gruppe ?type ?dato (COUNT(DISTINCT ?x) AS ?antall)
-  (COUNT(DISTINCT ?par) AS ?nokler)
+<includeonly>SELECT ?item ?gruppe ?type ?dato (COUNT(DISTINCT ?par) AS ?antall)
   (GROUP_CONCAT(DISTINCT COALESCE(?par, ""); separator=" ") AS ?liste)
 WHERE {
   {
@@ -33,5 +32,5 @@ WHERE {
   BIND("{{{1|{{SUBPAGENAME}}}}}" AS ?dato)
 }
 GROUP BY ?item ?gruppe ?type ?dato</includeonly><noinclude>
-Søket gjelder en gregoriansk dato. Q35120 samler elementer uten kjent klasse og gir en rad med to nuller når søket ikke finner noe. Bruk malen i feltet <code>sparql</code> på datasiden. Datoen er siste del av sidetittelen.
+Søket gjelder en gregoriansk dato. Q35120 samler elementer uten kjent klasse og gir en rad med <code>antall=0</code> når søket ikke finner noe. Bruk malen i feltet <code>sparql</code> på datasiden. Datoen er siste del av sidetittelen.
 </noinclude>

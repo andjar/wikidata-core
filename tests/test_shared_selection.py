@@ -51,7 +51,7 @@ def test_one_work_retains_evidence_and_honors_exclusions(method, reverse):
     claims = [claim("P50", "Q1"), claim("P50", "Q1", True)]
     store.add_entity("Q2", labels={"nb": "Work"}, claims={"P50": claims[::-1] if reverse else claims})
     recipe = dict(grunnlag="bibliografi", kolonne1="tittel", kolonne2="kilder")
-    page = "{{Wikidataindeks/v1|type=relasjon|gruppe=Q1|egenskap=P50|antall=1|nokler=1|liste=Q2@P50}}"
+    page = "{{Wikidataindeks/v1|type=relasjon|gruppe=Q1|egenskap=P50|antall=1|liste=Q2@P50}}"
     for params in [dict(data="A"), dict(elementer="Q2"), dict(data="A", elementer="Q2")]:
         text, refs = render(store, method, recipe, params, {"A": page})
         assert text.count("Work") == len(refs) == 1 and "example.org/Q1" in refs[0]

@@ -5,7 +5,7 @@ local p = {}
 local felter = {
 	type = true, gruppe = true, egenskap = true, tidsregel = true,
 	dato = true, fra = true, til = true, gyldig_til = true,
-	antall = true, nokler = true, liste = true,
+	antall = true, liste = true,
 }
 
 --- Del nøkkelen én gang. Behold hele stien til bruk i redaksjonelle unntak.
@@ -46,8 +46,8 @@ local function sjekkV1(rad, opt)
 	end
 end
 
---- Kontroller omfang og tellinger. Listeria utelater tomme parametre.
--- Bare uttrykkelige nuller kan erstatte en tom liste.
+--- Sjekk antall ulike nøkler i gruppen mot resultatet fra spørringen.
+-- Listeria kan utelate en tom liste når antall er null.
 function p.lesRad(rad, opt)
 	local feil = sjekkV1(rad, opt)
 	if feil then return nil, feil end
@@ -55,24 +55,19 @@ function p.lesRad(rad, opt)
 	if not gruppe or not gruppe:match('^Q[1-9]%d*$') then return nil, 'ugyldig gruppe' end
 	if rad.gyldig_til and not tid.dag(rad.gyldig_til) then return nil, 'ugyldig utløpsdato' end
 
-	local elementer, sett, n, nokler = {}, {}, 0, {}
+	local sett, kandidater = {}, {}
 	for token in (rad.liste or ''):gmatch('%S+') do
 		local kandidat = p.nokkel(token)
 		if not kandidat then return nil, 'ugyldig nøkkel' end
-		local id, sti = kandidat.element, kandidat.sti
-		if rad.type == 'relasjon' and sti ~= rad.egenskap then
+		if rad.type == 'relasjon' and kandidat.sti ~= rad.egenskap then
 			return nil, 'nøkkelen har feil egenskap'
 		end
-		if not elementer[id] then elementer[id] = true; n = n + 1 end
 		if sett[token] then return nil, 'samme nøkkel står flere ganger' end
 		sett[token] = true
-		table.insert(nokler, kandidat)
+		table.insert(kandidater, kandidat)
 	end
-	if rad.antall ~= tostring(n) then
-		return nil, 'feil antall elementer'
-	end
-	if rad.nokler ~= tostring(#nokler) then return nil, 'feil antall nøkler' end
-	return { gruppe = gruppe, kandidater = nokler }
+	if rad.antall ~= tostring(#kandidater) then return nil, 'feil antall nøkler' end
+	return { gruppe = gruppe, kandidater = kandidater }
 end
 
 return p

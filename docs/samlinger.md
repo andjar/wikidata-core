@@ -58,10 +58,10 @@ Prøv å endre sluttdatoen til 1. januar 2005. Da skal bare den første raden v�
 
 ## Hvordan kan jeg lage en punktliste fra samme dataside?
 
-Lagre denne linjen på en egen side, for eksempel «Bruker:Eksempel/Verk». Bytt ut «Eksempel» med brukernavnet ditt.
+Her kan du prøve med en kopi av en rad fra boten. ListeriaBot fyller ut `antall` automatisk når den oppdaterer listen. Lagre hele raden på en egen side, for eksempel «Bruker:Eksempel/Verk». Bytt ut «Eksempel» med brukernavnet ditt.
 
 ```wikitext
-{{Wikidataindeks/v1|type=relasjon|gruppe=Q36661|egenskap=P50|antall=1|nokler=1|liste=Q669694@P50}}
+{{Wikidataindeks/v1|type=relasjon|gruppe=Q36661|egenskap=P50|antall=1|liste=Q669694@P50}}
 ```
 
 Bruk deretter den samme siden i begge malene.
@@ -148,10 +148,10 @@ Modulen kaller malen én gang per rad med ferdig formaterte verdier. Du kan bruk
 
 ## La ListeriaBot finne spillerne
 
-Prøv først å lagre denne raden på «Bruker:Eksempel/Lag». Bytt ut «Eksempel» med brukernavnet ditt.
+Prøv først å lagre denne eksempelraden fra boten på «Bruker:Eksempel/Lag». Bytt ut «Eksempel» med brukernavnet ditt.
 
 ```wikitext
-{{Wikidataindeks/v1|type=relasjon|gruppe=Q18656|egenskap=P54|tidsregel=på_dato|dato=2021-12-01|antall=1|nokler=1|liste=Q11571@P54}}
+{{Wikidataindeks/v1|type=relasjon|gruppe=Q18656|egenskap=P54|tidsregel=på_dato|dato=2021-12-01|antall=1|liste=Q11571@P54}}
 ```
 
 Bytt ut `elementer=Q11571` i det første eksemplet med `data=Bruker:Eksempel/Lag`. Sjekk at du får samme spiller, periode og kilder.

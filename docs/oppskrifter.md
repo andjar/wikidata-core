@@ -203,7 +203,7 @@ Prøv malen med en opplysning som finnes på Wikidata, en som mangler, og en du 
 | --- | --- |
 | «Ukjent felt» eller «Ukjent innstilling» | Sjekk stavemåten og om nummeret er det samme for feltet og etiketten. |
 | «Fant ikke datasiden» | Sjekk at hele sidetittelen står i `data=`, også «Bruker:» eller «Mal:». |
-| «Feil antall» | Tell ulike Q-ID-er i raden. Sjekk når boten sist oppdaterte listen. |
+| «Feil antall nøkler» | Listen kan ha blitt avkortet. Sjekk siste oppdatering med den som driver boten. ListeriaBot fyller ut `antall` automatisk. |
 | En opplysning mangler | Se etter `uten` i malen. Sjekk deretter hva som står på Wikidata, og om malen krever kilde. |
 
 Lurer du på hvorfor akkurat dette folketallet ble valgt for Oslo? Prøv `{{#invoke:WikidataKjerne|forklar|felt=befolkning|qid=Q585}}` i sandkassen. Du får se hvilke utsagn malen valgte fra Wikidata. Verdier som er skrevet inn i artikkelen, må du sjekke der.

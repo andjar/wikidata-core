@@ -3,7 +3,7 @@
 -- Lager innhold til en datoside («19. februar 1983») ut fra Wikidata.
 --
 -- ListeriaBot vedlikeholder en dataside per dato, med én rad per Wikidata-klasse:
---   {{Wikidataindeks/v1|type=hendelser|gruppe=Q5|dato=1983-02-19|antall=1|nokler=1|liste=Q333@P39:P580}}
+--   {{Wikidataindeks/v1|type=hendelser|gruppe=Q5|dato=1983-02-19|antall=1|liste=Q333@P39:P580}}
 -- «Q333@P39:P580» betyr at datoen er kvalifikatoren P580 på et P39-utsagn.
 -- Denne modulen klassifiserer elementene (Modul:Datoside/typer), fordeler dem
 -- på seksjoner og lar en undermodul per type lage presentasjonen
