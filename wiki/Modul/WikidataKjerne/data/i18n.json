@@ -38,6 +38,7 @@
 		"wikidataLenke": "Wikidata"
 	},
 	"automatiskeKategorier": {
+		"vedlikehold": true,
 		"foedslerOgDoedsfall": true,
 		"almaMater": false,
 		"parti": false,
@@ -57,6 +58,9 @@
 		"samsvarMedWikidata": "",
 		"motstridendeWikidata": "Artikler med motstridende opplysninger på Wikidata",
 		"gammeltTall": "Artikler med foreldede befolkningstall fra Wikidata",
+		"indeksFeil": "Wikidataindekser med feil",
+		"indeksUtdatert": "Utdaterte Wikidataindekser",
+		"ordforerlisteMangler": "Ordførerlister med mangler i Wikidata",
 		"rodlisteLokaltOgWikidata": "Sider med norsk rødlistestatus både lokalt og på Wikidata",
 		"foedslerAar": "Fødsler i $1",
 		"doedsfallAar": "Dødsfall i $1",

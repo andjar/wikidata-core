@@ -603,12 +603,14 @@ function p.tegn(frame, skjemaNavn, testOpt, oppskrift)
 		end
 	end
 
+	local vedlikehold = kategori.vedlikeholdAktiv(testOpt and testOpt.kategoriPolicy)
+
 	-- Ukjente parametre -> preview-advarsel + sporingskategori
 	for _, up in ipairs(ukjente) do
 		if mw.addWarning then
 			mw.addWarning(kjerne.formaterMal(i18n.advarsler.ukjentParameter, up, malNavn))
 		end
-		if erArtikkel then
+		if erArtikkel and vedlikehold then
 			table.insert(kategorier, '[[Kategori:' .. kjerne.formaterMal(i18n.kategorier.ukjentParameter, malNavn) .. '|' .. up .. ']]')
 		end
 	end
@@ -813,7 +815,7 @@ function p.tegn(frame, skjemaNavn, testOpt, oppskrift)
 		'blpUtenKilde', 'lokalOgWikidata', 'avvikFraWikidata', 'samsvarMedWikidata', 'motstridendeWikidata',
 	}
 	for _, flagg in ipairs(SPORINGSFLAGG) do
-		if sporing[flagg] then leggTilKat(i18n.kategorier[flagg]) end
+		if vedlikehold and sporing[flagg] then leggTilKat(i18n.kategorier[flagg]) end
 	end
 
 	local tsTag = frame:extensionTag('templatestyles', '', { src = 'Modul:Infoboks/styles.css' })

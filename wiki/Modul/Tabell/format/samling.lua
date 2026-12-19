@@ -2,6 +2,7 @@
 local samling = require('Modul:WikidataKjerne/samling')
 local kjerne = require('Modul:WikidataKjerne')
 local dato = require('Modul:WikidataKjerne/dato')
+local i18n = mw.loadJsonData('Modul:WikidataKjerne/data/i18n.json')
 local utvalg = require('Modul:WikidataKjerne/utvalg')
 local egenskaper = require('Modul:WikidataKjerne/egenskaper')
 local M = { radkilder = {}, behandlere = {} }
@@ -25,10 +26,10 @@ function M.radkilder.indeks(ctx)
 	end
 	local kandidater, feil, indeks = samling.finn(ctx.qid, ctx.def.rader.egenskap, opt)
 	if not kandidater then
-		if indeks and indeks.feil then ctx.kategori('Wikidataindekser med feil', true) end
+		if indeks and indeks.feil then ctx.kategori(i18n.kategorier.indeksFeil, true) end
 		return nil, kjerne.rensTekst(feil)
 	end
-	if indeks and indeks.utdatert then ctx.kategori('Utdaterte Wikidataindekser', true) end
+	if indeks and indeks.utdatert then ctx.kategori(i18n.kategorier.indeksUtdatert, true) end
 	return { elementer = kandidater, hvor = { verdi = ctx.qid } }
 end
 

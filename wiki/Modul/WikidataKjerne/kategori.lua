@@ -40,6 +40,13 @@ function p.erRegelAktiv(regelNavn, policyOverstyring)
 	return (i18n.automatiskeKategorier and i18n.automatiskeKategorier[regelNavn] == true) or false
 end
 
+--- Vedlikeholdskategorier sier noe om hvordan malen er brukt eller om tilstanden til dataene
+-- (ukjente parametre, feil på datasider, gamle tall, lokale verdier som avviker fra Wikidata),
+-- ikke om emnet. Alle slås av og på samlet med regelen «vedlikehold» i i18n.json.
+function p.vedlikeholdAktiv(policyOverstyring)
+	return p.erRegelAktiv('vedlikehold', policyOverstyring)
+end
+
 --- Finner kategorinavn uten «Kategori:» for et element, for eksempel et lærested.
 function p.fraMalElement(maalQid, spec)
 	if not maalQid or maalQid == '' or not spec then
