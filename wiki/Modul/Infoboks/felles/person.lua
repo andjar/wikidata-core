@@ -481,13 +481,13 @@ local function byggVerv(rad, ctx)
 				table.insert(utRader, { type = 'verv_hode', innhold = tittel, id = 'verv' .. n })
 				local periode = trimVerdi(args['periode' .. n])
 				if periode and periode ~= 'uten' and periode ~= '-' then
-					table.insert(utRader, { type = 'verv_periode', innhold = periode, id = 'verv_periode' .. n })
+					table.insert(utRader, { type = 'verv_periode', innhold = periode, id = 'verv_periode' .. n, klasse = 'ib-verv-del' })
 				else
 					local fra = trimVerdi(args['fra' .. n])
 					local til = trimVerdi(args['til' .. n])
 					if fra or til then
 						local per = (fra and til) and (fra .. '–' .. til) or (fra and ('fra ' .. fra) or ('til ' .. til))
-						table.insert(utRader, { type = 'verv_periode', innhold = per, id = 'verv_periode' .. n })
+						table.insert(utRader, { type = 'verv_periode', innhold = per, id = 'verv_periode' .. n, klasse = 'ib-verv-del' })
 					end
 				end
 				local ekstraVervFelt = {
@@ -502,7 +502,7 @@ local function byggVerv(rad, ctx)
 				for _, ef in ipairs(ekstraVervFelt) do
 					local val = trimVerdi(args[ef.param .. n])
 					if val and val ~= 'uten' and val ~= '-' then
-						table.insert(utRader, { label = ef.label, innhold = val, id = ef.id .. n })
+						table.insert(utRader, { label = ef.label, innhold = val, id = ef.id .. n, klasse = 'ib-verv-del' })
 					end
 				end
 				local vara = trimVerdi(args['vara' .. n])
@@ -519,17 +519,17 @@ local function byggVerv(rad, ctx)
 							vLabel = (vara:gsub(':%s*$', ''))
 						end
 					end
-					table.insert(utRader, { label = vLabel, innhold = vInnhold, id = 'vara' .. n })
+					table.insert(utRader, { label = vLabel, innhold = vInnhold, id = 'vara' .. n, klasse = 'ib-verv-del' })
 				elseif vara and vara ~= 'ja' then
-					table.insert(utRader, { label = 'Vararepresentant', innhold = vara, id = 'vara' .. n })
+					table.insert(utRader, { label = 'Vararepresentant', innhold = vara, id = 'vara' .. n, klasse = 'ib-verv-del' })
 				end
 				local valgkr = trimVerdi(args['valgkrets' .. n] or args['valgdistrikt' .. n])
 				if valgkr and valgkr ~= 'uten' and valgkr ~= '-' then
-					table.insert(utRader, { label = 'Valgkrets', innhold = valgkr, id = 'valgkrets' .. n })
+					table.insert(utRader, { label = 'Valgkrets', innhold = valgkr, id = 'valgkrets' .. n, klasse = 'ib-verv-del' })
 				end
 				local parti = trimVerdi(args['parti' .. n])
 				if parti and parti ~= 'uten' and parti ~= '-' then
-					table.insert(utRader, { label = 'Parti', innhold = parti, id = 'verv_parti' .. n })
+					table.insert(utRader, { label = 'Parti', innhold = parti, id = 'verv_parti' .. n, klasse = 'ib-verv-del' })
 				end
 			end
 		end
@@ -616,7 +616,7 @@ local function byggVerv(rad, ctx)
 					local perTekst = per.tekst
 					if rolle then perTekst = (perTekst and (perTekst .. ' ') or '') .. '(' .. rolle .. ')' end
 					if perTekst then
-						table.insert(utRader, { type = 'verv_periode', innhold = perTekst .. refStr, id = 'verv_wd_per_' .. suffiks })
+						table.insert(utRader, { type = 'verv_periode', innhold = perTekst .. refStr, id = 'verv_wd_per_' .. suffiks, klasse = 'ib-verv-del' })
 					elseif refStr ~= '' then
 						utRader[hodeIdx].innhold = utRader[hodeIdx].innhold .. refStr
 					end
@@ -632,7 +632,7 @@ local function byggVerv(rad, ctx)
 						local kildeUtsagn = (f[1] == 'P1366' and per.siste) or s
 						local verdi = kvalLenkeListe(kildeUtsagn, f[1])
 						if verdi then
-							table.insert(utRader, { label = f[2], innhold = verdi, id = 'verv_wd_' .. f[3] .. '_' .. suffiks })
+							table.insert(utRader, { label = f[2], innhold = verdi, id = 'verv_wd_' .. f[3] .. '_' .. suffiks, klasse = 'ib-verv-del' })
 						end
 					end
 				end
@@ -648,7 +648,7 @@ local function byggVerv(rad, ctx)
 			:attr('data-collapsetext', i18n.liste.visFaerre)
 		local ul = rest:tag('ul'):addClass('ib-liste plainlist mw-collapsible-content')
 		for _, tekst in ipairs(resterende) do ul:tag('li'):wikitext(tekst) end
-		table.insert(utRader, { type = 'full', innhold = tostring(rest), id = 'verv_wd_flere' })
+		table.insert(utRader, { type = 'full', innhold = tostring(rest), id = 'verv_wd_flere', klasse = 'ib-verv-flere' })
 	end
 
 	local leserKatOk = (ctx.leserKategorierAktiv ~= false) and ctx.erArtikkel and not ctx.harEgendefinertQid

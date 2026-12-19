@@ -46,9 +46,10 @@
 .ib-seksjon-celle {
 	text-align: center;
 	font-weight: bold;
-	padding: 0.25em 0.4em;
+	font-size: 105%;
+	padding: 0.3em 0.4em;
 	color: var(--color-base, #202122);
-	background-color: var(--background-color-interactive, #eaecf0);
+	background-color: var(--background-color-disabled-subtle, #dadde3);
 }
 
 .ib-label {
@@ -84,18 +85,33 @@
 	margin-top: 0.2em;
 }
 
+/* Ett verv er én blokk: en tydelig overskrift og lyse rader under, så leseren lett ser
+ * hvor ett verv slutter og det neste begynner. */
 .ib-verv-hode-celle {
 	text-align: center;
 	font-weight: bold;
-	padding: 0.25em 0.4em;
-	background-color: var(--background-color-interactive-subtle, #f1f3f5);
+	padding: 0.3em 0.4em;
+	background-color: var(--background-color-interactive, #eaecf0);
 	color: var(--color-base, #202122);
+	border-top: 2px solid var(--border-color-subtle, #c8ccd1);
 }
 
 .ib-verv-periode-celle {
 	text-align: center;
 	padding: 0.15em 0.4em;
 	color: var(--color-subtle, #54595d);
+}
+
+.ib-verv-del .ib-label,
+.ib-verv-del .ib-data,
+.ib-verv-flere .ib-rad-full-celle {
+	background-color: var(--background-color-base, #fff);
+}
+
+/* Periodelinjen er en liten underoverskrift, så to perioder av samme verv holdes fra hverandre. */
+.ib-verv-del .ib-verv-periode-celle {
+	background-color: var(--background-color-interactive-subtle, #f6f6f8);
+	border-top: 1px solid var(--border-color-subtle, #c8ccd1);
 }
 
 .ib-signatur-celle,
@@ -162,12 +178,22 @@
 		color: var(--color-subtle, #a2a9b1);
 	}
 	html.skin-theme-clientpref-night .ib-seksjon-celle {
-		background-color: var(--background-color-interactive, #27292d);
+		background-color: var(--background-color-disabled-subtle, #3c3f44);
 		color: var(--color-base, #eaecf0);
 	}
 	html.skin-theme-clientpref-night .ib-verv-hode-celle {
-		background-color: var(--background-color-interactive-subtle, #2a2d31);
+		background-color: var(--background-color-interactive, #2c2f33);
 		color: var(--color-base, #eaecf0);
+		border-top: 2px solid var(--border-color-subtle, #54595d);
+	}
+	html.skin-theme-clientpref-night .ib-verv-del .ib-label,
+	html.skin-theme-clientpref-night .ib-verv-del .ib-data,
+	html.skin-theme-clientpref-night .ib-verv-flere .ib-rad-full-celle {
+		background-color: var(--background-color-base, #101418);
+	}
+	html.skin-theme-clientpref-night .ib-verv-del .ib-verv-periode-celle {
+		background-color: var(--background-color-interactive-subtle, #1d2024);
+		border-top: 1px solid var(--border-color-subtle, #54595d);
 	}
 	html.skin-theme-clientpref-night .wd-alignment--avvik {
 		color: var(--color-destructive, #ff6e6e);
@@ -202,12 +228,22 @@
 		color: var(--color-subtle, #a2a9b1);
 	}
 	html.skin-theme-clientpref-os .ib-seksjon-celle {
-		background-color: var(--background-color-interactive, #27292d);
+		background-color: var(--background-color-disabled-subtle, #3c3f44);
 		color: var(--color-base, #eaecf0);
 	}
 	html.skin-theme-clientpref-os .ib-verv-hode-celle {
-		background-color: var(--background-color-interactive-subtle, #2a2d31);
+		background-color: var(--background-color-interactive, #2c2f33);
 		color: var(--color-base, #eaecf0);
+		border-top: 2px solid var(--border-color-subtle, #54595d);
+	}
+	html.skin-theme-clientpref-os .ib-verv-del .ib-label,
+	html.skin-theme-clientpref-os .ib-verv-del .ib-data,
+	html.skin-theme-clientpref-os .ib-verv-flere .ib-rad-full-celle {
+		background-color: var(--background-color-base, #101418);
+	}
+	html.skin-theme-clientpref-os .ib-verv-del .ib-verv-periode-celle {
+		background-color: var(--background-color-interactive-subtle, #1d2024);
+		border-top: 1px solid var(--border-color-subtle, #54595d);
 	}
 	html.skin-theme-clientpref-os .wd-alignment--avvik {
 		color: var(--color-destructive, #ff6e6e);
