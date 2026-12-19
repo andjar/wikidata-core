@@ -39,6 +39,7 @@ function p.vis(frame)
 		end
 	end
 	if #ut == 0 then return a.reserve or '' end
-	return table.concat(ut, ', ')
+	-- Flere verdier blir «A, B og C» på innholdsspråket.
+	return mw.text.listToText(ut)
 end
 return p

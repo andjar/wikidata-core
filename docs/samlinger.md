@@ -113,11 +113,11 @@ Skill flere unntak med mellomrom. De gjelder både håndskrevne lister og datasi
 | `i_periode` | `fra` og `til` | Perioden dekker hele tidsrommet du valgte. |
 | `hendelse_på` | `dato` | Tidspunktet er den dagen. |
 | `før` eller `etter` | `dato` | Tidspunktet er strengt før eller etter den dagen. |
-| `siste_før` | `dato` | Siste kjente tidspunkt til og med den dagen, for hvert element. |
+| `siste_før` | `dato` | Siste kjente tidspunkt til og med den dagen, for hvert element. Passer for målinger som folketall. |
 
 De tre første reglene bruker startdato (P580) og sluttdato (P582). De øvrige bruker tidspunkt (P585). Malen leser datoene fra kvalifikatorene på det enkelte utsagnet. Bruk datoer på formen ÅÅÅÅ-MM-DD. Uten tidsregel får du alle perioder, og malen gir beskjed hvis du likevel oppgir datoer.
 
-Denne prøveversjonen er forsiktig. Den utelater perioder som mangler start eller slutt, også når et medlemskap kan være pågående. Den bruker gregorianske datoer fra år 1 til 9999. Usikre datoer, flere startdatoer på samme utsagn og andre kalendere kan føre til at en rad utelates. Med `siste_før` må tidspunktet kunne avgjøres på dagen. Hvis en annen opplysning for samme element ikke kan tidfestes, kan hele elementet bli utelatt. Sjekk varslene i forhåndsvisningen.
+Denne prøveversjonen er forsiktig. Den utelater perioder som mangler start eller slutt, også når et medlemskap kan være pågående. Den bruker gregorianske datoer fra år 1 til 9999. Usikre datoer, flere startdatoer på samme utsagn og andre kalendere kan føre til at en rad utelates. Med `siste_før` kan et tidspunkt oppgitt med bare år eller måned brukes så lenge det er klart hvilken måling som er nyest. En måling fra «1801» stenger altså ikke for en måling fra 1. juni 2017. Hvis to målinger kan være fra samme tid, for eksempel «2017» og 1. juni 2017, eller en måling mangler tidspunkt, får du ingen rad for elementet. Sjekk varslene i forhåndsvisningen.
 
 Tenk deg at en person tiltrådte 15. august og gikk av i august samme år. Hvis opplysningene stemmer, kan personen tidligst ha gått av den 15. Med `på_dato` får du derfor treff den dagen. For 16. august er svaret usikkert. Har Wikidata derimot en sluttdato før første mulige start, får du varsel om at perioden ikke kunne avgjøres.
 

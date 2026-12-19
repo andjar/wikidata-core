@@ -72,7 +72,7 @@ En lagliste avgrenser i stedet søket til én egenskap og ett lag. Her er et utd
 | `liste` | Skill nøklene med mellomrom. Hver nøkkel må ha en egenskap. Bare hendelser kan ha en ekstra P-ID etter kolon. Unngå gjentakelser. |
 | `gyldig_til` | Valgfri siste gyldige dag i UTC. Boten må få en egen rutine for å sette fristen. |
 
-Bruk én rad per gruppe på hver side, og samme type, egenskap og tidsavgrensning på alle radene. Skriv navngitte parametre som ren tekst uten malkall. En avgrenset indeks må ha samme tidsregel og datoer som malen. Lua kan snevre inn et bredere, udatert utvalg. Den kan aldri hente tilbake en kandidat som mangler i indeksen.
+Bruk én rad per gruppe på hver side, og samme type, egenskap og tidsavgrensning på alle radene. Skriv navngitte parametre som ren tekst uten malkall. Malnavnet leses slik MediaWiki leser det: `{{wikidataindeks/v1|…}}` og `{{Mal:Wikidataindeks/v1|…}}` regnes som samme mal. En avgrenset indeks må ha samme tidsregel og datoer som malen. Lua kan snevre inn et bredere, udatert utvalg. Den kan aldri hente tilbake en kandidat som mangler i indeksen.
 
 ### Tom, skadet eller gammel?
 

@@ -13,8 +13,25 @@ Skal du lage en mal med felt som allerede finnes? Begynn med [oppskriftene](opps
 | endre en rad som flere infobokser bruker | [person.lua](../wiki/Modul/Infoboks/felles/person.lua), [sted.lua](../wiki/Modul/Infoboks/felles/sted.lua) og [filtre.lua](../wiki/Modul/Infoboks/felles/filtre.lua) |
 | endre rekkefølgen på kolonnene i en tabell | Tabelldefinisjonen, for eksempel [verv.lua](../wiki/Modul/Tabell/verv.lua) |
 | finne ut hvorfor et utsagn ble valgt | [utvalg.lua](../wiki/Modul/WikidataKjerne/utvalg.lua) og [kilde.lua](../wiki/Modul/WikidataKjerne/kilde.lua) |
+| endre hvordan en fotnote ser ut | [sitat.lua](../wiki/Modul/WikidataKjerne/sitat.lua) |
+| endre hvordan datoer i en liste sammenlignes med en dato eller et tidsrom | [tidsutvalg.lua](../wiki/Modul/WikidataKjerne/tidsutvalg.lua) |
+| endre seksjoner, ordlyd eller klasser på datosidene | [Datoside/typer.lua](../wiki/Modul/Datoside/typer.lua) |
 | prøve en ny versjon av en mal eller gå tilbake til den gamle | [Prøvedrift og tilbakeføring](pilot.md) |
 | tilpasse modulene til en annen språkutgave | [Den engelske veiledningen](architecture.md) og [sprak.json](../wiki/Modul/WikidataKjerne/data/sprak.json) |
+
+## Slik henger delene sammen
+
+Alle visningene – infobokser, tekstmaler, tabeller, punktlister og datosider – går gjennom de samme tre trinnene. Det er derfor samme utsagn og samme kilde som havner i artikkelen, uansett hvilken mal som viser opplysningen.
+
+| Trinn | Spørsmål | Moduler |
+| --- | --- | --- |
+| A · Finn kandidater | Hvilke elementer skal vi undersøke? | [definisjon.lua](../wiki/Modul/WikidataKjerne/definisjon.lua) (sidens element eller `qid`), [samling.lua](../wiki/Modul/WikidataKjerne/samling.lua) (`elementer` og datasider), [dataside.lua](../wiki/Modul/WikidataKjerne/dataside.lua) og [indeks.lua](../wiki/Modul/WikidataKjerne/indeks.lua) (lesing og kontroll av Wikidataindeks v1) |
+| B · Velg utsagn | Hvilke utsagn på hver kandidat passer? | [utvalg.lua](../wiki/Modul/WikidataKjerne/utvalg.lua) (rang, vilkår, kilder, konflikter), [tidsutvalg.lua](../wiki/Modul/WikidataKjerne/tidsutvalg.lua) (dato og tidsrom), [kilde.lua](../wiki/Modul/WikidataKjerne/kilde.lua) (brukbare kilder) |
+| C · Vis | Hvordan skal treffene se ut? | [Infoboks/motor.lua](../wiki/Modul/Infoboks/motor.lua), [Wikidatatekst.lua](../wiki/Modul/Wikidatatekst.lua), [Tabell/motor.lua](../wiki/Modul/Tabell/motor.lua), [radliste.lua](../wiki/Modul/WikidataKjerne/radliste.lua) og [Datoside.lua](../wiki/Modul/Datoside.lua), med [formater.lua](../wiki/Modul/WikidataKjerne/formater.lua) og [sitat.lua](../wiki/Modul/WikidataKjerne/sitat.lua) |
+
+Hvert treff fra trinn B tar med seg det opprinnelige utsagnet, elementet og egenskapen. Fotnoten lages først i trinn C, når visningen vet hvilke treff som faktisk kommer med. Et utsagn som faller bort, gir derfor aldri en fotnote. Under alt ligger [oppslag.lua](../wiki/Modul/WikidataKjerne/oppslag.lua), som henter bare de delene av et element vi trenger, og husker svaret resten av siden.
+
+Ingen av modulene kjører SPARQL. Spørringene står på datasidene og kjøres av ListeriaBot, utenfor artikkelen. Lua kontrollerer bare det boten har skrevet, mot Wikidata slik det er når siden bygges.
 
 ## Følg et folketall fra Wikidata til artikkelen
 
@@ -152,7 +169,7 @@ Se [formater.lua](../wiki/Modul/WikidataKjerne/formater.lua) for flere formater,
 
 [Forfatterinfoboksen](../wiki/Modul/Infoboks/forfatter.lua) tar utgangspunkt i `arver = 'biografi'`. Den fjerner raden for embete og legger til blant annet språk etter beskjeftigelse. Bruk `fjern`, `leggTil` med `etter` eller `foran`, og `endre` for å tilpasse radene. Infobokser kan bare arve i ett ledd.
 
-Når en person har flere roller, kan artikkelen få med tilleggsfelt fra flere skjemaer med `|blokker=politiker, forfatter`. Rader med samme ID tas bare med én gang.
+Når en person har flere roller, kan artikkelen få med tilleggsfelt fra flere skjemaer med `|blokker=politiker, forfatter`. Rader med samme ID tas bare med én gang. Navnet på en blokk må være et skjemanavn med bare bokstavene a–z, tall og understrek (mellomrom blir til understrek), eller et av aliasene i `BLOKK_ALIAS` i motoren. Et ukjent navn gir et varsel og ignoreres.
 
 [Infoboksmodulen](../wiki/Modul/Infoboks/motor.lua) sjekker skjemaet med [definisjon.lua](../wiki/Modul/WikidataKjerne/definisjon.lua). Skriver du `lable` i stedet for `label`, eller `kilde = 'kanskje'`, får du en advarsel i forhåndsvisningen og på dokumentasjonssiden. Rader med `bygger` kan ha egne innstillinger.
 
@@ -169,6 +186,17 @@ Prøv kategoriene i artikkelnavnerommet med sidens eget element. En annen Q-ID e
 ### Kontroller utseendet
 
 Bruk klassene som begynner med `.ib-` i [styles.css](../wiki/Modul/Infoboks/styles.css). La overskrifter og celler arve tekstfargen fra `.ib`. Bruk fargene fra Codex og angi en reservefarge. Unngå `<small>` i cellene. Prøv en skjermbredde under 640 piksler og mørk modus med `?vectornightmode=1` og `?minervanightmode=1`.
+
+## Endre datosidene
+
+[Datoside/typer.lua](../wiki/Modul/Datoside/typer.lua) styrer alt som har med innhold og ordlyd å gjøre. Endringer der slår gjennom på alle datosider uten at datasidene må lages på nytt.
+
+* **Klasser og typer.** `klasser` knytter en Wikidata-klasse til en type, for eksempel `Q5 = 'person'`. En klasse som ikke står i listen, slås opp oppover i P279 til modulen treffer en kjent klasse. `maksKlasseoppslag` og `maksDybde` begrenser oppslagene per side. Bruk `feilsøk=ja` på en datoside for å se hvilken type hver klasse fikk.
+* **Seksjoner.** Et treff havner i den første seksjonen i `seksjoner` der både typen og egenskapen passer. `nøkkel` er også navnet på parameteren for manuelt innhold, for eksempel `{{Datoside|priser=…}}`.
+* **Kvalifikatordatoer.** En dato som er kvalifikator, for eksempel tiltredelsen `P39:P580`, vises bare når den står både i `kvalifikatorer` og i en seksjon. Spørringen på datasiden må også returnere nøkkelen. Ellers kommer den aldri med i listen.
+* **Ordlyd.** `egenskaper` gir verbet for en hovedverdi («ble født»), og `tekst` under `kvalifikatorer` gir setningen for en kvalifikatordato. `$verdi` er verdien på utsagnet.
+
+Datosidene viser bare gregorianske datoer med dagspresisjon fra år 1 til 9999. Det betyr at mange hendelser før 1700-tallet, som på Wikidata ofte er oppgitt etter den julianske kalenderen, ikke kommer med.
 
 ## Lag eller endre en tabell
 
@@ -202,8 +230,22 @@ Prøv `{{#invoke:Tabell/motor|vis|ordførere}}` i en kopi av «Mal:Ordførerlist
 * **Behold utsagnet til fotnoten er laget.** [snak.lua](../wiki/Modul/WikidataKjerne/snak.lua) leser verdier som allerede er hentet. Bruk `kjerne.snakBelop` for å bevare desimalene i en mengde og `kjerne.snakTall` for å regne med tallet. `kjerne.kvalifikatorVerdi(utsagn, 'P585')` leser første tidspunkt. Bruk `kjerne.kvalifikatorer` hvis flere kan være aktuelle.
 * **Skill tekst fra wikikode.** Bruk `rensTekst` for tekst i wikitekst, `rensAttributt` for HTML-attributter og `tryggUrl` for adressen i en ekstern lenke. Dette gjelder også i fotnoter. `tryggUrl` koder tegn som ellers kan bryte lenken. Du må selv vurdere adressen.
 * **Bruk felles datoregler.** [dato.lua](../wiki/Modul/WikidataKjerne/dato.lua) henter dagens dato i UTC og tar hensyn til kalender og presisjon. `beregnAlder` trenger full dato. `erLevendePerson` bruker blant annet en grense på 115 år. Se [navn.lua](../wiki/Modul/WikidataKjerne/navn.lua) for stedsnavn som har endret seg over tid.
+* **Bruk språkprofilen for tekst som varierer med språk.** Månedsnavn, tiår, århundrer og årtusener kommer fra [sprak.json](../wiki/Modul/WikidataKjerne/data/sprak.json) og innholdsspråket. Flere verdier i løpende tekst slås sammen med `mw.text.listToText`, som gir «A, B og C» på bokmål.
 * **Legg nye formater i modulen for fagområdet.** En funksjon med argumentene `(snak, opt)` kan brukes både på hovedverdien og på en kvalifikator. Hele utsagnet ligger i `opt.utsagn`. Send funksjonene med i `opt.formatere`.
 * **Sjekk at koden virker i Lua 5.1.** Bruk lokale variabler, skriv `\127` i stedet for `\x7f`, og bruk parenteser rundt `s:gsub(...)` når bare første returverdi skal sendes videre. Bygg tabellen med `mw.html`. Hold TemplateStyles og kategorilenker utenfor tabellen.
+
+## Vanlige varsler i forhåndsvisningen
+
+Varslene vises bare for den som forhåndsviser. De fleste peker på data som ikke er entydige, ikke på feil i malen.
+
+| Varsel | Hva betyr det? | Hva kan du gjøre? |
+| --- | --- | --- |
+| «Kunne ikke avgjøre tidspunktet for N utsagn …» (lister) eller «Kunne ikke tidfeste N utsagn …» (datosider) | Start, slutt eller tidspunkt mangler, er for grovt eller står i en annen kalender. Treffet er utelatt. | Åpne elementet i lenken og kontroller datoene på utsagnet. |
+| «Flere utsagn passer for N elementer …» | Med `rad=element` passet mer enn én periode. | Bruk `rad=utsagn`, eller skjul én periode med `utelat_hendelse`. |
+| «Wikidataindeks: utdatert dataside …» | Fristen i `gyldig_til` er passert. | Kontroller at boten har oppdatert siden. |
+| «fant ikke datasiden …», «feil antall nøkler» o.l. | Datasiden mangler eller er ufullstendig. Hele det automatiske utvalget stopper. | Kontroller sidetittelen og siste botkjøring. Se [indeksformatet](indeksformat.md#tom-skadet-eller-gammel). |
+| «Ukjent parameter «x» i …» | Malen kjenner ikke parameteren. Artikkelen havner også i en vedlikeholdskategori. | Rett stavemåten, eller legg parameteren i skjemaet. |
+| «Mangler entydig delegasjon …» | En medalje mangler eller har flere nasjoner (P1268). Den telles ikke i landstabellen. | Legg inn tilhørighet for konkurransen på utsagnet. |
 
 ## Sjekk endringene lokalt
 

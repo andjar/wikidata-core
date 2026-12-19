@@ -935,6 +935,20 @@ class ScribuntoEnv:
                     """
                 ),
                 "nowiki": text_nowiki,
+                # Like Scribunto's mw.text.listToText with the nb messages
+                # comma-separator (", ") and and (" og ").
+                "listToText": lua.eval(
+                    """
+                    function(list, sep, conj)
+                        sep = sep or ', '
+                        conj = conj or ' og '
+                        local n = #list
+                        if n == 0 then return '' end
+                        if n == 1 then return list[1] end
+                        return table.concat(list, sep, 1, n - 1) .. conj .. list[n]
+                    end
+                    """
+                ),
                 "encode": text_encode,
                 "decode": text_decode,
                 "jsonDecode": text_json_decode,

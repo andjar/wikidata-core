@@ -3,14 +3,24 @@ local indeks = require('Modul:WikidataKjerne/indeks')
 local p = {}
 local RADMAL = 'Wikidataindeks/v1'
 
+-- MediaWiki skiller ikke mellom «Mal:Wikidataindeks/v1», «wikidataindeks/v1» og
+-- «Wikidataindeks/v1». Gjør det samme her, så ingen rader blir oversett.
+local function malnavn(navn)
+	navn = mw.text.trim((navn:gsub('_', ' '):gsub('%s+', ' ')))
+	navn = navn:gsub('^[Mm][Aa][Ll]%s*:%s*', ''):gsub('^[Tt]emplate%s*:%s*', '')
+	return mw.ustring.upper(mw.ustring.sub(navn, 1, 1)) .. mw.ustring.sub(navn, 2)
+end
+
 --- Leser flate, navngitte parametre. Avvis hele siden ved ufullstendige rader.
 function p.rader(side, mal)
+	mal = malnavn(mal)
 	local t = mw.title.new(side)
 	local tekst = t and t:getContent()
 	if not tekst then return nil, 'fant ikke datasiden ' .. side end
 	tekst = tekst:gsub('<!%-%-.-%-%->', ''):gsub('<nowiki[^>]*>.-</nowiki>', '')
 	local rader, antall = {}, 0
-	for navn in tekst:gmatch('{{%s*([^{}|]-)%s*[|}]') do
+	for raatNavn in tekst:gmatch('{{%s*([^{}|]-)%s*[|}]') do
+		local navn = malnavn(raatNavn)
 		if navn == mal then
 			antall = antall + 1
 		elseif mal == RADMAL and (navn:match('^Wikidataindeks/v%d+$') or navn == 'Wikidataindeks/rad'
@@ -18,8 +28,8 @@ function p.rader(side, mal)
 			return nil, 'ukjent radformat på ' .. side
 		end
 	end
-	for navn, kropp in tekst:gmatch('{{%s*([^{}|]-)%s*(|[^{}]-)}}') do
-		if navn == mal then
+	for raatNavn, kropp in tekst:gmatch('{{%s*([^{}|]-)%s*(|[^{}]-)}}') do
+		if malnavn(raatNavn) == mal then
 			local rad = {}
 			for del in kropp:gmatch('|([^|]*)') do
 				local k, v = del:match('^%s*([^=]-)%s*=%s*(.-)%s*$')

@@ -710,7 +710,7 @@ function p.tegn(frame, skjemaNavn, testOpt, oppskrift)
 					local brukteUtsagn = {}
 					for _, fakta in ipairs(treff) do
 						local s = fakta.utsagn
-						if erBLP and spec.kilde == 'vis' and not kilde.harGyldigKilde(s) then
+						if erBLP and (spec.kilde or 'vis') == 'vis' and not kilde.harGyldigKilde(s) then
 							sporing.blpUtenKilde = true
 						end
 						local item = formater.formaterUtsagn(s, spec.format, {
@@ -779,20 +779,13 @@ function p.tegn(frame, skjemaNavn, testOpt, oppskrift)
 		local ren = k:match('^%[%[Kategori:([^%]]+)%]%]$') or k
 		leggTilKat(ren)
 	end
-	local katKart = {
-		utenSkjuling = i18n.kategorier.utenSkjuling,
-		wikidataNei = i18n.kategorier.wikidataNei,
-		historiskStedsnavn = i18n.kategorier.historiskStedsnavn,
-		tvetydigHistoriskStedsnavn = i18n.kategorier.tvetydigHistoriskStedsnavn,
-		naakenUrl = i18n.kategorier.naakenUrl,
-		blpUtenKilde = i18n.kategorier.blpUtenKilde,
-		lokalOgWikidata = i18n.kategorier.lokalOgWikidata,
-		avvikFraWikidata = i18n.kategorier.avvikFraWikidata,
-		samsvarMedWikidata = i18n.kategorier.samsvarMedWikidata,
-		motstridendeWikidata = i18n.kategorier.motstridendeWikidata,
+	-- Fast rekkefølge, så samme data alltid gir samme wikitekst
+	local SPORINGSFLAGG = {
+		'utenSkjuling', 'wikidataNei', 'historiskStedsnavn', 'tvetydigHistoriskStedsnavn', 'naakenUrl',
+		'blpUtenKilde', 'lokalOgWikidata', 'avvikFraWikidata', 'samsvarMedWikidata', 'motstridendeWikidata',
 	}
-	for flagg, katNavn in pairs(katKart) do
-		if sporing[flagg] then leggTilKat(katNavn) end
+	for _, flagg in ipairs(SPORINGSFLAGG) do
+		if sporing[flagg] then leggTilKat(i18n.kategorier[flagg]) end
 	end
 
 	local tsTag = frame:extensionTag('templatestyles', '', { src = 'Modul:Infoboks/styles.css' })

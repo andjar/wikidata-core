@@ -35,7 +35,7 @@ Legg til `|arkitekt=[[Snøhetta (arkitektfirma)|Snøhetta]]` i malen. Da bruker 
 Arkitekt var {{Wikidatatekst|qid=Q43280|felt=arkitekt|reserve=ukjent}}.
 ```
 
-Hvis malen ikke finner noe navn, blir setningen «Arkitekt var ukjent.» Les alltid gjennom setningen med og uten opplysningen. Prøv også med flere arkitekter. Du kan skrive din egen tekst i `verdi=`.
+Hvis malen ikke finner noe navn, blir setningen «Arkitekt var ukjent.» Har bygningen flere arkitekter, skriver malen dem som en vanlig norsk oppramsing: «A, B og C». Les alltid gjennom setningen både med én, flere og ingen verdier, slik at verbet og resten av setningen passer. Du kan skrive din egen tekst i `verdi=`.
 
 ## Lag en ny infoboks
 

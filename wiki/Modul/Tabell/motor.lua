@@ -216,7 +216,7 @@ local function verdierFor(verdi, rad, krev)
 			table.insert(ut, { snak = sn, utsagn = u, element = rad.element })
 		end
 	end
-		local spec = verdi.wikidata
+	local spec = verdi.wikidata
 	if not spec and verdi.egenskap then
 		spec = { property = verdi.egenskap, rang = 'beste', velg = verdi.velg == 'alle' and 'alle' or 'beste' }
 	end
@@ -548,7 +548,7 @@ function p.vis(frame, oppskrift, liste)
 	local qid, info = definisjon.finnElement(frame, args, { posisjon = true })
 	if not qid then
 		if info.ugyldig and mw.addWarning then
-			mw.addWarning('Modul:Tabell/motor: «' .. info.ugyldig .. '» er ikke en gyldig Wikidata-ID')
+			mw.addWarning('Modul:Tabell/motor: «' .. mw.text.nowiki(info.ugyldig) .. '» er ikke en gyldig Wikidata-ID')
 		end
 		return def.feilElement or 'Fant ingen Wikidata-objekt.'
 	end

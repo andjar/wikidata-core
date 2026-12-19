@@ -46,17 +46,26 @@ The medal modules accept the general and Olympic gold, silver and bronze P166 va
 
 ### Collections and time
 
-`WikidataKjerne/samling.finn` combines group-scoped index entries with optional candidate IDs and exclusions. It returns candidates, an error slot and optional index metadata. `samling.rader` keeps the original subject, property and statement together while filtering periods and sorting across subjects. `WikidataKjerne/tidsutvalg` checks whether the dates prove a match, rule it out or leave it unresolved. It treats approximate boundaries as ranges and omits unresolved matches with a warning from the table engine. A point-in-time query needs both preferred and normal statements. A dated index cannot serve as a complete history.
+`WikidataKjerne/samling.finn` combines group-scoped index entries with optional candidate IDs and exclusions. It returns candidates, an error slot and optional index metadata. `samling.rader` keeps the original subject, property and statement together while filtering periods and sorting across subjects. `WikidataKjerne/tidsutvalg` checks whether the dates prove a match, rule it out or leave it unresolved. It treats approximate boundaries as ranges and omits unresolved matches with a warning from the table engine. `siste_før` compares the possible days of all dated measurements: a year- or month-precision value is used when it is certainly the latest, and the element is left out only when two candidates could overlap or one has no readable date. A point-in-time query needs both preferred and normal statements. A dated index cannot serve as a complete history.
 
 `Tabell/motor` builds cells and tables. `WikidataKjerne/radliste.vis` reuses the cell formatter for lists. `WikidataOppskrift.forHver` can pass formatted columns to a row template named in the recipe. For historical queries, use qualifiers on the selected statement for changing attributes. The recipe blocks unrelated present-day lookups. A team membership alone cannot attest tournament selection. See [worked examples in Norwegian](samlinger.md).
 
 ## Porting
 
-* Edit `data/sprak.json` to configure language priority, day punctuation, era and file namespace. The content language supplies number and month formatting, and Wikibase supplies the local sitelink. Tests exercise selected nb, nn and en behavior. Other languages need a profile.
-* Translate `data/i18n.json`, the field registry and template documentation. Review Norwegian local date parsing, category names, links, template calls, sports badges, Datoside prose, navigation, maps and newspaper links. `WikidataKjerne/rodliste` contains Norwegian red-list presentation. A locale profile alone does not translate these features.
+* Edit `data/sprak.json` to configure language priority, day punctuation, decade, century and millennium patterns, era and file namespace. The content language supplies number and month formatting, and Wikibase supplies the local sitelink. Tests exercise selected nb, nn and en behavior. Other languages need a profile.
+* Translate `data/i18n.json`, the field registry and template documentation. Row labels such as «Født» and «Død» in `Infoboks/felles/person`, most warnings and the language map used in citations (`SPRAAK_KODER` in `WikidataKjerne/kilde`) are still hard-coded in Lua. Review Norwegian local date parsing, category names, links, template calls, sports badges, Datoside prose, navigation, maps and newspaper links. `WikidataKjerne/rodliste` contains Norwegian red-list presentation. A locale profile alone does not translate these features.
 * Review `data/kildescore.json`, living-person policy, date linking and statement exclusions with the target community. Check the namespace alias for `Modul:` and `Mal:`, bot templates, page names and the sitelink host in the date query. Rehearse on an isolated wiki.
 * Run the checks in README. The offline benchmark measures first and repeated invocations in the same Lua runtime, with per-invoke caches reset. Each new pair starts with a fresh store. Timings exclude creating the Python harness. Counts and timings are diagnostic, and live parser limits must be checked separately.
 
 ### Reading the Datoside benchmark
 
 The captured index for 14 October 2021 contains 194 distinct candidates. The small April 1940 entity fixture contains none of them, so the sparse case measures index processing and missing lookups. The synthetic case supplies 194 matching birth statements with distinct labels and URL references. A regression test checks that all 194 people and citations reach the output. Neither case estimates the real mix of events or live wiki latency.
+
+## Known limitations
+
+These are deliberate choices in 0.2.0a1 or gaps that a wiki should weigh before adopting the toolkit.
+
+* **Open periods.** Time rules need both a start and an end on the statement. A current membership or office with no P582, or with P582 set to *no value*, is never shown for `på_dato`, `overlapper` or `i_periode`. Lists of current squads or office holders therefore need another source until an explicit open-period rule exists.
+* **Calendars.** Time rules and date pages accept Gregorian dates only. Julian dates count as unresolved.
+* **Shared budgets.** Datoside (`maksKlasseoppslag`) and the building collection (50 class lookups per table) each have their own limit. Several templates on one page can still exceed the parser's expensive-function count. There is no page-wide budget in `oppslag`.
+* **Harness fidelity.** All checks run against the Lupa harness, not a real MediaWiki. Differences in Scribunto, Cite, Kartographer or TemplateStyles are only caught in the sandbox rehearsal described in the pilot checklist.
