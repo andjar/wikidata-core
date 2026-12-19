@@ -154,7 +154,8 @@
 	html.skin-theme-clientpref-night .ib {
 		color: var(--color-base, #eaecf0);
 		background-color: var(--background-color-neutral-subtle, #202122);
-		border-color: var(--border-color-base, #54595d);
+		/* TemplateStyles godtar ikke var() i border-color; border-shorthand går fint */
+		border: 1px solid var(--border-color-base, #54595d);
 	}
 	html.skin-theme-clientpref-night .ib-bildetekst,
 	html.skin-theme-clientpref-night .ib-verv-periode-celle {
@@ -193,7 +194,8 @@
 	html.skin-theme-clientpref-os .ib {
 		color: var(--color-base, #eaecf0);
 		background-color: var(--background-color-neutral-subtle, #202122);
-		border-color: var(--border-color-base, #54595d);
+		/* TemplateStyles godtar ikke var() i border-color; border-shorthand går fint */
+		border: 1px solid var(--border-color-base, #54595d);
 	}
 	html.skin-theme-clientpref-os .ib-bildetekst,
 	html.skin-theme-clientpref-os .ib-verv-periode-celle {

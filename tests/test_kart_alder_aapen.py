@@ -217,3 +217,13 @@ def test_local_death_text_that_is_not_a_plain_full_date_gets_no_age(death):
     out = bio(person(), død=death)
     row = re.search(r'ib-rad--dod.*?</tr>', out).group(0)
     assert "år)" not in row.replace(death, "")
+
+
+# TemplateStyles ------------------------------------------------------------------------------------
+
+def test_stylesheet_avoids_var_in_properties_templatestyles_rejects():
+    """css-sanitizer cannot validate var() in shorthands with several values, such as border-color."""
+    from pathlib import Path
+    css = (Path(__file__).parents[1] / "wiki/Modul/Infoboks/styles.css").read_text(encoding="utf-8")
+    bad = re.findall(r"^\s*(border-(?:color|width|style)|margin|padding|inset)\s*:[^;]*var\(", css, re.M)
+    assert not bad, bad
