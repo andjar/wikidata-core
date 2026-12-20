@@ -66,7 +66,7 @@ def test_missing_key_for_the_same_person_is_detected():
     dict(antall=None), dict(antall=0), dict(antall=2), dict(antall="1.0"), dict(nokler=1),
     dict(liste=None), dict(liste="Q11571"), dict(liste="Q11571@P39"),
     dict(liste="Q11571@P54:P580"), dict(liste="Q11571@P54 Q11571@P54", antall=2),
-    dict(egenskap="P39", liste="Q11571@P39"), dict(egenskap=None), dict(gruppe="Q1"),
+    dict(egenskap="P39", liste="Q11571@P39"), dict(egenskap=None),
     dict(type="hendelser"), dict(type=None), dict(ukjent="test"), dict(tidsregel=None),
     dict(tidsregel="hendelse_på"), dict(dato="2021-02-29"), dict(dato="2021-12-02"),
     dict(til="2021-12-01"), dict(gyldig_til="0000-01-01"),
@@ -76,6 +76,14 @@ def test_bad_part_stops_before_looking_up_candidates(fields):
     out, env = team(row(TEAM), B=row(TEAM, **fields))
     assert 'class="error"' in out and "Wikidataindekser med feil" in out and "B" in out
     assert "Q11571" not in env.store.accessed_entities and not env.strip_markers
+
+
+def test_a_split_index_needs_the_group_on_one_part_only():
+    # Store indekser kan deles, for eksempel etter fylke. Gruppen står da bare på én av sidene.
+    out, env = team(row(TEAM), B=row(TEAM, gruppe="Q1"))
+    assert 'class="error"' not in out and "Cristiano Ronaldo" in out
+    out, env = team(row(TEAM, gruppe="Q2"), B=row(TEAM, gruppe="Q1"))
+    assert "mangler ønsket gruppe på A, B" in out and "Q11571" not in env.store.accessed_entities
 
 
 @pytest.mark.parametrize("broken", [

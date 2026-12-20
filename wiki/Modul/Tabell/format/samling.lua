@@ -7,13 +7,6 @@ local utvalg = require('Modul:WikidataKjerne/utvalg')
 local egenskaper = require('Modul:WikidataKjerne/egenskaper')
 local M = { radkilder = {}, behandlere = {} }
 
-local MAKS_KLASSER = 3
-
-local function finnes(side)
-	local t = mw.title.new(side)
-	return t ~= nil and t:getContent() ~= nil
-end
-
 --- Velg dataside når artikkelen ikke oppgir data=. Prøv i denne rekkefølgen:
 --   1. siden for en innebygd oppskrift, eller for nøyaktig samme dato eller tidsrom
 --      (P54 på dato, P39 i et tidsrom)
@@ -34,16 +27,9 @@ local function standardside(gruppe, pid, opt)
 		gammel = side .. '/' .. opt.fra .. '/' .. opt.til
 	end
 	if gammel then table.insert(kandidater, gammel) end
-	local antall = 0
-	for _, st in ipairs(kjerne.hentBesteUtsagn(gruppe, 'P31')) do
-		local klasse = kjerne.snakId(st.mainsnak)
-		if klasse and antall < MAKS_KLASSER then
-			antall = antall + 1
-			table.insert(kandidater, rot .. '/klasse/' .. klasse)
-		end
-	end
+	for _, k in ipairs(samling.klassesider(gruppe, pid)) do table.insert(kandidater, k) end
 	for _, kandidat in ipairs(kandidater) do
-		if finnes(kandidat) then return kandidat end
+		if samling.finnes(kandidat) then return kandidat end
 	end
 	return gammel
 end

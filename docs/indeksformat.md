@@ -118,7 +118,9 @@ Radene har ingen tidsregel og ingen datoer. Lua leser bare gruppen for vervet i 
 
 Uten `data=` leter malen først etter siden for nøyaktig samme tidsrom. Finnes den ikke, prøver den `…/P39/klasse/<klasse>` for hver klasse vervet er forekomst av (høyst tre). Du kan også peke på siden direkte med `data=`. Mangler vervet på klassesiden, får du feilmeldingen «mangler ønsket gruppe». Da har boten ikke oppdatert siden ennå, eller vervet mangler P31.
 
-Prisen er at hver artikkel leser hele siden. Det koster litt tid, slik det gjør med ordførerlisten i dag. Blir siden for stor, kan du dele spørringen, for eksempel etter fylke, og oppgi begge sidene i `data=A,B`. Til veldig store grupper, som alle spillere i en stor klubb gjennom tidene, passer de daterte sidene bedre: der gjør boten datofiltreringen, og hver side blir liten.
+Ordførerlisten på kommuneartiklene (`{{#invoke:Tabell/motor|vis|ordførere}}`) leser den samme siden. Den finner vervet via kommunens P1313 og viser samme tabell som med `Mal:Ordførerliste/data`.
+
+Prisen er at hver artikkel leser hele siden. Det koster litt tid, slik det gjør med ordførerlisten i dag. Blir siden for stor, kan du dele spørringen, for eksempel etter fylke, og oppgi begge sidene i `data=A,B`. Hver gruppe skal da stå på bare én av sidene, men det holder at den står på én av dem. Til veldig store grupper, som alle spillere i en stor klubb gjennom tidene, passer de daterte sidene bedre: der gjør boten datofiltreringen, og hver side blir liten.
 
 Spørringen er ikke kjørt av boten ennå. Prøv den på en testwiki før du tar den i bruk.
 

@@ -247,6 +247,8 @@ Tabeller kan arve fra andre definisjoner med `arver`. Med `deltabeller` kan du l
 
 En ordførerliste står gjerne i artikkelen om kommunen, mens opplysningene om vervene ligger på personene. I [ordførertabellen](../wiki/Modul/Tabell/ordforere.lua) finner `rader.kilde` personene og vervene. Deretter kan `rader.behandle` slå sammen perioder og legge til merknader. Begge funksjonene ligger i [embete.lua](../wiki/Modul/Tabell/format/embete.lua).
 
+Personene kan komme fra to slags datasider. Den anbefalte er én felles [Wikidataindeks v1-side](indeksformat.md#én-side-for-mange-verv) for alle ordførerverv, `Mal:Wikidataindeks/v1/P39/klasse/Q87008012`. Tabellen finner vervet til kommunen via P1313 (tittel for politisk øverste leder) og leser bare den gruppen. Den andre er den gamle `Mal:Ordførerliste/data`. Uten `data=` brukes den felles siden så snart den finnes. Ellers brukes den gamle. Tabellen blir lik med begge, så du kan bytte uten å endre artiklene. Mangler kommunen P1313, får du en feilmelding og vedlikeholdskategorien for ordførerlister.
+
 Prøv `{{#invoke:Tabell/motor|vis|ordførere}}` i en kopi av «Mal:Ordførerliste». Sjekk parametrene `kommune`, `data`, `rediger` og `tittel`. For bibliografier, utgaver og bygninger brukes [samling.lua](../wiki/Modul/Tabell/format/samling.lua) og [datasidene](pilot.md) i stedet.
 
 ## Når du endrer Lua-koden

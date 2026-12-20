@@ -1,6 +1,7 @@
 -- Modul:Tabell/ordførere
 -- Ordførere i en kommune, fra personenes P39-utsagn. Erstatter Modul:Ordførerliste.
--- Personene og stillingene står på datasiden som ListeriaBot vedlikeholder (Mal:Ordførerliste/data).
+-- Personene står på en dataside som ListeriaBot vedlikeholder: helst den felles Wikidataindeks-siden
+-- Mal:Wikidataindeks/v1/P39/klasse/Q87008012 (vervet finnes via kommunens P1313), ellers Mal:Ordførerliste/data.
 -- Bruk: {{#invoke:Tabell/motor|vis|ordførere}} eller {{#invoke:Tabell/motor|vis|ordførere|kommune=Q…}}
 -- Parametre: kommune=, data= (annen dataside), rediger=nei, tittel=nei
 

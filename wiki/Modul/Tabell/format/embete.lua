@@ -5,14 +5,22 @@
 --   behandlere.perioder slår sammen påfølgende perioder, legger inn hull- og merknadsrader, antar sluttår
 --   formatere            kommunenavn, livsdata (kjønn, født/død), parti
 -- Erstatter logikken i Modul:Ordførerliste.
+--
+-- Datasiden kan ha to formater:
+--   * Wikidataindeks v1 (anbefalt): én felles side for alle ordførerverv, for eksempel
+--     Mal:Wikidataindeks/v1/P39/klasse/Q87008012. Vervet finnes via kommunens P1313.
+--   * det gamle formatet til Mal:Ordførerliste/data ({{/radmal|kid=…|posisjoner=…|ordforere=…}}).
+-- Uten data= brukes klassesiden når den finnes, ellers den gamle datasiden.
 
 local M = {}
 
 local kjerne = require('Modul:WikidataKjerne')
 local dato = require('Modul:WikidataKjerne/dato')
+local samling = require('Modul:WikidataKjerne/samling')
+local i18n = mw.loadJsonData('Modul:WikidataKjerne/data/i18n.json')
 
 local STANDARD_DATASIDE = 'Mal:Ordførerliste/data'
-local KATEGORI = mw.loadJsonData('Modul:WikidataKjerne/data/i18n.json').kategorier.ordforerlisteMangler
+local KATEGORI = i18n.kategorier.ordforerlisteMangler
 local SITTENDE_BAKGRUNN = 'rgba(0, 160, 0, 0.12)' -- fungerer i både lys og mørk modus
 local KJOENN = {
 	Q6581097 = '<span title="mann">♂</span>',
@@ -147,12 +155,71 @@ local function embeter(side, kid)
 	return funnet
 end
 
---- Personene og stillingene for kommunen, fra datasiden ListeriaBot vedlikeholder:
---   {{/radmal|kid=Q48723|posisjoner=Q65588825|ordforere=Q11995219 Q17119981 ...}}
--- Datasiden kan overstyres med |data=.
+--- Kommunens ordførerverv (P1313, tittel for politisk øverste leder).
+local function vervFor(kid)
+	local ut, sett = {}, {}
+	for _, st in ipairs(kjerne.hentBesteUtsagn(kid, 'P1313')) do
+		local q = kjerne.snakId(st.mainsnak)
+		if q and not sett[q] then sett[q] = true; table.insert(ut, q) end
+	end
+	return ut
+end
+
+local function sideliste(data)
+	local sider = {}
+	for side in data:gmatch('[^,]+') do table.insert(sider, mw.text.trim(side)) end
+	return sider
+end
+
+local function erIndeks(side)
+	local t = mw.title.new(side)
+	local tekst = t and t:getContent()
+	return tekst ~= nil and tekst:find('{{%s*[Ww]ikidataindeks/v1%s*|') ~= nil
+end
+
+--- Leser personene for vervene fra Wikidataindeks v1. Hver gruppe er ett verv.
+local function fraIndeks(sider, verv, ctx)
+	local dataside = require('Modul:WikidataKjerne/dataside')
+	local personer, sett = {}, {}
+	for _, v in ipairs(verv) do
+		local indeks, feil = dataside.hent(sider, { type = 'relasjon', gruppe = v, egenskap = 'P39' })
+		if not indeks then return nil, feil end
+		if indeks.utdatert then ctx.kategori(i18n.kategorier.indeksUtdatert, true) end
+		for _, id in ipairs(indeks.orden) do
+			local grupper = indeks.elementer[id].grupper[v]
+			if grupper and grupper.P39 and not sett[id] then
+				sett[id] = true
+				table.insert(personer, id)
+			end
+		end
+	end
+	return { elementer = personer, hvor = { verdi = verv } }
+end
+
+--- Personene og stillingene for kommunen, fra en dataside som ListeriaBot vedlikeholder.
+-- Datasiden kan overstyres med |data= (flere sider skilles med komma i v1-formatet).
 M.radkilder.dataside = function(ctx)
-	local side = ctx.args.data or STANDARD_DATASIDE
-	local res, feil = embeter(side, ctx.qid)
+	local side, sider = ctx.args.data, nil
+	if not side then
+		for _, v in ipairs(vervFor(ctx.qid)) do
+			for _, k in ipairs(samling.klassesider(v, 'P39')) do
+				if not side and samling.finnes(k) then side = k end
+			end
+		end
+		side = side or STANDARD_DATASIDE
+	end
+	local res, feil
+	sider = sideliste(side)
+	if erIndeks(sider[1]) then
+		local verv = vervFor(ctx.qid)
+		if #verv == 0 then
+			feil = 'kommunen mangler ordførerverv (P1313) på Wikidata'
+		else
+			res, feil = fraIndeks(sider, verv, ctx)
+		end
+	else
+		res, feil = embeter(side, ctx.qid)
+	end
 	if res then return res end
 	ctx.kategori(KATEGORI)
 	if feil then return nil, 'Ordførerliste: ' .. kjerne.rensTekst(feil) .. '.' end
