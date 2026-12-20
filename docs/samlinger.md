@@ -56,6 +56,8 @@ Her er `qid` vervet som Norges statsminister. Vi ber malen undersøke én person
 
 Prøv å endre sluttdatoen til 1. januar 2005. Da skal bare den første raden være igjen. Vil du ha med flere statsministre, kan du legge til flere personer i `elementer` eller bruke en dataside.
 
+Utelater du `fra` og `til`, viser malen alle periodene. Det krever en dataside uten datoer, for eksempel én felles side for alle ordførerverv. Se [Én side for mange verv](indeksformat.md#én-side-for-mange-verv).
+
 ## Hvordan kan jeg lage en punktliste fra samme dataside?
 
 Her kan du prøve med en kopi av en rad fra boten. ListeriaBot fyller ut `antall` automatisk når den oppdaterer listen. Lagre hele raden på en egen side, for eksempel «Bruker:Eksempel/Verk». Bytt ut «Eksempel» med brukernavnet ditt.
@@ -120,6 +122,10 @@ De tre første reglene bruker startdato (P580) og sluttdato (P582). De øvrige b
 Denne prøveversjonen er forsiktig. Den utelater perioder som mangler start eller slutt, også når et medlemskap kan være pågående. Se [Pågående perioder](#pågående-perioder) for hvordan du tar med perioder der sluttdatoen er oppgitt som «ingen verdi». Den bruker gregorianske datoer fra år 1 til 9999. Usikre datoer, flere startdatoer på samme utsagn og andre kalendere kan føre til at en rad utelates. Med `siste_før` kan et tidspunkt oppgitt med bare år eller måned brukes så lenge det er klart hvilken måling som er nyest. En måling fra «1801» stenger altså ikke for en måling fra 1. juni 2017. Hvis to målinger kan være fra samme tid, for eksempel «2017» og 1. juni 2017, eller en måling mangler tidspunkt, får du ingen rad for elementet. Sjekk varslene i forhåndsvisningen.
 
 Tenk deg at en person tiltrådte 15. august og gikk av i august samme år. Hvis opplysningene stemmer, kan personen tidligst ha gått av den 15. Med `på_dato` får du derfor treff den dagen. For 16. august er svaret usikkert. Har Wikidata derimot en sluttdato før første mulige start, får du varsel om at perioden ikke kunne avgjøres.
+
+### Valgfritt tidsrom
+
+Som standard må artikkelen oppgi dato eller tidsrom når oppskriften har en tidsregel. Med `|valgfri_tid=ja` kan bidragsyteren la datoene stå tomme for å vise alle periodene. Malen bruker da bare datasider uten datoer. `Mal:Innehavere av verv` har dette slått på. I en tabelldefinisjon heter innstillingen `rader.tidValgfri = true`.
 
 ### Pågående perioder
 

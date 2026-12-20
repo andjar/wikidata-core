@@ -20,6 +20,7 @@ NAMES = {
     "Wikidataindeks_v1_P50": "Wikidataindeks/v1/P50/<QID>",
     "Wikidataindeks_v1_P54": "Wikidataindeks/v1/P54/<QID>/<YYYY-MM-DD>",
     "Wikidataindeks_v1_P39": "Wikidataindeks/v1/P39/<QID>/<FRA>/<TIL>",
+    "Wikidataindeks_v1_P39_klasse": "Wikidataindeks/v1/P39/klasse/<QID>",
     **{f"Wikidataindeks_v1_{p}": f"Wikidataindeks/v1/{p}/<QID>" for p in ("P131", "P629")},
 }
 MODELS = {".wikitext": "wikitext", ".css": "sanitized-css", ".lua": "Scribunto", ".json": "json"}

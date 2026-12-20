@@ -7,20 +7,41 @@ local utvalg = require('Modul:WikidataKjerne/utvalg')
 local egenskaper = require('Modul:WikidataKjerne/egenskaper')
 local M = { radkilder = {}, behandlere = {} }
 
--- Bare innebygde søk med samme avgrensning kan velges automatisk.
+--- Velg dataside når artikkelen ikke oppgir data=. Prøv i denne rekkefølgen:
+--   1. siden for en innebygd oppskrift, eller for nøyaktig samme dato eller tidsrom
+--      (P54 på dato, P39 i et tidsrom)
+--   2. en felles side for klassen til gruppen (P31): Mal:Wikidataindeks/v1/<pid>/klasse/<klasse>,
+--      for eksempel én side med alle ordførerverv. Slike sider har ingen datoer og ingen
+--      ekstra avgrensning, så de passer for alle tidsrom; Lua filtrerer på datoene.
+-- Sider som Mal:Wikidataindeks/v1/P50/<gruppe> kan være avgrenset for én oppskrift, og brukes
+-- derfor ikke av andre. Finnes ingen av sidene, velges side 1, så feilmeldingen peker på den.
 local function standardside(gruppe, pid, opt)
-	local side = 'Mal:Wikidataindeks/v1/' .. pid .. '/' .. gruppe
-	if opt.oppskrift then return side end
-	if pid == 'P54' and opt.tidsregel == 'på_dato' then return side .. '/' .. opt.dato end
-	if pid == 'P39' and opt.tidsregel == 'overlapper' then return side .. '/' .. opt.fra .. '/' .. opt.til end
+	local rot = 'Mal:Wikidataindeks/v1/' .. pid
+	local side = rot .. '/' .. gruppe
+	local kandidater, gammel = {}, nil
+	if opt.oppskrift then
+		gammel = side
+	elseif pid == 'P54' and opt.tidsregel == 'på_dato' and opt.dato then
+		gammel = side .. '/' .. opt.dato
+	elseif pid == 'P39' and opt.tidsregel == 'overlapper' and opt.fra and opt.til then
+		gammel = side .. '/' .. opt.fra .. '/' .. opt.til
+	end
+	if gammel then table.insert(kandidater, gammel) end
+	for _, k in ipairs(samling.klassesider(gruppe, pid)) do table.insert(kandidater, k) end
+	for _, kandidat in ipairs(kandidater) do
+		if samling.finnes(kandidat) then return kandidat end
+	end
+	return gammel
 end
 
 function M.radkilder.indeks(ctx)
 	local opt = {
 		data = ctx.args.data, elementer = ctx.args.elementer, utelat = ctx.args.utelat,
-		tidsregel = ctx.def.rader.tidsregel, dato = ctx.args.dato, fra = ctx.args.fra, til = ctx.args.til,
+		dato = ctx.args.dato, fra = ctx.args.fra, til = ctx.args.til,
 		oppskrift = ctx.def.rader.behandle,
 	}
+	-- Uten datoer (rader.tidValgfri) passer bare udaterte datasider.
+	if opt.dato or opt.fra or opt.til then opt.tidsregel = ctx.def.rader.tidsregel end
 	if not opt.data and not opt.elementer then
 		opt.data = standardside(ctx.qid, ctx.def.rader.egenskap, opt)
 	end

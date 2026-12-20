@@ -13,6 +13,29 @@ local function ider(tekst)
 	if #liste > 0 then return liste end
 end
 
+local MAKS_KLASSER = 3
+
+--- Finnes siden? getContent er ikke et dyrt kall, og lenken gjør at artikkelen
+-- oppdateres når siden blir opprettet.
+function p.finnes(side)
+	local t = mw.title.new(side)
+	return t ~= nil and t:getContent() ~= nil
+end
+
+--- Felles datasider for klassene til gruppen (P31), i rekkefølge:
+-- Mal:Wikidataindeks/v1/<pid>/klasse/<klasse>. Høyst tre klasser per gruppe.
+function p.klassesider(gruppe, pid)
+	local sider = {}
+	for _, st in ipairs(require('Modul:WikidataKjerne').hentBesteUtsagn(gruppe, 'P31')) do
+		local klasse = st.mainsnak and st.mainsnak.snaktype == 'value'
+			and st.mainsnak.datavalue and st.mainsnak.datavalue.value.id
+		if klasse and #sider < MAKS_KLASSER then
+			table.insert(sider, 'Mal:Wikidataindeks/v1/' .. pid .. '/klasse/' .. klasse)
+		end
+	end
+	return sider
+end
+
 --- Leser en indeks, en liste med Q-ID-er eller begge deler. Rekkefølgen følger
 -- datasiden, deretter eventuelle tillegg fra artikkelen. Utelatelser gjelder begge.
 function p.finn(gruppe, pid, opt)

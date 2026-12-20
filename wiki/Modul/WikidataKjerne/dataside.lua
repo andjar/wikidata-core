@@ -78,13 +78,13 @@ local function lesSide(resultat, side, opt)
 		end
 		if grupper[lest.gruppe] then return 'gjentatt gruppe på ' .. side end
 		grupper[lest.gruppe] = true
+		resultat.grupper[lest.gruppe] = true
 		if rad.gyldig_til and rad.gyldig_til < os.date('!%Y-%m-%d') then info.utdatert = true end
 		for _, kandidat in ipairs(lest.kandidater) do
 			info.tom = false
 			leggTil(resultat, lest.gruppe, kandidat)
 		end
 	end
-	if opt.gruppe and not grupper[opt.gruppe] then return 'mangler ønsket gruppe på ' .. side end
 	if info.utdatert then
 		resultat.utdatert = true
 		mw.addWarning('Wikidataindeks: utdatert dataside ' .. mw.text.nowiki(side))
@@ -96,10 +96,15 @@ end
 function p.hent(sider, opt)
 	if type(sider) == 'string' then sider = { sider } end
 	if not sider or #sider == 0 then return nil, 'mangler dataside' end
-	local resultat = { elementer = {}, orden = {}, sider = {}, utdatert = false }
+	opt = opt or {}
+	local resultat = { elementer = {}, orden = {}, sider = {}, grupper = {}, utdatert = false }
 	for _, side in ipairs(sider) do
-		local feil = lesSide(resultat, side, opt or {})
+		local feil = lesSide(resultat, side, opt)
 		if feil then return nil, feil end
+	end
+	-- En stor indeks kan deles på flere sider. Gruppen må stå på minst én av dem.
+	if opt.gruppe and not resultat.grupper[opt.gruppe] then
+		return nil, 'mangler ønsket gruppe på ' .. table.concat(sider, ', ')
 	end
 	return resultat
 end
