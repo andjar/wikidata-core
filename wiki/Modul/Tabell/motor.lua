@@ -108,7 +108,7 @@ local SKJEMA = {
 				egenskap = 'string', hvor = 'table', rang = { verdier = { 'beste', 'alle' } },
 				kilde = 'string', behandle = 'string', utenKvalifikator = 'string',
 				tidsregel = 'string', radtype = { verdier = { 'utsagn', 'element' } }, velg = { verdier = { 'alle', 'beste' } },
-				aapenSlutt = 'boolean',
+				aapenSlutt = 'boolean', tidValgfri = 'boolean',
 			},
 		},
 		deltabeller = { felt = { egenskap = 'string', klasse = 'string', tittel = 'string' } },
@@ -173,6 +173,7 @@ local function kontrollerInnhold(def, domene, navn)
 	if rader.aapenSlutt and tidsutvalg.type(rader.tidsregel) ~= 'dato' and tidsutvalg.type(rader.tidsregel) ~= 'periode' then
 		feil('rader.aapenSlutt krever en tidsregel med start og slutt (på_dato, overlapper eller i_periode)')
 	end
+	if rader.tidValgfri and not rader.tidsregel then feil('rader.tidValgfri krever en tidsregel') end
 	if rader.kilde and not domeneFunksjon(domene, 'radkilder', rader.kilde) then
 		feil('rader.kilde: domenemodulen har ingen radkilde «' .. rader.kilde .. '»')
 	end
@@ -406,7 +407,9 @@ end
 -- sortert og eventuelt etterbehandlet. Returnerer rader eller nil, feilmelding.
 local function hentRader(def, qid, ctx)
 	local tid, feil
-	if def.rader.tidsregel then
+	local utenDatoer = not (ctx.args.dato or ctx.args.fra or ctx.args.til)
+	if def.rader.tidsregel and not (def.rader.tidValgfri and utenDatoer) then
+		-- Med rader.tidValgfri viser en tabell uten datoer alle perioder.
 		tid, feil = tidsutvalg.les(def.rader.tidsregel, ctx.args)
 		if not tid then return nil, feil end
 		tid.aapenSlutt = def.rader.aapenSlutt == true

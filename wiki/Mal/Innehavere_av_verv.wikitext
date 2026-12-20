@@ -2,8 +2,9 @@
 |grunnlag=samling
 |relasjon=P39
 |tidsregel=overlapper
+|valgfri_tid=ja
 |sorter=fra
-|beskrivelse=Viser hvem som hadde vervet i hele eller deler av tidsrommet. Hver periode med kjent start og slutt får en egen rad.
+|beskrivelse=Viser hvem som har hatt vervet, eventuelt bare i hele eller deler av et tidsrom. Hver periode med kjent start og slutt får en egen rad.
 |kolonne1=navn
 |kolonne2=fra
 |kolonne3=til
@@ -12,8 +13,9 @@
 |grunnlag=samling
 |relasjon=P39
 |tidsregel=overlapper
+|valgfri_tid=ja
 |sorter=fra
-|beskrivelse=Viser hvem som hadde vervet i hele eller deler av tidsrommet. Hver periode med kjent start og slutt får en egen rad.
+|beskrivelse=Viser hvem som har hatt vervet, eventuelt bare i hele eller deler av et tidsrom. Hver periode med kjent start og slutt får en egen rad.
 |kolonne1=navn
 |kolonne2=fra
 |kolonne3=til
@@ -21,7 +23,7 @@
 |visning=dok}}
 <templatedata>
 {
-  "description": "Viser hvem som hadde vervet i hele eller deler av tidsrommet. Hver periode med kjent start og slutt får en egen rad.",
+  "description": "Viser hvem som har hatt vervet, eventuelt bare i hele eller deler av et tidsrom. Hver periode med kjent start og slutt får en egen rad.",
   "params": {
     "data": {
       "description": "Oppgi hele sidetittelen, også navnerommet. Skill flere titler med komma.",
@@ -34,8 +36,9 @@
       "type": "line"
     },
     "fra": {
+      "description": "La stå tom for å vise alle perioder.",
       "label": "Første dag (ÅÅÅÅ-MM-DD)",
-      "required": true,
+      "required": false,
       "type": "date"
     },
     "kun_kildebelagt": {
@@ -54,8 +57,9 @@
       "type": "line"
     },
     "til": {
+      "description": "La stå tom for å vise alle perioder.",
       "label": "Siste dag (ÅÅÅÅ-MM-DD)",
-      "required": true,
+      "required": false,
       "type": "date"
     },
     "tittel": {

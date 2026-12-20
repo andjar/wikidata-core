@@ -90,6 +90,7 @@ Installer [radmalen](../wiki/Mal/Wikidataindeks_v1.wikitext) som `Mal:Wikidatain
 | [Hendelser](../wiki/Mal/Wikidataindeks_v1_dato.wikitext) | `Mal:Wikidataindeks/v1/dato/1940-04-08` |
 | [Lag](../wiki/Mal/Wikidataindeks_v1_P54.wikitext) | `Mal:Wikidataindeks/v1/P54/Q18656/2021-12-01` |
 | [Verv](../wiki/Mal/Wikidataindeks_v1_P39.wikitext) | `Mal:Wikidataindeks/v1/P39/Q2334076/2000-01-01/2014-01-01` |
+| [Alle verv i en klasse](../wiki/Mal/Wikidataindeks_v1_P39_klasse.wikitext) | `Mal:Wikidataindeks/v1/P39/klasse/Q87008012` |
 | [Verk](../wiki/Mal/Wikidataindeks_v1_P50.wikitext) | `Mal:Wikidataindeks/v1/P50/Q36661` |
 | [Utgaver](../wiki/Mal/Wikidataindeks_v1_P629.wikitext) | `Mal:Wikidataindeks/v1/P629/Q669694` |
 | [Bygninger](../wiki/Mal/Wikidataindeks_v1_P131.wikitext) | `Mal:Wikidataindeks/v1/P131/Q5245991` |
@@ -103,6 +104,23 @@ Når boten har skrevet radene, finner disse malene selv fram til sidene i tabell
 {{Bibliografi|qid=Q36661}}
 {{Utgivelser etter år|qid=Q669694}}
 ```
+
+### Én side for mange verv
+
+Vervsiden over gjelder ett verv i ett tidsrom. Vil du heller ha én side for alle verv av samme slag, slik `Mal:Ordførerliste/data` har for alle kommuner, bruker du spørringen for **alle verv i en klasse**. Siste del av sidetittelen er klassen som vervene er forekomst av (P31). `Mal:Wikidataindeks/v1/P39/klasse/Q87008012` gir én rad per ordførerverv i Norge, med alle som har hatt vervet. En prøve i desember 2026 ga 531 verv og 4 774 utsagn, omtrent 100 kB tekst. Grensen for en side er 2 MB.
+
+Radene har ingen tidsregel og ingen datoer. Lua leser bare gruppen for vervet i artikkelen, slår opp periodene på Wikidata og filtrerer selv. Derfor kan samme side brukes både med og uten tidsrom:
+
+```wikitext
+{{Innehavere av verv|qid=Q65588825}}
+{{Innehavere av verv|qid=Q65588825|fra=1990-01-01|til=2010-12-31}}
+```
+
+Uten `data=` leter malen først etter siden for nøyaktig samme tidsrom. Finnes den ikke, prøver den `…/P39/klasse/<klasse>` for hver klasse vervet er forekomst av (høyst tre). Du kan også peke på siden direkte med `data=`. Mangler vervet på klassesiden, får du feilmeldingen «mangler ønsket gruppe». Da har boten ikke oppdatert siden ennå, eller vervet mangler P31.
+
+Prisen er at hver artikkel leser hele siden. Det koster litt tid, slik det gjør med ordførerlisten i dag. Blir siden for stor, kan du dele spørringen, for eksempel etter fylke, og oppgi begge sidene i `data=A,B`. Til veldig store grupper, som alle spillere i en stor klubb gjennom tidene, passer de daterte sidene bedre: der gjør boten datofiltreringen, og hver side blir liten.
+
+Spørringen er ikke kjørt av boten ennå. Prøv den på en testwiki før du tar den i bruk.
 
 Med `data=` kan du velge en annen side. Med bare `elementer=` slipper du oppslag på datasiden. Bruker du begge, kommer de ekstra elementene i tillegg til dem fra listen. I en egen samling uten en passende standardspørring må du oppgi minst én av dem.
 

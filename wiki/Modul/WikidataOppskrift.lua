@@ -114,8 +114,12 @@ local function samlingsrader(a, sam)
 		local tidstype = tidsutvalg.type(a.tidsregel)
 		sjekk(aapen ~= 'ja' or tidstype == 'dato' or tidstype == 'periode',
 			'åpen_slutt=ja krever tidsregel=på_dato, overlapper eller i_periode.')
+		local valgfri = a.valgfri_tid
+		sjekk(not valgfri or valgfri == 'ja' or valgfri == 'nei', 'Skriv valgfri_tid=ja eller nei.')
+		sjekk(valgfri ~= 'ja' or a.tidsregel, 'valgfri_tid=ja krever en tidsregel.')
 		return { egenskap = a.relasjon, rang = 'alle', kilde = 'indeks',
-			tidsregel = a.tidsregel, radtype = a.rad or 'utsagn', aapenSlutt = aapen == 'ja' or nil }
+			tidsregel = a.tidsregel, radtype = a.rad or 'utsagn', aapenSlutt = aapen == 'ja' or nil,
+			tidValgfri = valgfri == 'ja' or nil }
 	end
 	-- Velg ett utsagn per verk, utgave eller bygning etter at målet er kontrollert.
 	return { egenskap = sam[1], rang = 'beste', velg = 'beste', kilde = 'indeks', behandle = a.grunnlag }
@@ -208,7 +212,7 @@ local function bygg(frame, erBoks, liste)
 		if type(k) == 'string' and mw.text.trim(v) ~= '' then
 			local kjent = k == 'grunnlag' or k == 'tittel' or k == 'visning'
 				or (liste and k == 'mal')
-				or (generell and (k == 'beskrivelse' or k == 'relasjon' or k == 'tidsregel' or k == 'åpen_slutt'
+				or (generell and (k == 'beskrivelse' or k == 'relasjon' or k == 'tidsregel' or k == 'åpen_slutt' or k == 'valgfri_tid'
 					or k == 'rad' or k:match('^kvalifikator%d+$')))
 				or (not erBoks and (k == 'sorter' or k == 'synkende'))
 				or k:match('^etikett%d+$') or k:match('^format%d+$')
@@ -267,11 +271,13 @@ local function bygg(frame, erBoks, liste)
 				td.params.utelat = { label = 'Utelat elementer', type = 'line', description = 'Oppgi Q-ID-ene som skal utelates.' }
 				td.params.utelat_hendelse = { label = 'Utelat enkeltutsagn', type = 'line',
 					description = 'Oppgi ID-en til ett utsagn eller en nøkkel som Q11571@P54. Skill flere med mellomrom.' }
+				local valgfri = a.valgfri_tid == 'ja'
+				local hjelp = valgfri and 'La stå tom for å vise alle perioder.' or nil
 				if tidsutvalg.type(a.tidsregel) == 'periode' then
-					td.params.fra = { label = 'Første dag (ÅÅÅÅ-MM-DD)', type = 'date', required = true }
-					td.params.til = { label = 'Siste dag (ÅÅÅÅ-MM-DD)', type = 'date', required = true }
+					td.params.fra = { label = 'Første dag (ÅÅÅÅ-MM-DD)', type = 'date', required = not valgfri, description = hjelp }
+					td.params.til = { label = 'Siste dag (ÅÅÅÅ-MM-DD)', type = 'date', required = not valgfri, description = hjelp }
 				elseif a.tidsregel then
-					td.params.dato = { label = 'Dato (ÅÅÅÅ-MM-DD)', type = 'date', required = true }
+					td.params.dato = { label = 'Dato (ÅÅÅÅ-MM-DD)', type = 'date', required = not valgfri, description = hjelp }
 				end
 			end
 		end

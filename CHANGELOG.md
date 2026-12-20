@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+* One data page can hold every office of a class, like `Mal:Ordførerliste/data` does for mayors. The new query [`Mal:Wikidataindeks/v1/P39/klasse/<klasse>`](wiki/Mal/Wikidataindeks_v1_P39_klasse.wikitext) writes one undated row per office with all holders. Collection tables without `data=` try the page for the exact date or period first, then the class page for each P31 value of the group (at most three). Recipes can opt in to `valgfri_tid=ja` (`rader.tidValgfri`) so the article may leave the dates out and show all periods; `Innehavere av verv` does this.
 * Share candidate and statement selection across infoboxes, prose, tables, lists and date pages. Keep sources with their original statements and support single-statement exclusions in collection recipes.
 * Correct interval selection when the start and end have different precision. Reject contradictory dates and retain historical statements of normal rank for dated queries.
 * Select the same statement for a named field and its equivalent raw property specification. Keep the best eligible citation when several claims identify the same work. Warn when an infobox would ignore a numbered parameter.

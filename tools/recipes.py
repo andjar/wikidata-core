@@ -28,8 +28,8 @@ COLLECTIONS = {
     "Lagspillere": {"relasjon": "P54", "tidsregel": "på_dato", "rad": "element",
                     "beskrivelse": "Viser hvem som spilte for laget på en bestemt dato. Spillere uten kjent start- eller sluttdato er utelatt.",
                     "kvalifikator2": "P1618", "format2": "tekst", "etikett2": "Draktnummer"},
-    "Innehavere_av_verv": {"relasjon": "P39", "tidsregel": "overlapper", "sorter": "fra",
-                           "beskrivelse": "Viser hvem som hadde vervet i hele eller deler av tidsrommet. Hver periode med kjent start og slutt får en egen rad."},
+    "Innehavere_av_verv": {"relasjon": "P39", "tidsregel": "overlapper", "valgfri_tid": "ja", "sorter": "fra",
+                           "beskrivelse": "Viser hvem som har hatt vervet, eventuelt bare i hele eller deler av et tidsrom. Hver periode med kjent start og slutt får en egen rad."},
 }
 
 
