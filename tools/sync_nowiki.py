@@ -369,6 +369,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--state-file", default=str(ROOT / ".sync_state.json"), help="Path to sync state JSON")
     parser.add_argument("--api", default=DEFAULT_API, help="MediaWiki Action API URL")
     parser.add_argument("--only", action="append", default=[], help="Glob/exact title filter (repeatable)")
+    parser.add_argument("--demo-base", default=None, help="Include 7 showcase subpages under this Bruker: base title when building export")
     parser.add_argument("--bot", action="store_true", help="Mark edits with bot=1")
     args = parser.parse_args(argv)
 
@@ -376,8 +377,8 @@ def main(argv: list[str] | None = None) -> int:
     if not export_dir.is_absolute():
         export_dir = ROOT / export_dir
 
-    if args.rebuild or not (export_dir / "manifest.json").is_file():
-        export_wiki(export_dir, prefix_map={"Infoboks": args.prefix}, mode="full", prefix=args.prefix)
+    if args.rebuild or args.demo_base or not (export_dir / "manifest.json").is_file():
+        export_wiki(export_dir, prefix_map={"Infoboks": args.prefix}, mode="full", prefix=args.prefix, demo_base=args.demo_base)
 
     entries = filter_manifest(load_manifest(export_dir), args.only)
     if not entries:

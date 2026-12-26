@@ -63,6 +63,26 @@ def test_full_export_keeps_datoside_unprefixed_and_prefixes_infobox(tmp_path: Pa
     assert not is_allowed_title("Mal:Wikidataindeks/v1/dato/<YYYY-MM-DD>")
 
 
+def test_demo_subpages_export_and_allowlist(tmp_path: Path):
+    export_wiki(tmp_path, mode="full", prefix="InfoboksV2", demo_base="Bruker:Ajarmund/Wikidata")
+    manifest = load_manifest(tmp_path)
+    demo_entries = filter_manifest(manifest, ["Bruker:Ajarmund/Wikidata*"])
+    titles = {e["title"] for e in demo_entries}
+    assert titles == {
+        "Bruker:Ajarmund/Wikidata",
+        "Bruker:Ajarmund/Wikidata/Infobokser",
+        "Bruker:Ajarmund/Wikidata/Brødtekst",
+        "Bruker:Ajarmund/Wikidata/Etterfølgerboks",
+        "Bruker:Ajarmund/Wikidata/Tabeller",
+        "Bruker:Ajarmund/Wikidata/Eksterne lenker",
+        "Bruker:Ajarmund/Wikidata/Datoside",
+    }
+    for e in demo_entries:
+        assert is_allowed_title(e["title"])
+        text = (tmp_path / e["file"]).read_text(encoding="utf-8")
+        assert "Modul:Infoboks/" not in text
+
+
 def test_allowlist_blocks_live_infobox_and_allows_v2_and_datoside():
     # Blocked live Infoboks titles
     assert not is_allowed_title("Modul:Infoboks/motor")

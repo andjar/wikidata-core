@@ -330,26 +330,275 @@ def export_demo(prefix: str, out_dir: Path) -> list[Path]:
     return written
 
 
+def _build_demo_subpages(prefix: str, base_title: str) -> list[dict[str, str]]:
+    """Build 7 focused showcase pages under base_title (e.g. Bruker:Ajarmund/Wikidata)."""
+    base = base_title.rstrip("/")
+    nav = (
+        f"<div style=\"margin-bottom:1em;font-size:90%;\">"
+        f"'''[[{base}|Oversikt]]''' · "
+        f"[[{base}/Infobokser|Infobokser]] · "
+        f"[[{base}/Brødtekst|Brødtekst]] · "
+        f"[[{base}/Etterfølgerboks|Etterfølgerboks]] · "
+        f"[[{base}/Tabeller|Tabeller]] · "
+        f"[[{base}/Eksterne lenker|Eksterne lenker]] · "
+        f"[[{base}/Datoside|Datoside]]"
+        f"</div>\n\n"
+    )
+
+    pages_content: list[tuple[str, str]] = [
+        (
+            base,
+            f"""__NOTOC__
+{nav}Dette er en samling demonstrasjoner av det felles Wikidata-rammeverket ([[Modul:WikidataKjerne]]) på tvers av infobokser, løpende tekst, etterfølgerbokser, tabeller, eksterne lenker og datosider. Alle malene deler samme kildeutvalg og gjenbruker fotnoter automatisk.
+
+Prøv gjerne sidene både i lys og mørk modus (<code>?vectornightmode=1</code>) og på mobil.
+
+{{| class="wikitable"
+! Demo !! Hva vises? !! Maler / moduler
+|-
+| '''[[{base}/Infobokser|Infobokser]]''' || Biografi, forfatter, person med verv, norsk kommune, lokal overstyring og norsk rødliste || [[Mal:{prefix} biografi]], [[Mal:{prefix} forfatter]], [[Mal:{prefix} person med verv]], [[Mal:{prefix} norsk kommune]], [[Modul:Rødliste/Wikidata]]
+|-
+| '''[[{base}/Brødtekst|Brødtekst og fotnoter]]''' || Synkronisert folketall og enkeltfelt i løpende tekst med delte fotnoter || [[Mal:Wikidatatekst]], [[Mal:Befolkning]], [[Mal:Wikidata-kilde]]
+|-
+| '''[[{base}/Etterfølgerboks|Etterfølgerboks]]''' || Verv med forgjenger/etterfølger, sammenslåtte perioder, merknader og ''Sittende'' || [[Mal:Etterfølgerboks]]
+|-
+| '''[[{base}/Tabeller|Tabeller]]''' || Ordførerliste med <code>|merknader=</code>, generell embetsliste, idrettsresultater, medaljer og bibliografi || [[Modul:Tabell/ordførere]], [[Modul:Tabell/embete]], [[Mal:Svømming finale]], [[Mal:Medaljestatistikk]], [[Mal:Bibliografi]]
+|-
+| '''[[{base}/Eksterne lenker|Eksterne lenker]]''' || Grupperte lenker til norske oppslagsverk, registre, kultur og idrett via <code>P1630</code> || [[Mal:Wikidatalenker]]
+|-
+| '''[[{base}/Datoside|Datoside]]''' || Kalenderskiftet 1700 (juliansk/gregoriansk), ISO-ukenummer fra 1973, norske helligdager og primstav || [[Mal:Datoside]], [[Modul:Datoside/kalender]]
+|}}
+""",
+        ),
+        (
+            f"{base}/Infobokser",
+            f"""__NOTOC__
+{nav}Alle infoboksene under er definert ''deklarativt'' (se f.eks. [[Modul:{prefix}/biografi]]) og kalles med ett enkelt <code>#invoke</code>. Lokale verdier i artikkelen går alltid foran Wikidata.
+
+== Biografi (Edvard Munch) ==
+<pre>{{{{{prefix} biografi|qid=Q41406}}}}</pre>
+{{{{{prefix} biografi|qid=Q41406}}}}
+'''Edvard Munch''' – fødsel/død med historiske stedsnavn, kildeutvalg og felles fotnoter.
+<br style="clear:both;" />
+
+== Lokal overstyring og skjuling av felt ==
+<pre>{{{{{prefix} biografi
+| qid = Q41406
+| født = 12. desember 1863 (lokal tekst)
+| bilde = uten
+}}}}</pre>
+{{{{{prefix} biografi
+| qid = Q41406
+| født = 12. desember 1863 (lokal tekst)
+| bilde = uten
+}}}}
+Her erstatter den lokale teksten fødselsfeltet, og <code>bilde = uten</code> skjuler bildet.
+<br style="clear:both;" />
+
+== Forfatter (Henrik Ibsen) ==
+<pre>{{{{{prefix} forfatter|qid=Q36661}}}}</pre>
+{{{{{prefix} forfatter|qid=Q36661}}}}
+'''Henrik Ibsen''' – arver fra biografiskjemaet, viser historisk stedsnavn («Kristiania») og sammenfoldbar liste over verk.
+<br style="clear:both;" />
+
+== Person med verv (Jens Stoltenberg) ==
+<pre>{{{{{prefix} person med verv|qid=Q57665}}}}</pre>
+{{{{{prefix} person med verv|qid=Q57665}}}}
+'''Jens Stoltenberg''' – verv gruppert per embete, sammenslåtte sammenhengende perioder og tydelige seksjoner i lys og mørk modus.
+<br style="clear:both;" />
+
+== Norsk kommune (Oslo) ==
+<pre>{{{{{prefix} norsk kommune|qid=Q585}}}}</pre>
+{{{{{prefix} norsk kommune|qid=Q585}}}}
+'''Oslo''' – folketall med kildekrav, koordinater og interaktivt Kartographer-kart.
+<br style="clear:both;" />
+
+== Norsk rødliste (Fjellrev) ==
+<pre>{{{{#invoke:Rødliste/Wikidata|norsk|qid=Q82738}}}}</pre>
+{{| class="infobox ib"
+! class="ib-tittel" | Fjellrev (rødlistetest)
+|-
+| class="ib-rad-full-celle" | {{{{#invoke:Rødliste/Wikidata|norsk|qid=Q82738}}}}
+|}}
+<br style="clear:both;" />
+
+== Referanser ==
+{{{{Referanser}}}}
+""",
+        ),
+        (
+            f"{base}/Brødtekst",
+            f"""__NOTOC__
+{nav}[[Mal:Wikidatatekst]], [[Mal:Befolkning]] og [[Mal:Wikidata-kilde]] bruker nøyaktig samme utvalgs- og kilderegler som infoboksene. Når samme opplysning vises både i infoboksen og i brødteksten, gjenbrukes fotnoten automatisk.
+
+== Synkronisert folketall + kommuneinfoboks (Oslo) ==
+{{{{{prefix} norsk kommune|qid=Q585}}}}
+<pre>'''Oslo''' har {{{{Befolkning|qid=Q585}}}} innbyggere, og administrasjonssenteret er {{{{Wikidatatekst|felt=adm_senter|qid=Q585}}}}.</pre>
+'''Oslo''' har {{{{Befolkning|qid=Q585}}}} innbyggere, og administrasjonssenteret er {{{{Wikidatatekst|felt=adm_senter|qid=Q585}}}}.
+
+Legg merke til at folketallet i infoboksen og i setningen over er identisk og deler samme fotnote i referanselisten.
+<br style="clear:both;" />
+
+== Enkeltfelt og reserveverdi ==
+<pre>Operahuset i Oslo ble tegnet av {{{{Wikidatatekst|felt=arkitekt|qid=Q43280|reserve=ukjent}}}}.</pre>
+Operahuset i Oslo ble tegnet av {{{{Wikidatatekst|felt=arkitekt|qid=Q43280|reserve=ukjent}}}}.
+
+== Bare tall og frittstående fotnote etter punktum ==
+<pre>Oslo har {{{{Befolkning|qid=Q585|format=tall|ref=nei}}}} innbyggere.{{{{Wikidata-kilde|P1082|qid=Q585}}}}</pre>
+Oslo har {{{{Befolkning|qid=Q585|format=tall|ref=nei}}}} innbyggere.{{{{Wikidata-kilde|P1082|qid=Q585}}}}
+
+== Referanser ==
+{{{{Referanser}}}}
+""",
+        ),
+        (
+            f"{base}/Etterfølgerboks",
+            f"""__NOTOC__
+{nav}[[Mal:Etterfølgerboks]] henter verv (<code>P39</code>) med forgjenger (<code>P1365</code>) og etterfølger (<code>P1366</code>), slår sammen sammenhengende perioder i samme embete og merker nåværende verv for levende personer som ''Sittende''.
+
+== Automatisk etterfølgerboks (Jens Stoltenberg) ==
+<pre>{{{{Etterfølgerboks|qid=Q57665}}}}</pre>
+{{{{Etterfølgerboks|qid=Q57665}}}}
+
+== Filtrert på ett embete med egen merknad ==
+<pre>{{{{Etterfølgerboks
+| qid = Q57665
+| embete = Q2334076
+| merknader =
+Q2334076 (2005): Rødgrønn flertallsregjering
+}}}}</pre>
+{{{{Etterfølgerboks
+| qid = Q57665
+| embete = Q2334076
+| merknader =
+Q2334076 (2005): Rødgrønn flertallsregjering
+}}}}
+
+== Referanser ==
+{{{{Referanser}}}}
+""",
+        ),
+        (
+            f"{base}/Tabeller",
+            f"""__NOTOC__
+{nav}Alle tabeller bruker [[Modul:Tabell/motor]] og det felles stilarket [[Modul:Tabell/styles.css]] (mørk modus, tabellnumre, kompakt mobilvisning). Redaksjonelle merknader kan legges til med <code>|merknader=</code> uten å endre Wikidata.
+
+== Ordførerliste (Brønnøy) med redaksjonell tidslinjemerknad ==
+<pre>{{{{#invoke:Tabell/motor|vis|ordførere
+| kommune = Q112855
+| merknader =
+1940–1945: Eksempel på egen merknadsrad i tidslinjen
+}}}}</pre>
+{{{{#invoke:Tabell/motor|vis|ordførere
+| kommune = Q112855
+| merknader =
+1940–1945: Eksempel på egen merknadsrad i tidslinjen
+}}}}
+
+== Generell embetsliste (uten egen Lua-modul) ==
+<pre>{{{{#invoke:Tabell/motor|vis|embete
+| qid = Q2334076
+| elementer = Q57665
+| merknader =
+Q57665 (2005): Rødgrønn flertallsregjering
+}}}}</pre>
+{{{{#invoke:Tabell/motor|vis|embete
+| qid = Q2334076
+| elementer = Q57665
+| merknader =
+Q57665 (2005): Rødgrønn flertallsregjering
+}}}}
+
+== Idrettsresultater (Svømmefinale) ==
+<pre>{{{{Svømming finale|qid=Q117156561}}}}</pre>
+{{{{Svømming finale|qid=Q117156561}}}}
+
+== Medaljestatistikk ==
+<pre>{{{{Medaljestatistikk|qid=Q113553536}}}}</pre>
+{{{{Medaljestatistikk|qid=Q113553536}}}}
+
+== Bibliografi fra oppskrift (uten Lua) ==
+<pre>{{{{Bibliografi|qid=Q36661|elementer=Q669694}}}}</pre>
+{{{{Bibliografi|qid=Q36661|elementer=Q669694}}}}
+
+== Referanser ==
+{{{{Referanser}}}}
+""",
+        ),
+        (
+            f"{base}/Eksterne lenker",
+            f"""__NOTOC__
+{nav}[[Mal:Wikidatalenker]] henter autoritative identifikatorer fra Wikidata og bygger lenker ut fra <code>P1630</code>-lenkemaler, gruppert for norsk Wikipedia (oppslagsverk, registre, kultur og idrett).
+
+== Gruppert med overskrifter (Edvard Munch) ==
+<pre>{{{{Wikidatalenker|qid=Q41406|overskrift=ja}}}}</pre>
+{{{{Wikidatalenker|qid=Q41406|overskrift=ja}}}}
+
+== Filtrert på oppslagsverk og registre (Jens Stoltenberg) ==
+<pre>{{{{Wikidatalenker|qid=Q57665|grupper=oppslagsverk,registre|nettsted=nei}}}}</pre>
+{{{{Wikidatalenker|qid=Q57665|grupper=oppslagsverk,registre|nettsted=nei}}}}
+""",
+        ),
+        (
+            f"{base}/Datoside",
+            f"""__NOTOC__
+{nav}[[Mal:Datoside]] kombinerer Listeria-indekser med [[Modul:Datoside/kalender]] og [[Modul:Datoside/kalender.json]] (norsk kalenderskille 1. mars 1700, påskeformel, historiske helligdager, primstav og automatisk ISO-ukenummer fra 1973).
+
+== Overgangen til gregoriansk kalender i Danmark-Norge (1700) ==
+18. februar 1700 var siste julianske dag; neste dag var 1. mars 1700 (år 1700 hadde 355 dager):
+<pre>{{{{Datoside|dato=1700-02-18|ramme=ja|navigasjon=ja}}}}</pre>
+{{{{Datoside|dato=1700-02-18|ramme=ja|navigasjon=ja}}}}
+
+<pre>{{{{Datoside|dato=1700-03-01|ramme=ja|navigasjon=ja}}}}</pre>
+{{{{Datoside|dato=1700-03-01|ramme=ja|navigasjon=ja}}}}
+
+== Moderne dato med automatisk ISO-ukenummer (fra 1973) og primstav ==
+<pre>{{{{Datoside|dato=2024-07-29|navigasjon=nei}}}}</pre>
+{{{{Datoside|dato=2024-07-29|navigasjon=nei}}}}
+
+== Historiske helligdagsgrenser (17. mai 1814 vs. 1810) ==
+<pre>{{{{Datoside|dato=1814-05-17|navigasjon=nei}}}}</pre>
+{{{{Datoside|dato=1814-05-17|navigasjon=nei}}}}
+""",
+        ),
+    ]
+
+    specs: list[dict[str, str]] = []
+    for idx, (title, content) in enumerate(pages_content, 1):
+        specs.append({
+            "wiki_title": title,
+            "content_model": "wikitext",
+            "export_rel": _safe_filename(900 + idx, title, "wikitext"),
+            "content": content,
+        })
+    return specs
+
+
 def export_wiki(
     out_dir: Path,
     prefix_map: dict[str, str] | None = None,
     mode: str = "full",
     prefix: str = "InfoboksV2",
+    demo_base: str | None = None,
 ) -> list[Path]:
     """Export either the full wiki module/template set or the infobox demo subset.
 
     By default only ``Infoboks`` is prefixed to ``InfoboksV2``. ``Datoside``,
     ``Datoside/*``, and ``Mal:Datoside`` stay unprefixed unless explicitly mapped.
+    When ``demo_base`` is set (e.g. ``Bruker:Ajarmund/Wikidata``), 7 showcase pages
+    are also written and included in ``manifest.json``.
     """
-    if mode == "demo" and (prefix_map is None or prefix_map == {"Infoboks": prefix}):
+    if mode == "demo" and not demo_base and (prefix_map is None or prefix_map == {"Infoboks": prefix}):
         return export_demo(prefix, out_dir)
 
     effective_map = dict(prefix_map) if prefix_map is not None else {"Infoboks": prefix}
     out_dir.mkdir(parents=True, exist_ok=True)
     specs = _build_full_specs(effective_map) if mode == "full" else _build_demo_specs(prefix)
+    infobox_target = effective_map.get("Infoboks")
+    if demo_base:
+        specs.extend(_build_demo_subpages(infobox_target or prefix, demo_base))
     written: list[Path] = []
 
-    infobox_target = effective_map.get("Infoboks")
     for sp in specs:
         content = sp["content"]
         if infobox_target and infobox_target != "Infoboks":
@@ -396,6 +645,7 @@ def main() -> int:
     parser.add_argument("--prefix", default="InfoboksV2", help="Namespace prefix for Infoboks (default: InfoboksV2)")
     parser.add_argument("--prefix-map", action="append", default=[], help="Additional Old=New prefix rewrite (repeatable)")
     parser.add_argument("--prefix-all", action="store_true", help="Also suffix non-Infoboks modules (keeps Datoside unprefixed)")
+    parser.add_argument("--demo-base", default=None, help="Include 7 showcase pages under this Bruker: base title (e.g. Bruker:Ajarmund/Wikidata)")
     parser.add_argument("--out", default=None, help="Output directory (default: export/<prefix>)")
     args = parser.parse_args()
 
@@ -404,7 +654,7 @@ def main() -> int:
         out_dir = ROOT / out_dir
 
     prefix_map = _parse_prefix_map(args.prefix_map, args.prefix, args.prefix_all)
-    written = export_wiki(out_dir, prefix_map=prefix_map, mode=args.mode, prefix=args.prefix)
+    written = export_wiki(out_dir, prefix_map=prefix_map, mode=args.mode, prefix=args.prefix, demo_base=args.demo_base)
     print(f"Exported {len(written)} files (mode={args.mode}, prefix={args.prefix}) to {out_dir}")
     return 0
 
