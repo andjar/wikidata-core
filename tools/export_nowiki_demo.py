@@ -431,12 +431,12 @@ Her erstatter den lokale teksten fødselsfeltet, og <code>bilde = uten</code> sk
             f"""__NOTOC__
 {nav}[[Mal:Wikidatatekst]] og [[Mal:Wikidata-kilde]] bruker nøyaktig samme utvalgs- og kilderegler som infoboksene. Når samme opplysning vises både i infoboksen og i brødteksten, gjenbrukes fotnoten automatisk.
 
-== Synkronisert folketall + kommuneinfoboks (Oslo) ==
+== Synkronisert folketall og areal + kommuneinfoboks (Oslo) ==
 {{{{{prefix} norsk kommune|qid=Q585}}}}
-<pre>'''Oslo''' har {{{{Wikidatatekst|felt=befolkning|qid=Q585}}}} innbyggere, og administrasjonssenteret er {{{{Wikidatatekst|felt=adm_senter|qid=Q585}}}}.</pre>
-'''Oslo''' har {{{{Wikidatatekst|felt=befolkning|qid=Q585}}}} innbyggere, og administrasjonssenteret er {{{{Wikidatatekst|felt=adm_senter|qid=Q585}}}}.
+<pre>'''Oslo''' har {{{{Wikidatatekst|felt=befolkning|qid=Q585}}}} innbyggere og et areal på {{{{Wikidatatekst|felt=areal|qid=Q585}}}}.</pre>
+'''Oslo''' har {{{{Wikidatatekst|felt=befolkning|qid=Q585}}}} innbyggere og et areal på {{{{Wikidatatekst|felt=areal|qid=Q585}}}}.
 
-Legg merke til at folketallet i infoboksen og i setningen over er identisk og deler samme fotnote i referanselisten.
+Legg merke til at både folketallet og arealet i infoboksen og i setningen over er identiske og deler samme fotnoter i referanselisten.
 <br style="clear:both;" />
 
 == Enkeltfelt og reserveverdi ==
