@@ -1,5 +1,5 @@
 <!-- Mal:Befolkning -->
-{{#invoke:Befolkning|vis}}<noinclude>{{Dokumentasjon}}</noinclude>
+{{#invoke:Wikidatatekst|befolkning}}<noinclude>{{Dokumentasjon}}</noinclude>
 
 <!-- Mal:Befolkning/dok -->
 <templatedata>

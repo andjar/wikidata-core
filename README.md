@@ -11,7 +11,7 @@ A shared Wikidata toolkit for Wikipedia infoboxes, tables, date pages and runnin
 | Extend the core or port it to another wiki | [Integration guide](docs/architecture.md) · [Norwegian maintainer guide](docs/vedlikeholderguide.md) |
 | Review the release | [Changes](CHANGELOG.md) · [Source history and licensing](ATTRIBUTION.md) |
 
-Templates can start with the current page, explicit IDs or a candidate list prepared by ListeriaBot. The same Lua selection code checks the underlying statements before a view formats them. **Wikidataindeks v1** is the only shared index format. Rebuild prototype indexes before switching. The Norwegian mayor mapping remains separate. The six sample queries still need an end-to-end trial with ListeriaBot.
+Templates can start with the current page, explicit IDs or a candidate list prepared by ListeriaBot. The same Lua selection code checks the underlying statements before a view formats them. **Wikidataindeks v1** is the only shared index format: `Datoside` uses per-day pages, while collections use undated class pages (`<PID>/klasse/<QID>`) or undated single-entity pages (`<PID>/<QID>`). Rebuild prototype indexes before switching. The Norwegian mayor mapping remains separate. Use `tools/sync_nowiki.py` for dry-run diffs and safe syncing to `no.wikipedia.org`. The sample queries still need an end-to-end trial with ListeriaBot.
 
 ## Quickstart
 
@@ -78,8 +78,8 @@ use `{{InfoboksV2 biografi}}` with the same parameters.
 * After changing schema parameters, run `python tools/generate_templatedata.py`.
   Run `python tools/recipes.py` to refresh the recipe templates.
   Review the generated changes in [wiki/Mal/](wiki/Mal/) and rerun the checks above.
-* Run `python tools/export_nowiki_demo.py`
-  to generate `export/InfoboksV2` or download `wikidata-core-infoboks` from CI. Follow `OPPRETTINGSREKKEFOLGE.md` on an isolated wiki. The demo shares the core module titles.
+* Run `python tools/export_nowiki_demo.py` to generate `export/InfoboksV2` (full set by default, with `manifest.json`, `Datoside` unprefixed, and `Infoboks` → `InfoboksV2`; pass `--mode demo` for the infobox-only subset) or download `wikidata-core-infoboks` from CI. Follow `OPPRETTINGSREKKEFOLGE.md` on an isolated wiki.
+* Run `python tools/sync_nowiki.py` to preview planned edits and unified diffs against `no.wikipedia.org` (`--dry-run` default). Pass `--apply` with `NOWIKI_USER` and `NOWIKI_PASSWORD` (from `Spesial:Botpassord`) to sync; a hardcoded allowlist blocks live unprefixed `Infoboks` pages, and `baserevid` checks protect against remote conflicts.
 * Run `python sports/sammenlign.py` to compare the table engine with the original
   modules on a saved snapshot. The [sports guide](sports/README.md) explains expected differences.
 
@@ -94,22 +94,25 @@ python tools/compare_nowiki.py --articles "Henrik Ibsen" "Edvard Munch" "Oslo" -
 
 * `wiki/Modul/WikidataKjerne.lua` & `wiki/Modul/WikidataKjerne/` — Shared Wikidata core.
   * Memoized `getBestStatements` / `getLabelWithLang` / `getSitelink` / `getReferencedEntityId` (`C.Px`/`L.xx`/`S` only; `getEntity` prohibited).
-  * `dato.lua`: Precision-aware Norwegian dates and age calculations using UTC from `os.date('!*t')`.
+  * `dato.lua`: Precision-aware Norwegian dates, Julian/Gregorian conversion helpers, and age calculations using UTC from `os.date('!*t')`.
   * `navn.lua`: Historical place/institution names (`P1448` + `P580`/`P582`) with ambiguity detection and zero reference leakage.
-  * `kilde.lua` selects eligible sources and builds reusable named references. `sitat.lua` formats the citation and its COinS metadata.
+  * `kilde.lua` selects eligible sources, validates HTTP(S) URLs (`erGyldigHttpUrl`, `urlEncodeId`), resolves `P1630` metadata (`hentEgenskapMetadata`), and builds reusable named references. `sitat.lua` formats the citation and its COinS metadata.
   * `utvalg.lua` & `formater.lua`: statement selection (rank, qualifier conditions, sources, conflicts, grouping and sorting) and an extensible formatter registry.
-  * `tidsutvalg.lua`: date and period rules (`på_dato`, `overlapper`, `i_periode`, `hendelse_på`, `før`, `etter`, `siste_før`) with precision-aware boundaries.
+  * `tidsutvalg.lua`: date and period rules (`på_dato`, `overlapper`, `i_periode`, `hendelse_på`, `før`, `etter`, `siste_før`) with precision-aware boundaries and optional Julian matching for `Datoside`.
   * `samling.lua`, `dataside.lua` & `indeks.lua`: candidates from explicit Q-IDs and Wikidataindeks v1 pages, with per-row key counts. `radliste.lua` renders the same rows as a bulleted list or one row template per hit.
   * `kategori.lua`: opt-in category rules that only add categories with a local sitelink.
   * `snak.lua` & `definisjon.lua`: Shared snak/qualifier readers (also re-exported by the core), and definition loading for both engines: inheritance, key checking against a schema, template arguments and item selection.
-  * `data/*.json`: Policy & UI `mw.loadJsonData` configuration only (`kildescore.json`, `i18n.json`, `sprak.json`); all factual source metadata, formatter URLs (`P1630`), labels, and language names come dynamically from Wikidata and MediaWiki CLDR.
+  * `data/*.json`: Policy & UI `mw.loadJsonData` configuration only (`kildescore.json`, `i18n.json`, `sprak.json` including `julianskSkille`); all factual source metadata, formatter URLs (`P1630`), labels, and language names come dynamically from Wikidata and MediaWiki CLDR.
 * `wiki/Modul/Infoboks/` — Single-`#invoke` `mw.html` infobox engine (`motor.lua`), accessible list collapsing (`liste.lua`), Codex-token dark-mode CSS (`styles.css`), shared field sets (`felles/filtre.lua`, `person.lua`, `sted.lua`), coordinates and Kartographer maps (`felles/kart.lua`), and pilot schemas (`biografi.lua`, `forfatter.lua`, `person_med_verv.lua`, `norsk_kommune.lua`).
-* `wiki/Modul/Befolkning.lua` & `wiki/Modul/Rodliste_Wikidata.lua` — Synchronized inline prose wrappers (`{{Befolkning}}`, `{{Wikidata-kilde}}`) and Norwegian Red List stopgap.
-* `wiki/Modul/WikidataOppskrift.lua` and `Wikidatatekst.lua` — Named fields, template recipes and inline values.
-* `wiki/Modul/Datoside.lua` and `Datoside/` — Daily events backed by saved Listeria candidates.
+* `wiki/Modul/Wikidatatekst.lua` & `wiki/Modul/Befolkning.lua` — Unified inline prose, population, and standalone citations (`{{Wikidatatekst}}`, `{{Befolkning}}`, `{{Wikidata-kilde}}`). `Befolkning.lua` is a thin backward-compatible shim delegating to `Wikidatatekst.lua`.
+* `wiki/Modul/Rodliste_Wikidata.lua` — Norwegian Red List stopgap.
+* `wiki/Modul/Etterfolgerboks.lua` — Succession boxes (`{{Etterfølgerboks}}`) built from `P39` + `P1365`/`P1366` with contiguous-term merging and `|merknader=`.
+* `wiki/Modul/Wikidatalenker.lua` & `Wikidatalenker/data.json` — Grouped Norwegian/international external links (`{{Wikidatalenker}}`) reusing `kilde.hentEgenskapMetadata`.
+* `wiki/Modul/WikidataOppskrift.lua` — Named fields and template recipes.
+* `wiki/Modul/Datoside.lua` and `Datoside/` — Daily events backed by saved Listeria candidates, plus `kalender.lua` & `kalender.json` (1700-03-01 Julian/Gregorian cutoff for `nb`/`nn`, computus, Norwegian holidays, Primstaven, ISO week from 1973, transition-era `(jul.)`/`(greg.)` tagging).
 * `wiki/Modul/Medaljer.lua` — Podiums, delegation lists and standings.
 * `wiki/Mal/*.wikitext` — Template wrappers, documentation and Listeria examples.
-* `wiki/Modul/Tabell/` & `sports/` — Declarative Wikidata table engine (`motor.lua`, domain formatters in `format/`) with athletics result definitions, a real Wikidata snapshot and side-by-side comparison against the original `Modul:SportsResults/*` modules (see `sports/README.md`).
+* `wiki/Modul/Tabell/` & `sports/` — Declarative Wikidata table engine (`motor.lua`, shared dark-mode-safe `styles.css`, universal `|merknader=`, generalized `embete.lua`, domain formatters in `format/`) with athletics result definitions, a real Wikidata snapshot and side-by-side comparison against the original `Modul:SportsResults/*` modules (see `sports/README.md`).
 * `harness/` — Offline Lua 5.1 (`lupa`) Scribunto runtime, Wikibase aspect telemetry, and `Extension:Cite` (`<ref>` / `<references />`) simulator.
-* `tools/` — `generate_templatedata.py` and `compare_nowiki.py` (live MediaWiki/Wikidata side-by-side HTML comparison generator).
-* `docs/` — Community RFC (`torget_forslag.md`) and 3-tier maintainer guide (`vedlikeholderguide.md`).
+* `tools/` — `generate_templatedata.py`, `recipes.py`, `export_nowiki_demo.py`, `sync_nowiki.py`, `bundle.py`, `benchmark.py`, and `compare_nowiki.py`.
+* `docs/` — Community RFC (`torget_forslag.md`), integration guide (`architecture.md`), index/collection/recipe guides, and 3-tier maintainer guide (`vedlikeholderguide.md`).

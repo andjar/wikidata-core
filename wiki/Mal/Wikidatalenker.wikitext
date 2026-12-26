@@ -1,0 +1,51 @@
+<!-- Mal:Wikidatalenker -->
+{{#invoke:Wikidatalenker|vis}}<noinclude>{{Dokumentasjon}}</noinclude>
+
+<!-- Mal:Wikidatalenker/dok -->
+<templatedata>
+{
+	"description": "Viser grupperte eksterne lenker til norske oppslagsverk, registre, kultur- og idrettsdatabaser fra Wikidata.",
+	"format": "block",
+	"params": {
+		"qid": {
+			"label": "Wikidata-ID",
+			"type": "string",
+			"description": "La feltet stå tomt for å bruke sidens eget element. Oppgi en Q-ID for å vise et annet element."
+		},
+		"grupper": {
+			"label": "Grupper",
+			"type": "line",
+			"description": "Kommaseparert liste av grupper: oppslagsverk, registre, kultur, idrett."
+		},
+		"kun": {
+			"label": "Bare disse egenskapene",
+			"type": "line",
+			"description": "Kommaseparerte P-numre for å bare vise bestemte lenker (f.eks. P4342, P5080)."
+		},
+		"utelat": {
+			"label": "Utelat egenskaper",
+			"type": "line",
+			"description": "Kommaseparerte P-numre som ikke skal vises."
+		},
+		"nettsted": {
+			"label": "Vis offisielt nettsted",
+			"type": "line",
+			"suggestedvalues": ["ja", "nei"],
+			"description": "Skriv «nei» for å skjule offisielt nettsted (P856)."
+		},
+		"overskrift": {
+			"label": "Vis gruppeoverskrifter",
+			"type": "line",
+			"suggestedvalues": ["ja", "nei"],
+			"description": "Skriv «ja» for å vise en overskrift for hver gruppe."
+		},
+		"kun_kildebelagt": {
+			"label": "Krev kilde",
+			"type": "line",
+			"suggestedvalues": ["ja"],
+			"description": "Skriv «ja» for å bare vise lenker som har kilde på Wikidata."
+		}
+	},
+	"paramOrder": ["qid", "grupper", "kun", "utelat", "nettsted", "overskrift", "kun_kildebelagt"]
+}
+</templatedata>

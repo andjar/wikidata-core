@@ -193,7 +193,9 @@ local function oversikt(tbl, rader, ctx)
 			table.insert(orden, r.id)
 		end
 		local land = r.delegasjon and (not r.lag or #r.medlemmer > 0) and ('<br>' .. lenke(r.delegasjon)) or ''
-		table.insert(grupper[r.id][r.nr], deltakere(r) .. land .. '<br>' .. resultat(r) .. refs(ctx, r))
+		local res = resultat(r)
+		local resDel = (res and res ~= '') and ('<br>' .. res) or ''
+		table.insert(grupper[r.id][r.nr], deltakere(r) .. land .. resDel .. refs(ctx, r))
 	end
 	for _, id in ipairs(orden) do
 		local celler = { lenke(id) }
@@ -208,7 +210,7 @@ local function statistikk(tbl, rader, ctx)
 		local id = r.delegasjon
 		if id then
 			if not land[id] then
-				land[id] = { 0, 0, 0, id = id, refs = {} }
+				land[id] = { 0, 0, 0, id = id, navn = mw.ustring.lower(k.hentEtikettRen(id) or id), refs = {} }
 				table.insert(orden, land[id])
 			end
 			local l = land[id]
@@ -219,6 +221,7 @@ local function statistikk(tbl, rader, ctx)
 	if #orden == 0 then return 'Ingen medaljer med entydig delegasjon.' end
 	table.sort(orden, function(a, b)
 		for i = 1, 3 do if a[i] ~= b[i] then return a[i] > b[i] end end
+		if a.navn ~= b.navn then return a.navn < b.navn end
 		return a.id < b.id
 	end)
 	rad(tbl, { 'Plass', 'Delegasjon', 'Gull', 'Sølv', 'Bronse', 'Totalt', 'Kilder' }, true)
@@ -234,7 +237,9 @@ end
 
 local function vis(frame, tegn)
 	local a = def.lesArgumenter(frame, { posisjonelle = true })
-	local id = a.qid or a[1] or frame.args[1]
+	local pos1 = frame.args[1] and mw.text.trim(tostring(frame.args[1])) or nil
+	if pos1 == '' then pos1 = nil end
+	local id = a.qid or a[1] or pos1
 	if not id or id == '' then id = k.sideElement() end
 	if not id or not id:match('^Q[1-9]%d*$') then return 'Velg et gyldig Wikidata-element.' end
 	local ctx = { frame = frame, klasser = {}, utgave = id, krev = a.kun_kildebelagt == 'ja',
@@ -250,8 +255,10 @@ local function vis(frame, tegn)
 	end
 	local rader = hent(ctx)
 	if #rader == 0 then return 'Ingen medaljer funnet.' end
-	local tbl = mw.html.create('table'):addClass('wikitable sortable')
-	return tegn(tbl, rader, ctx) or tostring(tbl)
+	local tbl = mw.html.create('table'):addClass('wikitable sortable wd-tabell')
+	local ut = tegn(tbl, rader, ctx)
+	if ut then return ut end
+	return frame:extensionTag('templatestyles', '', { src = 'Modul:Tabell/styles.css' }) .. tostring(tbl)
 end
 
 --- Viser medaljene til én delegasjon. Bruk delegasjonens Q-ID i qid, for eksempel Q140779254.

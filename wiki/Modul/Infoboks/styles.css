@@ -65,7 +65,7 @@
 	padding: 0.2em 0.4em;
 }
 
-.ib-rad-full {
+.ib-rad-full-celle {
 	text-align: center;
 	padding: 0.25em 0.4em;
 }
@@ -116,7 +116,6 @@
 
 .ib-signatur-celle,
 .ib-vaapen-celle,
-.ib-kart-celle,
 .ib-slutt-celle {
 	text-align: center;
 	padding: 0.3em 0.4em;

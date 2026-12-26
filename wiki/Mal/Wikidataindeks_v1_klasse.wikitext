@@ -1,0 +1,23 @@
+{{Wikidata list
+|sparql=SELECT ?item ?gruppe ?type ?egenskap (COUNT(DISTINCT ?par) AS ?antall)
+  (GROUP_CONCAT(DISTINCT COALESCE(?par, ""); separator=" ") AS ?liste)
+WHERE {
+  ?item wdt:P31 wd:{{SUBPAGENAME}} .
+  BIND(STRAFTER(STR(?item), "entity/") AS ?gruppe)
+  BIND("relasjon" AS ?type)
+  BIND("{{{egenskap|P39}}}" AS ?egenskap)
+  OPTIONAL {
+    ?utsagn ps:{{{egenskap|P39}}} ?item .
+    ?x p:{{{egenskap|P39}}} ?utsagn .
+    FILTER NOT EXISTS { ?utsagn wikibase:rank wikibase:DeprecatedRank }
+    BIND(CONCAT(STRAFTER(STR(?x), "entity/"), "@{{{egenskap|P39}}}") AS ?par)
+  }
+}
+GROUP BY ?item ?gruppe ?type ?egenskap
+|columns=?gruppe:gruppe,?type:type,?egenskap:egenskap,?antall:antall,?liste:liste
+|row_template=Wikidataindeks/v1
+|skip_table=true
+|freq=7
+|sparql_endpoint=wdqs-v2
+}}
+{{Wikidata list end}}

@@ -29,6 +29,7 @@
 local p = {}
 
 local config = require('Modul:Datoside/typer')
+local kalender = require('Modul:Datoside/kalender')
 
 local DATA_PREFIX = 'Mal:Wikidataindeks/v1/dato/'
 local kjerne = require('Modul:WikidataKjerne')
@@ -52,33 +53,20 @@ end
 -- nummerert i samme rekkefølge som seksjonene vises.
 local function getArgs(frame)
 	local parent = frame:getParent()
-	return setmetatable({}, { __index = function(t, k)
-		local v = frame.args[k]
-		if (not v or trim(v) == '') and parent then v = parent.args[k] end
-		if v then
-			v = trim(v)
-			if v == '' then v = nil end
+	local cache = {}
+	return setmetatable({}, { __index = function(_, k)
+		if cache[k] == nil then
+			local v = frame.args[k]
+			if (not v or trim(v) == '') and parent then v = parent.args[k] end
+			if v then
+				v = trim(v)
+				if v == '' then v = nil end
+			end
+			cache[k] = (v == nil) and false or v
 		end
-		rawset(t, k, v or false)
-		return v
+		if cache[k] == false then return nil end
+		return cache[k]
 	end })
-end
-
-local daysInMonth = dato.dagerIMaaned
-
--- Dagen før (delta = -1) eller etter (delta = 1).
-local function shiftDay(y, m, d, delta)
-	d = d + delta
-	if d < 1 then
-		m = m - 1
-		if m < 1 then m = 12; y = y - 1 end
-		d = daysInMonth(y, m)
-	elseif d > daysInMonth(y, m) then
-		d = 1
-		m = m + 1
-		if m > 12 then m = 1; y = y + 1 end
-	end
-	return y, m, d
 end
 
 local valueOf = kjerne.snakVerdi
@@ -225,7 +213,9 @@ function p.side(frame)
 	local args = getArgs(frame)
 	local title = mw.title.getCurrentTitle()
 	local y, m, d = parseDate(args.dato or title.subpageText)
-	if not y or y < 1 or y > 9999 or not daysInMonth(y, m) or d < 1 or d > daysInMonth(y, m) then
+	local pageErJuliansk = y and m and d and kalender.erJuliansk(y, m, d)
+	local maksDag = y and m and dato.dagerIMaaned(y, m, pageErJuliansk)
+	if not y or y < 1 or y > 9999 or not maksDag or d < 1 or d > maksDag or kalender.erHoppetOver(y, m, d) then
 		return '<span class="error">Datoside: fant ikke datoen. Bruk parameteren dato=.</span>'
 	end
 	local iso = string.format('%04d-%02d-%02d', y, m, d)
@@ -243,8 +233,8 @@ function p.side(frame)
 		if prefix == '' then return '[[' .. text .. ']]' end
 		return '[[' .. prefix .. text .. '|' .. text .. ']]'
 	end
-	local prevLink = dayLink(shiftDay(y, m, d, -1))
-	local nextLink = dayLink(shiftDay(y, m, d, 1))
+	local prevLink = dayLink(kalender.skiftDag(y, m, d, -1))
+	local nextLink = dayLink(kalender.skiftDag(y, m, d, 1))
 	local showNav = args.navigasjon ~= 'nei'
 
 	-- Innledning
@@ -253,24 +243,42 @@ function p.side(frame)
 			.. prevLink .. " · '''" .. dateText .. "''' · " .. nextLink .. ' →</div>'
 	end
 	if showFrame then
-		local lang = mw.getContentLanguage()
-		local okW, weekday = pcall(lang.formatDate, lang, 'l', iso)
-		local okZ, z = pcall(lang.formatDate, lang, 'z', iso)
-		local okL, leap = pcall(lang.formatDate, lang, 'L', iso)
 		local today = y < 2000 and '2000-01-01' or os.date('!%Y-%m-%d')
 		local verb = (iso < today and 'var') or (iso == today and 'er') or 'blir'
-		if okW and okZ and okL then
-			weekday = '[[' .. weekday .. ']]'
-			if args.uke == 'ja' then weekday = weekday .. ' i uke ' .. tostring(tonumber(lang:formatDate('W', iso))) end
-			local dayNo = tonumber(z) + 1
-			local left = (leap == '1' and 366 or 365) - dayNo
-			out[#out + 1] = string.format(
-				"'''%s''' %s en %s og den %d. dagen i [[%d]] etter [[den gregorianske kalenderen]]. "
-				.. 'Det %s %d dager igjen av året.',
-				dateText, verb, weekday, dayNo, y, verb, left)
-		else
-			out[#out + 1] = "'''" .. dateText .. "'''"
+		local weekday = '[[' .. kalender.ukedag(y, m, d, pageErJuliansk) .. ']]'
+		local visUke = not pageErJuliansk and ((y >= 1973 and args.uke ~= 'nei') or args.uke == 'ja')
+		if visUke then
+			weekday = weekday .. ' i uke ' .. tostring(kalender.isoUke(y, m, d))
 		end
+		local dayNo = kalender.dagIAaret(y, m, d, pageErJuliansk)
+		local left = kalender.dagerIAaret(y, pageErJuliansk) - dayNo
+		local kalenderLenke = pageErJuliansk and '[[den julianske kalenderen]]' or '[[den gregorianske kalenderen]]'
+		local intro = string.format(
+			"'''%s''' %s en %s og den %d. dagen i [[%d]] etter %s. "
+			.. 'Det %s %d dager igjen av året. Se også [[%d. %s]].',
+			dateText, verb, weekday, dayNo, y, kalenderLenke, verb, left, d, MONTHS[m])
+		if args.merkedager ~= 'nei' then
+			local md = kalender.merkedager(y, m, d, pageErJuliansk)
+			local function lenkMerkedag(item)
+				if item.lenke and item.lenke ~= item.navn then
+					return '[[' .. item.lenke .. '|' .. item.navn .. ']]'
+				elseif item.lenke then
+					return '[[' .. item.navn .. ']]'
+				end
+				return item.navn
+			end
+			if md.helligdager and #md.helligdager > 0 then
+				local h = {}
+				for _, item in ipairs(md.helligdager) do h[#h + 1] = lenkMerkedag(item) end
+				intro = intro .. ' Dagen ' .. verb .. ' ' .. table.concat(h, ', ') .. '.'
+			end
+			if md.primstav and #md.primstav > 0 then
+				local pr = {}
+				for _, item in ipairs(md.primstav) do pr[#pr + 1] = lenkMerkedag(item) end
+				intro = intro .. ' På [[primstaven]] er dagen merket som ' .. table.concat(pr, ', ') .. '.'
+			end
+		end
+		out[#out + 1] = intro
 	end
 
 	-- Data
@@ -302,7 +310,11 @@ function p.side(frame)
 
 	-- Klassifiser og fordel på seksjoner
 	local classify, resolveClass = makeClassifier()
-	local filter = { dag = tidsutvalg.dag(iso), utelat = skjult }
+	local filter = {
+		dag = tidsutvalg.dag(iso),
+		utelat = skjult,
+		kalenderOpt = { godtaJuliansk = pageErJuliansk or (y >= 1582 and y <= 1918) },
+	}
 	local usikre, eksempel = 0, nil
 	local bySection = {}
 	local ignored, ignoredOrder = {}, {}
@@ -341,9 +353,13 @@ function p.side(frame)
 						-- Andre hendelser kan ha ulike verv, land eller verdier.
 						if personTreff then
 							table.insert(personTreff.bidrag, st)
+							if fakta.erJuliansk == pageErJuliansk then
+								personTreff.erJuliansk = fakta.erJuliansk
+							end
 						else
 							local e = { qid = qid, prop = prop, mainProp = main,
-								qualProp = qual, st = st, item = info }
+								qualProp = qual, st = st, item = info,
+								erJuliansk = fakta.erJuliansk }
 							if sec.modul == 'person' then
 								personTreff = e
 								e.bidrag = { st }
@@ -370,9 +386,15 @@ function p.side(frame)
 	local ctx = {
 		frame = frame, args = args, iso = iso, year = y, month = m, day = d,
 		dateText = dateText, months = MONTHS, maksNavn = config.maksNavn,
-		label = label, linked = linked,
+		label = label, linked = linked, erJuliansk = pageErJuliansk,
 		valueOf = valueOf, fmtDate = fmtDate,
 	}
+	function ctx.kalenderMerke(e)
+		if y >= 1582 and y <= 1918 and e.erJuliansk ~= nil and e.erJuliansk ~= pageErJuliansk then
+			return e.erJuliansk and ' <small>(jul.)</small>' or ' <small>(greg.)</small>'
+		end
+		return ''
+	end
 	local krev = args.kun_kildebelagt == 'ja'
 	function ctx.best(qid, prop)
 		local st = utvalg.foerste(qid, prop, krev)

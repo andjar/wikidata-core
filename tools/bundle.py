@@ -13,14 +13,16 @@ ROOT = Path(__file__).resolve().parents[1]
 WIKI = ROOT / "wiki"
 NAMES = {
     "Rodliste_Wikidata": "Rødliste/Wikidata", "Tabell/lop": "Tabell/løp", "Tabell/ordforere": "Tabell/ordførere",
+    "Tabell/svomming.json": "Tabell/svømming.json",
+    "Etterfolgerboks": "Etterfølgerboks",
     "Utgivelser_etter_aar": "Utgivelser etter år", "Infoboks_prove": "Infoboks prøve",
     "Wikidataindeks_v1": "Wikidataindeks/v1",
     "Wikidataindeks_v1_dato": "Wikidataindeks/v1/dato/<YYYY-MM-DD>",
     "Wikidataindeks_v1_sporring": "Wikidataindeks/v1/spørring",
     "Wikidataindeks_v1_P50": "Wikidataindeks/v1/P50/<QID>",
-    "Wikidataindeks_v1_P54": "Wikidataindeks/v1/P54/<QID>/<YYYY-MM-DD>",
-    "Wikidataindeks_v1_P39": "Wikidataindeks/v1/P39/<QID>/<FRA>/<TIL>",
+    "Wikidataindeks_v1_P54": "Wikidataindeks/v1/P54/<QID>",
     "Wikidataindeks_v1_P39_klasse": "Wikidataindeks/v1/P39/klasse/<QID>",
+    "Wikidataindeks_v1_klasse": "Wikidataindeks/v1/<PID>/klasse/<QID>",
     **{f"Wikidataindeks_v1_{p}": f"Wikidataindeks/v1/{p}/<QID>" for p in ("P131", "P629")},
 }
 MODELS = {".wikitext": "wikitext", ".css": "sanitized-css", ".lua": "Scribunto", ".json": "json"}

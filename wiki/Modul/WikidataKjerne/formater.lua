@@ -203,7 +203,7 @@ F.varighet = function(sn, opt)
 	else
 		tekst = string.format('%.' .. desimaler .. 'f', rest)
 	end
-	tekst = tekst:gsub('%.', kjerne.formaterTall(0.5):match('^0(.-)5$') or ',')
+	tekst = tekst:gsub('%.', kjerne.desimalskille)
 	return { tekst = (negativ and '−' or '') .. tekst, noekkel = noekkel, sortering = noekkel }
 end
 
@@ -273,8 +273,8 @@ F.bilde = function(sn, opt)
 	local v = kjerne.snakVerdi(sn)
 	if type(v) ~= 'string' or v == '' then return nil end
 	-- Filnavn og alt-tekst kan ikke inneholde lenke- eller parameterskilletegn
-	local fil = mw.text.trim((v:gsub('[|%[%]{}\r\n<>]', '')))
-	if fil == '' then return nil end
+	local fil = kjerne.rensFilnavn(v)
+	if not fil then return nil end
 	local alt = opt and opt.alt or (opt and opt.element and kjerne.hentEtikettRen(opt.element)) or nil
 	alt = alt and mw.text.trim((tostring(alt):gsub('[|%[%]{}\r\n<>]', ''))) or nil
 	return {

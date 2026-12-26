@@ -15,7 +15,8 @@ return {
 		{ id = 'utøver', overskrift = 'Utøver', verdi = { hoved = true }, format = 'lenke' },
 		{ id = 'resultat', overskrift = 'Resultat', verdi = { kvalifikator = { 'P2043', 'P2781' } }, format = 'måling',
 		  reserve = { verdi = { kvalifikator = 'P793', velg = 'første treff' }, format = 'merke' },
-		  tillegg = { verdi = { kvalifikator = 'P1552', velg = 'alle' }, format = 'merke', skille = ' ' } },
-		{ id = 'kilde', overskrift = 'Merknad', kilder = true },
+		  tillegg = { verdi = { kvalifikator = 'P1552', velg = 'alle' }, format = 'merke', skille = ' ' },
+		  klasse = 'wd-tall' },
+		{ id = 'kilde', overskrift = 'Merknad', kilder = true, merknader = true },
 	},
 }

@@ -10,7 +10,7 @@ Følg [oppsettet i README](../README.md#quickstart) og kjør kontrollene der. De
 python tools/bundle.py --out reports/pilot.zip
 ```
 
-Pakk ut filen og åpne `manifest.json`. Der står sidetittel, filnavn, innholdsmodell og kontrollsum (SHA-256) for hver side. Numrene viser til filene i pakken. Følg trinnene nedenfor når du oppretter sidene. Bytt ut `<QID>` med nummeret til elementet. Bruk datoer på formen ÅÅÅÅ-MM-DD for `<YYYY-MM-DD>`, `<FRA>` og `<TIL>`.
+Pakk ut filen og åpne `manifest.json`. Der står sidetittel, filnavn, innholdsmodell og kontrollsum (SHA-256) for hver side. Numrene viser til filene i pakken. Følg trinnene nedenfor når du oppretter sidene. Bytt ut `<QID>` med nummeret til elementet, `<PID>` med egenskapen og `<YYYY-MM-DD>` med en dato på formen ÅÅÅÅ-MM-DD.
 
 ### Sjekk hva som finnes på wikien fra før
 
@@ -18,7 +18,18 @@ Pakk ut filen og åpne `manifest.json`. Der står sidetittel, filnavn, innholdsm
 * Sjekk at malene Referanser og Dokumentasjon finnes, og at wikien har malene for flagg, medaljer og rødlistestatus hvis du skal prøve disse funksjonene.
 * Skal ListeriaBot oppdatere listene, trenger du malene Wikidata list og Wikidata list end. Du kan [skrive en rad selv](oppskrifter.md#lag-en-bibliografi-med-en-dataside) mens du venter på en avtale med den som driver boten.
 
-**Pass på delte moduler.** Også den mindre demopakken InfoboksV2 bruker navnet «Modul:WikidataKjerne». Installer den på en egen wiki så du unngår å overskrive moduler som andre maler bruker.
+**Pass på delte moduler.** `tools/export_nowiki_demo.py` prefikser bare `Infoboks` → `InfoboksV2` som standard; `Datoside`, `Datoside/*` og `Mal:Datoside` beholder sine vanlige navn, og de øvrige kjernemodulene deler titler med `Modul:WikidataKjerne`. Prøv alltid med `--dry-run` eller på en egen wiki først.
+
+### Synkroniser med `tools/sync_nowiki.py`
+
+For kontrollert oppdatering mot `no.wikipedia.org` via MediaWiki Action API:
+
+```sh
+python tools/sync_nowiki.py --rebuild
+NOWIKI_USER="DittNavn@sync" NOWIKI_PASSWORD="…" python tools/sync_nowiki.py --apply --only "Modul:Datoside*" "Mal:Datoside"
+```
+
+Standard er `--dry-run` som viser planlagte opprettelser, oppdateringer og unified diffs uten å lagre. `--apply` bruker `Spesial:Botpassord` fra miljøvariabler, har en fast tillatelsesliste som blokkerer live `Infoboks` uten prefiks, og sjekker `baserevid` mot `.sync_state.json` for å unngå overskriving av andres endringer.
 
 ### Opprett sidene
 
@@ -38,7 +49,7 @@ Avtal hvem som kan endre søket, hvem som sjekker botloggen og vedlikeholdskateg
 
 | Prøve | Dette skal du se etter |
 | --- | --- |
-| 8.–10. april 1940 og 14. oktober 2021 | Sammenlign tekst og kilder for hver hendelse. Prøv én juliansk dato, to verv samme dag, ett manuelt tillegg og ett utelatt utsagn. Forklar alle forskjeller. |
+| 8.–10. april 1940, 14. oktober 2021 og 18. februar / 1. mars 1700 | Sammenlign tekst og kilder for hver hendelse. Sjekk juliansk dato før `1700-03-01`, `(jul.)`/`(greg.)`-merking i overgangsperioden (1582–1918), ISO-ukenummer fra 1973, norske helligdager og primstav, to verv samme dag, ett manuelt tillegg og ett utelatt utsagn. |
 | Manchester United og Norges statsminister | Sjekk én dag, begge ender av en periode og to perioder for samme person. Pass på at draktnummer og kilder følger riktig periode. |
 | Bibliografi | Ibsens verk skal være de samme i tabell og punktliste. Prøv også Einstein og sjekk om vitenskapelige artikler faller utenfor søket. |
 | Feil og tomme svar | Prøv et søk uten treff, en manglende side, feil dato, én bortfalt nøkkel og en utløpt frist. Sjekk hva leseren ser, hvilke varsler redaktøren får og hvilke kategorier siden havner i. |

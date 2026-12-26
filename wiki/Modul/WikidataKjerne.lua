@@ -78,6 +78,30 @@ function p.tryggUrl(url)
 	end))
 end
 
+local CONTENT_LANG = mw.language.getContentLanguage()
+local MINUSTEGN = (CONTENT_LANG:formatNum(-1):gsub('1$', ''))
+local DESIMALSKILLE = CONTENT_LANG:formatNum(0.5):match('^0(.-)5$') or ','
+p.desimalskille = DESIMALSKILLE
+
+local STANDARD_FIL_PREFIKSER = { 'fil', 'file', 'image', 'bilde' }
+
+--- Fjerner kjente fil-/kategoriprefikser (uansett store/små bokstaver) og ulovlige lenketegn.
+function p.rensFilnavn(s, prefikser)
+	if s == nil then return nil end
+	local r = mw.text.trim(tostring(s))
+	if r == '' then return nil end
+	local lav = mw.ustring.lower(r)
+	for _, pre in ipairs(prefikser or STANDARD_FIL_PREFIKSER) do
+		local m = lav:match('^' .. pre .. '%s*:%s*')
+		if m then
+			r = mw.ustring.sub(r, mw.ustring.len(m) + 1)
+			break
+		end
+	end
+	r = mw.text.trim((r:gsub('[|%[%]{}\r\n<>]', '')))
+	return r ~= '' and r or nil
+end
+
 --- Bruker skilletegnene som gjelder for språket på wikien. Send inn en streng for å
 -- beholde avsluttende nuller. På bokmål blir «20.30» til «20,30». Angi opt.desimaler
 -- hvis tallet skal rundes av til et bestemt antall desimaler.
@@ -95,17 +119,15 @@ function p.formaterTall(verdi, opt)
 	end
 	local fortegn, heltall, desimal = streng:match('^(%-?)(%d*)%.?(%d*)$')
 	if not heltall then
-		return mw.language.getContentLanguage():formatNum(tall)
+		return CONTENT_LANG:formatNum(tall)
 	end
-	local lang = mw.language.getContentLanguage()
-	local ut = lang:formatNum(tonumber(heltall ~= '' and heltall or '0'))
+	local ut = CONTENT_LANG:formatNum(tonumber(heltall ~= '' and heltall or '0'))
 	if fortegn == '-' then
 		-- Språkets eget minustegn (nb: «−»); legges på separat så også -0,5 får fortegn
-		ut = (lang:formatNum(-1):gsub('1$', '')) .. ut
+		ut = MINUSTEGN .. ut
 	end
 	if desimal ~= '' then
-		local skille = lang:formatNum(0.5):match('^0(.-)5$') or ','
-		ut = ut .. skille .. desimal
+		ut = ut .. DESIMALSKILLE .. desimal
 	end
 	return ut
 end

@@ -101,7 +101,7 @@ def test_stale_warning_and_group_deduplication():
     assert "Utdaterte Wikidataindekser" in out and out.count("Cristiano Ronaldo") == 1
     assert "27. august 2021" in out and "2003" not in out
     assert any("utdatert dataside B" in w for w in env.warnings)
-    assert len(env.strip_markers) == 1
+    assert sum(tag == "ref" for tag, _, _ in env.strip_markers.values()) == 1
 
 
 def test_verified_empty_and_missing_are_different_for_both_types():
@@ -146,8 +146,8 @@ def test_bibliography_shares_index_between_views():
 def test_bundle_has_all_index_pages():
     files = {title: text for title, _, text in pages()}
     base = "Mal:Wikidataindeks/v1"
-    assert base in files and "timeCalendarModel wd:Q1985727" in files[base + "/spørring"]
-    for path in ["dato/<YYYY-MM-DD>", "P54/<QID>/<YYYY-MM-DD>", "P39/<QID>/<FRA>/<TIL>", "P50/<QID>",
+    assert base in files and "VALUES ?cal { wd:Q1985727 wd:Q1985786 }" in files[base + "/spørring"]
+    for path in ["dato/<YYYY-MM-DD>", "P54/<QID>", "<PID>/klasse/<QID>", "P39/klasse/<QID>", "P50/<QID>",
                  "P131/<QID>", "P629/<QID>"]:
         text = files[base + "/" + path]
         assert "|row_template=Wikidataindeks/v1" in text
@@ -223,8 +223,8 @@ def test_dense_pages_share_one_budget_per_article():
 
 
 @pytest.mark.parametrize("name,group,path,scope", [
-    ("Lagspillere", "Q18656", "P54/Q18656/2021-12-01", dict(dato=DAY)),
-    ("Innehavere_av_verv", "Q2334076", "P39/Q2334076/2000-01-01/2014-01-01",
+    ("Lagspillere", "Q18656", "P54/Q18656", dict(dato=DAY)),
+    ("Innehavere_av_verv", "Q2334076", "P39/Q2334076",
      dict(fra="2000-01-01", til="2014-01-01")),
     ("Bibliografi", "Q36661", "P50/Q36661", {}),
     ("Verk_i_punktliste", "Q36661", "P50/Q36661", {}),
@@ -236,7 +236,7 @@ def test_default_pages_match_the_shipped_queries(name, group, path, scope):
 
     method, args = next((m, a) for p, _, m, a in recipes() if p.stem == name)
     title = "Mal:Wikidataindeks/v1/" + path
-    data = relation(group, path.split("/")[0], "", tidsregel=args.get("tidsregel"), **scope)
+    data = relation(group, path.split("/")[0], "")
     env = ScribuntoEnv(pages={title: data})
     out = env.invoke("Modul:WikidataOppskrift", method, args=args, parent_args=dict(qid=group, **scope))
     assert out == "Ingen treff." and not env.warnings

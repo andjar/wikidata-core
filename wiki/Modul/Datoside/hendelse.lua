@@ -66,7 +66,8 @@ function M.render(entries, ctx, sec)
 		local text = ctx.name(e, true)
 		local what = whatHappened(ctx, e)
 		if what then text = text .. ' ' .. what end
-		text = text .. ctx.refs(e) .. ctx.edit(e)
+		local kalMerke = ctx.kalenderMerke and ctx.kalenderMerke(e) or ''
+		text = text .. kalMerke .. ctx.refs(e) .. ctx.edit(e)
 		local desc = ctx.description(e.qid)
 		if desc then text = text .. '<br><small>' .. desc .. '</small>' end
 		tr:tag('td'):wikitext(text)

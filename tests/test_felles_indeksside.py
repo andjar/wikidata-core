@@ -56,9 +56,9 @@ def test_explicit_data_parameter_also_accepts_the_shared_page(recipe):
     assert render(env, recipe, data="Mal:Felles").count("Jens Stoltenberg") >= 2
 
 
-def test_dated_page_still_comes_first(recipe):
-    env = environment({DATED_PAGE: relation(OFFICE, "P39", "Q57665", tidsregel="overlapper", **PERIOD),
-                       CLASS_PAGE: shared((OFFICE, ""))})
+def test_class_page_takes_precedence_over_undated_single_page(recipe):
+    single = f"Mal:Wikidataindeks/v1/P39/{OFFICE}"
+    env = environment({CLASS_PAGE: shared((OFFICE, "Q57665")), single: shared((OFFICE, ""))})
     assert render(env, recipe, **PERIOD).count("Jens Stoltenberg") == 2
 
 
@@ -73,9 +73,9 @@ def test_office_missing_from_the_class_page_is_reported(recipe):
     assert 'class="error"' in out and "mangler ønsket gruppe" in out
 
 
-def test_no_page_found_names_the_dated_page(recipe):
+def test_no_page_found_names_the_undated_page(recipe):
     out = render(environment({}), recipe, **PERIOD)
-    assert "2000-01-01/2014-01-01" in out
+    assert CLASS_PAGE in out
 
 
 def test_dates_are_still_required_unless_the_recipe_allows_it(recipe):

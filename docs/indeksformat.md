@@ -88,9 +88,9 @@ Installer [radmalen](../wiki/Mal/Wikidataindeks_v1.wikitext) som `Mal:Wikidatain
 | Kopier koden for | Eksempel på sidetittel |
 | --- | --- |
 | [Hendelser](../wiki/Mal/Wikidataindeks_v1_dato.wikitext) | `Mal:Wikidataindeks/v1/dato/1940-04-08` |
-| [Lag](../wiki/Mal/Wikidataindeks_v1_P54.wikitext) | `Mal:Wikidataindeks/v1/P54/Q18656/2021-12-01` |
-| [Verv](../wiki/Mal/Wikidataindeks_v1_P39.wikitext) | `Mal:Wikidataindeks/v1/P39/Q2334076/2000-01-01/2014-01-01` |
+| [Lag](../wiki/Mal/Wikidataindeks_v1_P54.wikitext) | `Mal:Wikidataindeks/v1/P54/Q18656` |
 | [Alle verv i en klasse](../wiki/Mal/Wikidataindeks_v1_P39_klasse.wikitext) | `Mal:Wikidataindeks/v1/P39/klasse/Q87008012` |
+| [Generell klasseindeks](../wiki/Mal/Wikidataindeks_v1_klasse.wikitext) | `Mal:Wikidataindeks/v1/<PID>/klasse/<QID>` |
 | [Verk](../wiki/Mal/Wikidataindeks_v1_P50.wikitext) | `Mal:Wikidataindeks/v1/P50/Q36661` |
 | [Utgaver](../wiki/Mal/Wikidataindeks_v1_P629.wikitext) | `Mal:Wikidataindeks/v1/P629/Q669694` |
 | [Bygninger](../wiki/Mal/Wikidataindeks_v1_P131.wikitext) | `Mal:Wikidataindeks/v1/P131/Q5245991` |
@@ -128,8 +128,8 @@ Med `data=` kan du velge en annen side. Med bare `elementer=` slipper du oppslag
 
 ### Hva kan falle utenfor søket?
 
-* **Datoer.** Spørringen krever en artikkellenke til nettstedet i `SERVERNAME`, gregoriansk kalender og minst dagspresisjon. På en testwiki uten egne artikkellenker må du sette nettstedet du vil undersøke i spørringen, for eksempel `https://no.wikipedia.org/`. Julianske datoer faller utenfor. En del egenskaper er utelatt for å begrense støy, blant annet land og naboområder. Datoside velger hvilke hendelser som hører hjemme i hver seksjon.
-* **Lag og verv.** Begge spørringene krever registrert start og slutt. En manglende sluttdato, en uttrykkelig ukjent verdi og opplysningen «ingen verdi» gir ingen sikker sluttdag. Også pågående medlemskap kan derfor falle ut. Bruk en presis overskrift som «Spillere med registrert start- og sluttdato». Lagtilhørighet dokumenterer ikke uttak til et mesterskap.
+* **Datoer.** Spørringen krever en artikkellenke til nettstedet i `SERVERNAME`, minst dagspresisjon og enten gregoriansk (`Q1985727`) eller juliansk (`Q1985786`) kalender. På en testwiki uten egne artikkellenker må du sette nettstedet du vil undersøke i spørringen, for eksempel `https://no.wikipedia.org/`. En del egenskaper er utelatt for å begrense støy, blant annet land og naboområder. Datoside velger hvilke hendelser som hører hjemme i hver seksjon og merker avvikende kalender med `(jul.)`/`(greg.)` i overgangsperioden 1582–1918.
+* **Lag og verv.** Standardspørringene (`P54/<QID>`, `P39/klasse/<QID>`, `<PID>/klasse/<QID>`) er udaterte, slik at Lua filtrerer datoer og perioder. En egendefinert datobegrenset spørring som krever registrert start og slutt vil utelate pågående medlemskap med manglende sluttdato. Lagtilhørighet dokumenterer ikke uttak til et mesterskap.
 
   Bruker malen `åpen_slutt=ja`, må spørringen også ta med utsagn der sluttdatoen er «ingen verdi». Bytt ut kravet til `pqv:P582` og de to siste filtrene med dette. Varianten er ikke prøvd i spørretjenesten ennå. Prøv den med en kjent pågående periode før du tar den i bruk.
 

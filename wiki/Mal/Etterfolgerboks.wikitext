@@ -1,0 +1,61 @@
+<!-- Mal:Etterfølgerboks -->
+{{#invoke:Etterfølgerboks|vis}}<noinclude>{{Dokumentasjon}}</noinclude>
+
+<!-- Mal:Etterfølgerboks/dok -->
+<templatedata>
+{
+	"description": "Viser etterfølgerboks for politiske og andre verv (P39) med forgjenger (P1365) og etterfølger (P1366) fra Wikidata. Sammenhengende perioder i samme embete slås sammen automatisk.",
+	"format": "block",
+	"params": {
+		"qid": {
+			"label": "Wikidata-ID",
+			"type": "string",
+			"description": "La feltet stå tomt for å bruke sidens eget element. Oppgi en Q-ID for å vise et annet element."
+		},
+		"embete": {
+			"label": "Embetefilter",
+			"type": "line",
+			"description": "Kommaseparerte Q-ID-er for å vise bare bestemte embeter."
+		},
+		"klasse": {
+			"label": "Klassefilter",
+			"type": "line",
+			"description": "Kommaseparerte klasse-Q-ID-er (sjekkes mot P31/P279 på embetet)."
+		},
+		"alle": {
+			"label": "Vis også uten forgjenger/etterfølger",
+			"type": "line",
+			"suggestedvalues": ["ja"],
+			"description": "Skriv «ja» for å ta med verv som mangler både P1365 og P1366."
+		},
+		"kun_kildebelagt": {
+			"label": "Krev kilde",
+			"type": "line",
+			"suggestedvalues": ["ja"],
+			"description": "Skriv «ja» for å bare ta med verv med brukbar kilde på Wikidata."
+		},
+		"referanser": {
+			"label": "Vis fotnoter",
+			"type": "line",
+			"suggestedvalues": ["nei"],
+			"description": "Skriv «nei» for å skjule fotnoter."
+		},
+		"utelat": {
+			"label": "Utelat embeter",
+			"type": "line",
+			"description": "Kommaseparerte Q-ID-er for embeter som ikke skal vises."
+		},
+		"utelat_hendelse": {
+			"label": "Utelat utsagn",
+			"type": "line",
+			"description": "Kommaseparerte utsagn-ID-er som ikke skal vises."
+		},
+		"merknader": {
+			"label": "Merknader",
+			"type": "content",
+			"description": "Én merknad per linje: «utsagn-ID: tekst», «QID (ÅÅÅÅ): tekst» eller «QID: tekst»."
+		}
+	},
+	"paramOrder": ["qid", "embete", "klasse", "alle", "kun_kildebelagt", "referanser", "utelat", "utelat_hendelse", "merknader"]
+}
+</templatedata>

@@ -2,8 +2,9 @@
   (GROUP_CONCAT(DISTINCT COALESCE(?par, ""); separator=" ") AS ?liste)
 WHERE {
   {
+    VALUES ?cal { wd:Q1985727 wd:Q1985786 }
     ?v wikibase:timeValue "{{{1|{{SUBPAGENAME}}}}}T00:00:00Z"^^xsd:dateTime ;
-       wikibase:timeCalendarModel wd:Q1985727 ;
+       wikibase:timeCalendarModel ?cal ;
        wikibase:timePrecision ?prec .
     FILTER(?prec >= 11)
     {

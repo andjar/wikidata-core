@@ -60,16 +60,36 @@ local function lesKoordinat(s)
 	if s == '' then return nil end
 	-- Himmelretningen står sist. «Ø» er to byte i UTF-8, så vi sjekker den for seg.
 	local retning = ''
-	if s:find('Ø%s*$') or s:find('ø%s*$') then
+	local rest = s
+	if s:find('Ø%s*$') then
 		retning = 'Ø'
+		rest = s:gsub('Ø%s*$', '')
+	elseif s:find('ø%s*$') then
+		retning = 'Ø'
+		rest = s:gsub('ø%s*$', '')
 	else
-		retning = (s:match('([NnSsEeWwVv])%s*$') or ''):upper()
+		local r = s:match('([NnSsEeWwVv])%s*$')
+		if r then
+			retning = r:upper()
+			rest = s:gsub('[NnSsEeWwVv]%s*$', '')
+		end
 	end
+	rest = mw.text.trim(rest)
+	local negativ = false
+	if rest:sub(1, 1) == '-' then
+		negativ = true
+		rest = rest:sub(2)
+	elseif rest:sub(1, 1) == '+' then
+		rest = rest:sub(2)
+	end
+	-- Bindestrek inne i teksten (f.eks. «59-10» eller «2024-05-01») er ikke en gyldig koordinat.
+	if rest:find('[%-]') then return nil end
 	local tall = {}
-	for t in s:gmatch('%-?%d+[%.,]?%d*') do table.insert(tall, tonumber((t:gsub(',', '.')))) end
+	for t in rest:gmatch('%d+[%.,]?%d*') do table.insert(tall, tonumber((t:gsub(',', '.')))) end
 	if #tall == 0 or #tall > 3 then return nil end
-	local verdi = math.abs(tall[1]) + (tall[2] or 0) / 60 + (tall[3] or 0) / 3600
-	if tall[1] < 0 then verdi = -verdi end
+	if (tall[2] and tall[2] >= 60) or (tall[3] and tall[3] >= 60) then return nil end
+	local verdi = tall[1] + (tall[2] or 0) / 60 + (tall[3] or 0) / 3600
+	if negativ then verdi = -verdi end
 	if retning == 'S' or retning == 'W' or retning == 'V' then verdi = -verdi end
 	return verdi, retning
 end
@@ -184,15 +204,16 @@ function p.rader(konf, ctx)
 	local tekst = foersteLokale(args, k('tekst'))
 	local innhold
 	if kartFil then
-		local navn = kartFil
-		for _, pre in ipairs({ 'fil', 'file', 'image', 'bilde' }) do
-			local m = navn:lower():match('^' .. pre .. '%s*:%s*')
-			if m then navn = navn:sub(#m + 1) break end
+		local fil
+		if kartFil:find('%[%[') then
+			fil = kartFil
+		else
+			local ren = kjerne.rensFilnavn(kartFil)
+			if ren then
+				fil = '[[' .. require('Modul:WikidataKjerne/sprak').profil.fil .. ':' .. ren
+					.. '|frameless|upright=1.1' .. (tekst and ('|alt=' .. mw.text.nowiki(tekst)) or '') .. ']]'
+			end
 		end
-		local fil = kartFil:find('%[%[') and kartFil
-			or ('[[' .. require('Modul:WikidataKjerne/sprak').profil.fil .. ':'
-				.. mw.text.trim((navn:gsub('[|%[%]]', '')))
-				.. '|frameless|upright=1.1' .. (tekst and ('|alt=' .. mw.text.nowiki(tekst)) or '') .. ']]')
 		innhold = fil
 	elseif lat then
 		local zoom = tonumber(foersteLokale(args, k('zoom')) or '')

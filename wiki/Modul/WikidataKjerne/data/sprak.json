@@ -1,5 +1,5 @@
 {
-  "nb": {"navn": ["nb", "no", "nn"], "dag": "%d. %s", "tiaar": "%d-årene", "aarhundre": "%d-tallet", "aartusen": "%d. årtusen", "fKr": "f.Kr.", "fil": "Fil"},
-  "nn": {"navn": ["nn", "no", "nb"], "dag": "%d. %s", "tiaar": "%d-åra", "aarhundre": "%d-talet", "aartusen": "%d. årtusen", "fKr": "f.Kr.", "fil": "Fil"},
-  "en": {"navn": ["en"], "dag": "%d %s", "tiaar": "%ds", "aarhundre": "%ds", "aartusen": "millennium %d", "fKr": "BC", "fil": "File"}
+  "nb": {"navn": ["nb", "no", "nn"], "dag": "%d. %s", "tiaar": "%d-årene", "aarhundre": "%d-tallet", "aartusen": "%d. årtusen", "fKr": "f.Kr.", "fil": "Fil", "julianskSkille": "1700-03-01"},
+  "nn": {"navn": ["nn", "no", "nb"], "dag": "%d. %s", "tiaar": "%d-åra", "aarhundre": "%d-talet", "aartusen": "%d. årtusen", "fKr": "f.Kr.", "fil": "Fil", "julianskSkille": "1700-03-01"},
+  "en": {"navn": ["en"], "dag": "%d %s", "tiaar": "%ds", "aarhundre": "%ds", "aartusen": "millennium %d", "fKr": "BC", "fil": "File", "julianskSkille": "1582-10-15"}
 }

@@ -21,7 +21,6 @@ local i18n = mw.loadJsonData('Modul:WikidataKjerne/data/i18n.json')
 
 local STANDARD_DATASIDE = 'Mal:Ordførerliste/data'
 local KATEGORI = i18n.kategorier.ordforerlisteMangler
-local SITTENDE_BAKGRUNN = 'rgba(0, 160, 0, 0.12)' -- fungerer i både lys og mørk modus
 local KJOENN = {
 	Q6581097 = '<span title="mann">♂</span>',
 	Q6581072 = '<span title="kvinne">♀</span>',
@@ -63,7 +62,7 @@ local function erDoed(qid)
 end
 
 local function antatt(aar, grunn)
-	return '<span style="border-bottom:1px dotted" title="Sluttår mangler i Wikidata; antatt ut fra '
+	return '<span class="wd-antatt" title="Sluttår mangler i Wikidata; antatt ut fra '
 		.. grunn .. '">' .. aar .. '</span>'
 end
 
@@ -75,11 +74,21 @@ local function kommuneNavn(qid)
 	return kjerne.rensTekst(navn)
 end
 
+local function enhetsNavn(qid, format)
+	if format == 'kommunenavn' then return kommuneNavn(qid) end
+	return kjerne.hentLenke(qid) or qid
+end
+
 -- Formatere -------------------------------------------------------------------------------------------
 
 M.kommunenavn = function(sn)
 	local qid = kjerne.snakId(sn)
 	return qid and kommuneNavn(qid) or nil
+end
+
+M.enhetsnavn = function(sn)
+	local qid = kjerne.snakId(sn)
+	return qid and (kjerne.hentLenke(qid) or qid) or nil
 end
 
 --- «♂ <small>f. 12. mai 1944, Oslo. d. 3. mars 2020, Bergen</small>» for personen i snaken.
@@ -127,7 +136,7 @@ M.radkilder = {}
 local function idListe(s)
 	if s == nil then return nil end
 	local ut, sett = {}, {}
-	for q in s:gmatch('%S+') do
+	for q in s:gmatch('[^,%s]+') do
 		if not q:match('^Q[1-9]%d*$') then return nil end
 		if not sett[q] then sett[q] = true; table.insert(ut, q) end
 	end
@@ -155,10 +164,10 @@ local function embeter(side, kid)
 	return funnet
 end
 
---- Kommunens ordførerverv (P1313, tittel for politisk øverste leder).
-local function vervFor(kid)
+--- Embetene for enheten (f.eks. P1313 for ordførerverv, P2388 for organisasjonsledelse).
+local function vervFor(kid, pid)
 	local ut, sett = {}, {}
-	for _, st in ipairs(kjerne.hentBesteUtsagn(kid, 'P1313')) do
+	for _, st in ipairs(kjerne.hentBesteUtsagn(kid, pid)) do
 		local q = kjerne.snakId(st.mainsnak)
 		if q and not sett[q] then sett[q] = true; table.insert(ut, q) end
 	end
@@ -196,34 +205,70 @@ local function fraIndeks(sider, verv, ctx)
 	return { elementer = personer, hvor = { verdi = verv } }
 end
 
---- Personene og stillingene for kommunen, fra en dataside som ListeriaBot vedlikeholder.
--- Datasiden kan overstyres med |data= (flere sider skilles med komma i v1-formatet).
+--- Personene og stillingene for et embete eller en kommune, fra en dataside som ListeriaBot
+-- vedlikeholder eller direkte fra |elementer=.
+-- Uten rader.vervEgenskap tolkes ctx.qid direkte som selve embetet (f.eks. Q2334076).
 M.radkilder.dataside = function(ctx)
+	local raderKonf = ctx.def.rader or {}
+	local vervPid = raderKonf.vervEgenskap
+	if not vervPid and ctx.args.vervEgenskap and ctx.args.vervEgenskap:match('^P[1-9]%d*$') then
+		vervPid = ctx.args.vervEgenskap
+	end
+	local erKommune = (raderKonf.enhetsformat == 'kommunenavn')
+	local prefiks = erKommune and 'Ordførerliste: ' or 'Embetsliste: '
+
+	if ctx.args.elementer and mw.text.trim(ctx.args.elementer) ~= '' then
+		local verv = vervPid and vervFor(ctx.qid, vervPid) or { ctx.qid }
+		if #verv == 0 then
+			ctx.kategori(KATEGORI)
+			return nil, prefiks .. 'enheten mangler koblet verv (' .. vervPid .. ') på Wikidata.'
+		end
+		local personer = idListe(ctx.args.elementer)
+		if not personer then
+			return nil, prefiks .. 'ugyldig Q-ID i elementer.'
+		end
+		return { elementer = personer, hvor = { verdi = verv } }
+	end
+
 	local side, sider = ctx.args.data, nil
 	if not side then
-		for _, v in ipairs(vervFor(ctx.qid)) do
+		local verv = vervPid and vervFor(ctx.qid, vervPid) or { ctx.qid }
+		for _, v in ipairs(verv) do
 			for _, k in ipairs(samling.klassesider(v, 'P39')) do
 				if not side and samling.finnes(k) then side = k end
 			end
 		end
-		side = side or STANDARD_DATASIDE
+		if not side then
+			for _, v in ipairs(verv) do
+				local enkel = 'Mal:Wikidataindeks/v1/P39/' .. v
+				if not side and samling.finnes(enkel) then side = enkel end
+			end
+		end
+		side = side or raderKonf.standardDataside
+	end
+	if not side then
+		ctx.kategori(KATEGORI)
+		return nil, prefiks .. 'fant ingen dataside for ' .. ctx.qid .. '. Oppgi data= eller elementer=.'
 	end
 	local res, feil
 	sider = sideliste(side)
 	if erIndeks(sider[1]) then
-		local verv = vervFor(ctx.qid)
+		local verv = vervPid and vervFor(ctx.qid, vervPid) or { ctx.qid }
 		if #verv == 0 then
-			feil = 'kommunen mangler ordførerverv (P1313) på Wikidata'
+			feil = erKommune and 'kommunen mangler ordførerverv (P1313) på Wikidata'
+				or ('enheten mangler koblet verv (' .. vervPid .. ') på Wikidata')
 		else
 			res, feil = fraIndeks(sider, verv, ctx)
 		end
-	else
+	elseif raderKonf.standardDataside then
 		res, feil = embeter(side, ctx.qid)
+	else
+		feil = 'fant ikke lesbar Wikidataindeks v1 på ' .. side
 	end
 	if res then return res end
 	ctx.kategori(KATEGORI)
-	if feil then return nil, 'Ordførerliste: ' .. kjerne.rensTekst(feil) .. '.' end
-	return nil, 'Ordførerliste: ingen ordførerdata for ' .. ctx.qid .. ' – leste [[' .. side .. ']]'
+	if feil then return nil, prefiks .. kjerne.rensTekst(feil) .. '.' end
+	return nil, prefiks .. 'ingen data for ' .. ctx.qid .. ' – leste [[' .. side .. ']]'
 end
 
 -- Behandlere ------------------------------------------------------------------------------------------
@@ -262,6 +307,10 @@ end
 -- Radene kommer sortert etter startdato (P580) fra motoren; rader uten startdato kommer sist.
 M.behandlere.perioder = function(rader, ctx)
 	local kid = ctx.qid
+	local raderKonf = ctx.def.rader or {}
+	local erKommune = (raderKonf.enhetsformat == 'kommunenavn')
+	local antaSlutt = (raderKonf.antaSlutt ~= false)
+	local enhet = function(q) return enhetsNavn(q, raderKonf.enhetsformat) end
 	local daterte, udaterte = {}, {}
 	for _, r in ipairs(rader) do
 		local perioden = {
@@ -269,6 +318,7 @@ M.behandlere.perioder = function(rader, ctx)
 			start = kjerne.kvalifikatorVerdi(r.utsagn, 'P580'),
 			slutt = kjerne.kvalifikatorVerdi(r.utsagn, 'P582'),
 			partier = partierFor(r, ctx.krevKilde), antall = 1,
+			utsagnListe = { r.utsagn },
 		}
 		if aarAv(perioden.start) then table.insert(daterte, perioden) else table.insert(udaterte, perioden) end
 	end
@@ -281,6 +331,7 @@ M.behandlere.perioder = function(rader, ctx)
 		if forrige and forrige.qid == t.qid and ts and (not fs or ts - fs <= 1) then
 			forrige.slutt = t.slutt
 			forrige.antall = forrige.antall + 1
+			table.insert(forrige.utsagnListe, t.rad.utsagn)
 			leggTilPartier(forrige.partier, t.partier)
 		else
 			table.insert(samlet, t)
@@ -290,6 +341,7 @@ M.behandlere.perioder = function(rader, ctx)
 	local enkle, perPerson = {}, {}
 	for _, t in ipairs(udaterte) do
 		if perPerson[t.qid] then
+			table.insert(perPerson[t.qid].utsagnListe, t.rad.utsagn)
 			leggTilPartier(perPerson[t.qid].partier, t.partier)
 		else
 			perPerson[t.qid] = t
@@ -313,20 +365,39 @@ M.behandlere.perioder = function(rader, ctx)
 	local ut = {}
 	local opprettet = aarTekst(besteVerdi(kid, 'P571', ctx.krevKilde))
 	if opprettet then
-		table.insert(ut, { merknad = kommuneNavn(kid) .. ' ble opprettet ' .. opprettet })
+		table.insert(ut, { merknad = enhet(kid) .. ' ble opprettet ' .. opprettet })
+	end
+
+	-- Tidsmerknader fra |merknader= (f.eks. «1941–1945: NS-oppnevnt ordfører»)
+	local tidsmerknader = {}
+	for _, tm in ipairs(ctx.tidsmerknader or {}) do table.insert(tidsmerknader, tm) end
+	table.sort(tidsmerknader, function(a, b) return (a.aar or 0) < (b.aar or 0) end)
+	local tmIdx = 1
+	local function skytInnTidsmerknader(forAar)
+		while tidsmerknader[tmIdx] and (not forAar or (tidsmerknader[tmIdx].aar or 0) <= forAar) do
+			local tm = tidsmerknader[tmIdx]
+			table.insert(ut, { merknad = tm.periode .. ': ' .. tm.tekst })
+			tmIdx = tmIdx + 1
+		end
 	end
 
 	local function rad(t, periode, sittende)
 		local r = t.rad
 		r.felt.periode = periode
 		r.felt.parti = partiFelt(t.partier)
-		if sittende then r.css = { ['background-color'] = SITTENDE_BAKGRUNN } end
+		if ctx.merknader then
+			local startAar = aarAv(t.start)
+			r.felt.merknad = ctx.merknader.hent(r, startAar and tostring(startAar) or nil, t.utsagnListe)
+		end
+		if sittende then r.klasse = 'wd-rad-sittende' end
 		table.insert(ut, r)
 	end
 
 	for i, t in ipairs(samlet) do
+		local denneStart = aarAv(t.start)
+		if denneStart then skytInnTidsmerknader(denneStart - 1) end
 		if i > 1 then
-			local forrigeSlutt, denneStart = aarAv(samlet[i - 1].slutt), aarAv(t.start)
+			local forrigeSlutt = aarAv(samlet[i - 1].slutt)
 			if forrigeSlutt and denneStart and denneStart - forrigeSlutt > 1 then
 				mangler = true
 				table.insert(ut, { merknad = 'Mangler opplysninger i Wikidata (' .. forrigeSlutt .. '–' .. denneStart .. ')' })
@@ -337,7 +408,10 @@ M.behandlere.perioder = function(rader, ctx)
 		if not e then
 			local neste = samlet[i + 1]
 			local doedsaar = erDoed(t.qid) and aarAv(besteVerdi(t.qid, 'P570', ctx.krevKilde)) or nil
-			if neste then
+			if not antaSlutt then
+				e = '?'
+				mangler = true
+			elseif neste then
 				local nesteStart = aarAv(neste.start)
 				-- Perioden kan ikke ha vart lenger enn personen levde
 				if doedsaar and nesteStart and doedsaar < nesteStart then
@@ -349,8 +423,7 @@ M.behandlere.perioder = function(rader, ctx)
 				e = '?'
 				mangler = true
 			elseif opploest then
-				-- En ordfører i en avviklet kommune er ikke sittende
-				e = antattUtFra(opploest, 'at kommunen ble avviklet')
+				e = antattUtFra(opploest, erKommune and 'at kommunen ble avviklet' or 'at embetet ble avviklet')
 			else
 				e, sittende = '', true
 			end
@@ -361,6 +434,7 @@ M.behandlere.perioder = function(rader, ctx)
 		end
 		rad(t, periode, sittende)
 	end
+	skytInnTidsmerknader(nil)
 	for _, t in ipairs(enkle) do
 		mangler = true
 		rad(t, '?', false)
@@ -369,9 +443,9 @@ M.behandlere.perioder = function(rader, ctx)
 	if opploest then
 		local erstatning = kjerne.snakId((utvalg.foerste(kid, 'P1366', ctx.krevKilde) or {}).mainsnak)
 		if erstatning then
-			table.insert(ut, { merknad = kommuneNavn(kid) .. ' ble erstattet av ' .. kommuneNavn(erstatning) .. ' i ' .. opploest })
+			table.insert(ut, { merknad = enhet(kid) .. ' ble erstattet av ' .. enhet(erstatning) .. ' i ' .. opploest })
 		else
-			table.insert(ut, { merknad = kommuneNavn(kid) .. ' ble oppløst i ' .. opploest })
+			table.insert(ut, { merknad = enhet(kid) .. ' ble oppløst i ' .. opploest })
 		end
 	end
 

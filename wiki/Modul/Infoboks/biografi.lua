@@ -5,6 +5,7 @@ local person = require('Modul:Infoboks/felles/person')
 return {
 	klasse = 'biografi',
 	malNavn = 'Infoboks biografi',
+	-- blpKrevKilde = true kan aktiveres her når det er oppnådd konsensus på no.wikipedia.org.
 	bilde = {
 		param = { 'bilde', 'bilde_av' },
 		property = 'P18',

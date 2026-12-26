@@ -1,0 +1,236 @@
+/* Modul:Tabell/styles.css
+ * Felles TemplateStyles for Modul:Tabell/*, Modul:Medaljer og Modul:Etterfølgerboks.
+ * Følger Wikimedia Codex design tokens med full støtte for lys og mørk modus.
+ * Unngår var() i border-color/margin/padding (godtas ikke av css-sanitizer).
+ */
+
+.wd-tabell {
+	border-collapse: collapse;
+	line-height: 1.45;
+}
+
+.wd-tabell > caption {
+	font-weight: bold;
+	text-align: left;
+	padding-bottom: 0.35em;
+}
+
+.wd-tabell > thead > tr > th,
+.wd-tabell > tbody > tr > th,
+.wd-tabell > tr > th,
+.wd-tabell > thead > tr > td,
+.wd-tabell > tbody > tr > td,
+.wd-tabell > tr > td {
+	padding: 0.35em 0.6em;
+	vertical-align: top;
+}
+
+.wd-tall,
+.wd-periode {
+	font-variant-numeric: tabular-nums;
+}
+
+.wd-periode {
+	white-space: nowrap;
+}
+
+.wd-tabell-fotnote {
+	font-size: 85%;
+	color: var(--color-subtle, #54595d);
+	margin-top: 0.3em;
+}
+
+.wd-merknad-celle {
+	max-width: 24em;
+	line-height: 1.4;
+}
+
+.wd-antatt {
+	border-bottom: 1px dotted currentColor;
+	cursor: help;
+}
+
+/* Merknads-, opprettelses- og hullrader */
+.wd-rad-merknad > td {
+	text-align: center;
+	font-style: italic;
+	color: var(--color-subtle, #54595d);
+	background-color: var(--background-color-neutral-subtle, #f8f9fa);
+}
+
+/* Sittende innehaver av embete */
+.wd-rad-sittende > td,
+.wd-rad-sittende > th {
+	background-color: rgba(0, 160, 0, 0.12);
+}
+
+/* Medaljefarger med høy kontrast i både lys og mørk modus */
+.wd-rad-gull > td,
+.wd-rad-gull > th {
+	background-color: #fef3c7;
+	color: #202122;
+}
+
+.wd-rad-solv > td,
+.wd-rad-solv > th {
+	background-color: #e6e6e6;
+	color: #202122;
+}
+
+.wd-rad-bronse > td,
+.wd-rad-bronse > th {
+	background-color: #f0d2b0;
+	color: #202122;
+}
+
+/* Lenker inne i lyse medaljerader må beholde mørk kontrast i nattmodus */
+.wd-rad-gull a,
+.wd-rad-solv a,
+.wd-rad-bronse a {
+	color: #0645ad;
+}
+
+/* Etterfølgerboks */
+.wd-etterfolger {
+	width: 100%;
+	max-width: 56em;
+	margin: 1em auto;
+	font-size: 92%;
+}
+
+.wd-etterfolger > tbody > tr > th,
+.wd-etterfolger > tr > th {
+	text-align: center;
+	background-color: var(--background-color-interactive, #eaecf0);
+	color: var(--color-base, #202122);
+}
+
+.wd-etterfolger-forgjenger {
+	width: 30%;
+	text-align: right;
+	vertical-align: middle;
+}
+
+.wd-etterfolger-embete {
+	width: 40%;
+	text-align: center;
+	vertical-align: middle;
+}
+
+.wd-etterfolger-etterfolger {
+	width: 30%;
+	text-align: left;
+	vertical-align: middle;
+}
+
+.wd-etterfolger-periode {
+	display: block;
+	font-size: 90%;
+	color: var(--color-subtle, #54595d);
+	font-variant-numeric: tabular-nums;
+}
+
+.wd-etterfolger-merknad {
+	display: block;
+	font-size: 88%;
+	font-style: italic;
+	color: var(--color-subtle, #54595d);
+}
+
+/* Eksplisitt støtte for Wikimedia nattmodus (Vector 2022 & Minerva) */
+@media screen {
+	html.skin-theme-clientpref-night .wd-tabell-fotnote,
+	html.skin-theme-clientpref-night .wd-etterfolger-periode,
+	html.skin-theme-clientpref-night .wd-etterfolger-merknad {
+		color: var(--color-subtle, #a2a9b1);
+	}
+	html.skin-theme-clientpref-night .wd-rad-merknad > td {
+		color: var(--color-subtle, #a2a9b1);
+		background-color: var(--background-color-neutral-subtle, #202122);
+	}
+	html.skin-theme-clientpref-night .wd-rad-sittende > td,
+	html.skin-theme-clientpref-night .wd-rad-sittende > th {
+		background-color: rgba(40, 200, 90, 0.18);
+	}
+	html.skin-theme-clientpref-night .wd-rad-gull > td,
+	html.skin-theme-clientpref-night .wd-rad-gull > th {
+		background-color: #4a3b10;
+		color: #f8f9fa;
+	}
+	html.skin-theme-clientpref-night .wd-rad-solv > td,
+	html.skin-theme-clientpref-night .wd-rad-solv > th {
+		background-color: #36393f;
+		color: #f8f9fa;
+	}
+	html.skin-theme-clientpref-night .wd-rad-bronse > td,
+	html.skin-theme-clientpref-night .wd-rad-bronse > th {
+		background-color: #4a2e1a;
+		color: #f8f9fa;
+	}
+	html.skin-theme-clientpref-night .wd-rad-gull a,
+	html.skin-theme-clientpref-night .wd-rad-solv a,
+	html.skin-theme-clientpref-night .wd-rad-bronse a {
+		color: #88a3e8;
+	}
+	html.skin-theme-clientpref-night .wd-etterfolger > tbody > tr > th,
+	html.skin-theme-clientpref-night .wd-etterfolger > tr > th {
+		background-color: var(--background-color-interactive, #2c2f33);
+		color: var(--color-base, #eaecf0);
+	}
+}
+
+@media screen and (prefers-color-scheme: dark) {
+	html.skin-theme-clientpref-os .wd-tabell-fotnote,
+	html.skin-theme-clientpref-os .wd-etterfolger-periode,
+	html.skin-theme-clientpref-os .wd-etterfolger-merknad {
+		color: var(--color-subtle, #a2a9b1);
+	}
+	html.skin-theme-clientpref-os .wd-rad-merknad > td {
+		color: var(--color-subtle, #a2a9b1);
+		background-color: var(--background-color-neutral-subtle, #202122);
+	}
+	html.skin-theme-clientpref-os .wd-rad-sittende > td,
+	html.skin-theme-clientpref-os .wd-rad-sittende > th {
+		background-color: rgba(40, 200, 90, 0.18);
+	}
+	html.skin-theme-clientpref-os .wd-rad-gull > td,
+	html.skin-theme-clientpref-os .wd-rad-gull > th {
+		background-color: #4a3b10;
+		color: #f8f9fa;
+	}
+	html.skin-theme-clientpref-os .wd-rad-solv > td,
+	html.skin-theme-clientpref-os .wd-rad-solv > th {
+		background-color: #36393f;
+		color: #f8f9fa;
+	}
+	html.skin-theme-clientpref-os .wd-rad-bronse > td,
+	html.skin-theme-clientpref-os .wd-rad-bronse > th {
+		background-color: #4a2e1a;
+		color: #f8f9fa;
+	}
+	html.skin-theme-clientpref-os .wd-rad-gull a,
+	html.skin-theme-clientpref-os .wd-rad-solv a,
+	html.skin-theme-clientpref-os .wd-rad-bronse a {
+		color: #88a3e8;
+	}
+	html.skin-theme-clientpref-os .wd-etterfolger > tbody > tr > th,
+	html.skin-theme-clientpref-os .wd-etterfolger > tr > th {
+		background-color: var(--background-color-interactive, #2c2f33);
+		color: var(--color-base, #eaecf0);
+	}
+}
+
+/* Responsiv mobilvisning (< 640 px) */
+@media screen and (max-width: 639px) {
+	.wd-tabell > thead > tr > th,
+	.wd-tabell > tbody > tr > th,
+	.wd-tabell > tr > th,
+	.wd-tabell > thead > tr > td,
+	.wd-tabell > tbody > tr > td,
+	.wd-tabell > tr > td {
+		padding: 0.25em 0.4em;
+	}
+	.wd-merknad-celle {
+		max-width: none;
+	}
+}

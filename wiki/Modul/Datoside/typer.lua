@@ -49,6 +49,13 @@ return {
 		Q178561 = 'hendelse',   -- slag
 		Q198 = 'hendelse',      -- krig
 		Q40231 = 'hendelse',    -- valg
+		Q3839081 = 'hendelse',  -- katastrofe
+		Q171558 = 'hendelse',   -- ulykke
+		Q906512 = 'hendelse',   -- skipsforlis
+		Q744913 = 'hendelse',   -- flyulykke
+		Q131569 = 'hendelse',   -- traktat
+		Q7748 = 'hendelse',     -- lov
+		Q43109 = 'hendelse',    -- folkeavstemning
 
 		-- Organisasjoner
 		Q43229 = 'organisasjon',  -- organisasjon
@@ -70,6 +77,8 @@ return {
 		Q482994 = 'verk',   -- album
 		Q7366 = 'verk',     -- sang
 		Q15416 = 'verk',    -- TV-program
+		Q7889 = 'verk',     -- videospill
+		Q207628 = 'verk',   -- musikalsk komposisjon
 
 		-- Elementer uten P31 (reserveverdien i spørringen)
 		Q35120 = 'annet',
@@ -81,6 +90,7 @@ return {
 		P569 = 'ble født',
 		P570 = 'døde',
 		P571 = 'ble opprettet',
+		P575 = 'ble oppdaget',
 		P576 = 'ble avviklet',
 		P580 = 'startet',
 		P582 = 'ble avsluttet',

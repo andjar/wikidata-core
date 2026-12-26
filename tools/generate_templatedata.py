@@ -169,12 +169,12 @@ def main() -> int:
         (
             "Befolkning",
             ROOT / "wiki" / "Mal" / "Befolkning.wikitext",
-            "<!-- Mal:Befolkning -->\n{{#invoke:Befolkning|vis}}<noinclude>{{Dokumentasjon}}</noinclude>\n\n<!-- Mal:Befolkning/dok -->\n",
+            "<!-- Mal:Befolkning -->\n{{#invoke:Wikidatatekst|befolkning}}<noinclude>{{Dokumentasjon}}</noinclude>\n\n<!-- Mal:Befolkning/dok -->\n",
         ),
         (
             "Wikidata-kilde",
             ROOT / "wiki" / "Mal" / "Wikidata-kilde.wikitext",
-            "<!-- Mal:Wikidata-kilde -->\n{{#invoke:Befolkning|kilde}}<noinclude>{{Dokumentasjon}}</noinclude>\n\n<!-- Mal:Wikidata-kilde/dok -->\n",
+            "<!-- Mal:Wikidata-kilde -->\n{{#invoke:Wikidatatekst|kilde}}<noinclude>{{Dokumentasjon}}</noinclude>\n\n<!-- Mal:Wikidata-kilde/dok -->\n",
         ),
     ]
     for name, path, header in prose_specs:

@@ -17,8 +17,8 @@ return {
 		  reserve = { verdi = DNF.verdi, format = 'merke', tekst = '–' } },
 		{ id = 'nasjon', overskrift = 'Nasjon', verdi = { kvalifikator = 'P1268' }, format = 'nasjon', justering = 'venstre' },
 		{ id = 'utøver', overskrift = 'Utøver', verdi = { hoved = true }, format = 'lenke', justering = 'venstre' },
-		{ id = 'tid', overskrift = 'Tid', verdi = { kvalifikator = 'P2781' }, format = 'tid', reserve = DNF },
+		{ id = 'tid', overskrift = 'Tid', verdi = { kvalifikator = 'P2781' }, format = 'tid', reserve = DNF, klasse = 'wd-tall' },
 		{ id = 'merknad', overskrift = 'Merknad', verdi = { kvalifikator = 'P1552', velg = 'alle' }, format = 'merke',
-		  skille = ' ', kilder = true },
+		  skille = ' ', kilder = true, merknader = true },
 	},
 }

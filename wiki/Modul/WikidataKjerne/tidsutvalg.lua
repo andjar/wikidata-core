@@ -39,18 +39,27 @@ function p.les(regel, args)
 end
 
 -- Første og siste mulige dag. «2020» kan bety hvilken som helst dag i 2020.
-local function datogrenser(v)
-	if type(v) ~= 'table' or (v.calendarmodel and not tostring(v.calendarmodel):match('/Q1985727$'))
-		or (v.before or 0) ~= 0 or (v.after or 0) ~= 0 then return nil end
+local function datogrenser(v, godtaJuliansk)
+	if type(v) ~= 'table' or (v.before or 0) ~= 0 or (v.after or 0) ~= 0 then return nil end
+	local erJuliansk = false
+	if v.calendarmodel then
+		local cal = tostring(v.calendarmodel)
+		if cal:match('/Q1985786$') then
+			if not godtaJuliansk then return nil end
+			erJuliansk = true
+		elseif not cal:match('/Q1985727$') then
+			return nil
+		end
+	end
 	local d = dato.parsTid(v)
 	if not d or d.fKr or d.aar < 1 or d.aar > 9999 or d.presisjon < 9 then return nil end
 	local aar = d.aar * 10000
-	if d.presisjon == 9 then return aar + 101, aar + 1231 end
+	if d.presisjon == 9 then return aar + 101, aar + 1231, erJuliansk end
 	if d.presisjon == 10 then
 		local m = aar + d.maaned * 100
-		return m + 1, m + dato.dagerIMaaned(d.aar, d.maaned)
+		return m + 1, m + dato.dagerIMaaned(d.aar, d.maaned, erJuliansk), erJuliansk
 	end
-	return d.sortTall, d.sortTall
+	return d.sortTall, d.sortTall, erJuliansk
 end
 
 local function grenser(st, pid)
@@ -61,13 +70,15 @@ end
 
 --- Finn dagen i hovedverdien eller blant kvalifikatorene. Flere like datoer
 -- på samme utsagn gir ett treff. Behold verdien som faktisk traff.
-function p.hendelse(st, kvalifikator, dag)
+-- Med opt.godtaJuliansk godtas også julianske datoer (Q1985786) og 3. returverdi er true for juliansk.
+function p.hendelse(st, kvalifikator, dag, opt)
+	local godtaJuliansk = opt and opt.godtaJuliansk == true
 	local verdier = kvalifikator and snak.kvalifikatorer(st, kvalifikator) or { st.mainsnak }
 	local usikker = false
 	for _, sn in ipairs(verdier) do
 		local v = snak.verdi(sn)
-		local a, b = datogrenser(v)
-		if a == dag and b == dag then return true, v end
+		local a, b, erJul = datogrenser(v, godtaJuliansk)
+		if a == dag and b == dag then return true, v, erJul end
 		if not a or (a <= dag and b >= dag) then usikker = true end
 	end
 	if usikker then return nil end

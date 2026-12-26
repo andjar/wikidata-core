@@ -183,4 +183,4 @@ Prøv først å lagre denne eksempelraden fra boten på «Bruker:Eksempel/Lag».
 
 Bytt ut `elementer=Q11571` i det første eksemplet med `data=Bruker:Eksempel/Lag`. Sjekk at du får samme spiller, periode og kilder.
 
-Når boten kan kjøre, følger du [oppskriften for lag](indeksformat.md#sett-opp-en-side-for-listeriabot). Etter første oppdatering kan du prøve `{{Lagspillere|qid=Q18656|dato=2021-12-01}}`. Malen finner listen på `Mal:Wikidataindeks/v1/P54/Q18656/2021-12-01`. Bruk en egen liste for hver dato. En liste for én dag kan mangle spillere fra andre perioder.
+Når boten kan kjøre, følger du [oppskriften for lag](indeksformat.md#sett-opp-en-side-for-listeriabot). Etter første oppdatering kan du prøve `{{Lagspillere|qid=Q18656|dato=2021-12-01}}`. Malen finner listen på `Mal:Wikidataindeks/v1/P54/Q18656` (eller en felles klasseside). Samme side kan brukes for ulike datoer fordi Lua filtrerer periodene mot Wikidata.

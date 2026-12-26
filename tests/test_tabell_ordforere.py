@@ -50,13 +50,17 @@ def _celler(html: str):
     """Caption, rows (sitting marker + cell text + party colour) and what follows the table."""
     rader = []
     for attrs, tr in re.findall(r"<tr([^>]*)>(.*?)</tr>", html, re.S):
-        rad = ["SITTENDE" if "rgba(0, 160, 0" in attrs else ""]
+        rad = ["SITTENDE" if ("rgba(0, 160, 0" in attrs or "wd-rad-sittende" in attrs) else ""]
         for tdattrs, td in re.findall(r"<td([^>]*)>(.*?)</td>", tr, re.S):
             farge = re.search(r"border-left:\s*5px solid (#\w+)", tdattrs)
             rad.append(_norm(td) + ("{" + farge.group(1) + "}" if farge else ""))
         rader.append(rad)
     cap = re.search(r"<caption>(.*?)</caption>", html)
     return (_norm(cap.group(1)) if cap else None), rader, re.sub(r".*</table>", "", html, flags=re.S)
+
+
+def _norm_rest(s: str) -> str:
+    return s.replace('class="wd-tabell-fotnote"', 'style="font-size:85%"').replace('style="font-size:85%;"', 'style="font-size:85%"')
 
 
 KOMMUNER = ["Q499575", "Q112855", "Q56869"]
@@ -80,8 +84,8 @@ def test_ny_tabell_som_live_bortsett_fra_rettelsene(kid):
         # Sjur Olsen Hatlemark (d. 1859) kan ikke ha sittet til 1922: sluttåret antas ut fra dødsåret
         assert [(i, a[2], b[2]) for i, a, b in avvik] == [(0,
             '1837–<span style="border-bottom:1px dotted" title="Sluttår mangler i Wikidata; antatt ut fra neste periode">1922</span>',
-            '1837–<span style="border-bottom:1px dotted" title="Sluttår mangler i Wikidata; antatt ut fra dødsåret">1859</span>')]
-        assert rest == live_rest.replace("ut fra neste periode.", "ut fra dødsåret.")
+            '1837–<span class="wd-antatt" title="Sluttår mangler i Wikidata; antatt ut fra dødsåret">1859</span>')]
+        assert _norm_rest(rest) == _norm_rest(live_rest.replace("ut fra neste periode.", "ut fra dødsåret."))
     elif kid == "Q56869":
         # Asker (bygd) ble avviklet i 2019: Lene Conradi er ikke sittende ordfører i den kommunen
         (i, a, b), = avvik
@@ -89,7 +93,7 @@ def test_ny_tabell_som_live_bortsett_fra_rettelsene(kid):
         assert b[2].startswith("2007–<span") and "kommunen ble avviklet" in b[2] and b[2].endswith(">2019</span>")
         assert a[1:2] + a[3:] == b[1:2] + b[3:]
     else:
-        assert avvik == [] and rest == live_rest
+        assert avvik == [] and _norm_rest(rest) == _norm_rest(live_rest)
     assert env.warnings == []
     assert not any(a == "X" for _, a in env.store.entity_usage)
 
@@ -101,7 +105,7 @@ def test_ukjent_dodsdato_er_ikke_sittende():
     out, _ = _kjor("Q112855", store=store)
     orig, _ = _kjor("Q112855", ny=False, store=store)
     assert "rgba(0, 160, 0" in orig                       # Modul:Ordførerliste viste henne som sittende
-    assert "rgba(0, 160, 0" not in out
+    assert "wd-rad-sittende" not in out
     assert "2023–?" in out
 
 
@@ -113,7 +117,7 @@ def test_rediger_og_tittel_kan_slaas_av():
 
 def test_kommune_uten_data_gir_feilmelding_og_kategori():
     out, _ = _kjor("Q1")
-    assert out.startswith('<span class="error">Ordførerliste: ingen ordførerdata for Q1 – leste [[Mal:Ordførerliste/data]]')
+    assert out.startswith('<span class="error">Ordførerliste: ingen data for Q1 – leste [[Mal:Ordførerliste/data]]')
     assert out.endswith("[[Kategori:Ordførerlister med mangler i Wikidata]]")
 
 

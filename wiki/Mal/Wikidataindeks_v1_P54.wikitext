@@ -1,32 +1,20 @@
 {{Wikidata list
-|sparql=SELECT ?item ?gruppe ?type ?egenskap ?tidsregel ?dato (COUNT(DISTINCT ?par) AS ?antall)
+|sparql=SELECT ?item ?gruppe ?type ?egenskap (COUNT(DISTINCT ?par) AS ?antall)
   (GROUP_CONCAT(DISTINCT COALESCE(?par, ""); separator=" ") AS ?liste)
 WHERE {
-  BIND(wd:{{SUBPAGENAME:{{NAMESPACE}}:{{BASEPAGENAME}}}} AS ?item)
+  BIND(wd:{{SUBPAGENAME}} AS ?item)
   BIND(STRAFTER(STR(?item), "entity/") AS ?gruppe)
   BIND("relasjon" AS ?type)
   BIND("P54" AS ?egenskap)
-  BIND("på_dato" AS ?tidsregel)
-  BIND("{{SUBPAGENAME}}" AS ?dato)
-  BIND(?dato AS ?fra)
-  BIND(?dato AS ?til)
-  BIND(xsd:dateTime(CONCAT(?fra, "T00:00:00Z")) AS ?forste)
-  BIND(xsd:dateTime(CONCAT(?til, "T23:59:59Z")) AS ?siste)
   OPTIONAL {
-    ?utsagn ps:P54 wd:{{SUBPAGENAME:{{NAMESPACE}}:{{BASEPAGENAME}}}} .
+    ?utsagn ps:P54 wd:{{SUBPAGENAME}} .
     ?x p:P54 ?utsagn .
-    ?utsagn pqv:P580 ?a ; pqv:P582 ?b .
-    ?a wikibase:timeValue ?start ; wikibase:timePrecision ?sp ; wikibase:timeCalendarModel wd:Q1985727 .
-    ?b wikibase:timeValue ?slutt ; wikibase:timePrecision ?ep ; wikibase:timeCalendarModel wd:Q1985727 .
     FILTER NOT EXISTS { ?utsagn wikibase:rank wikibase:DeprecatedRank }
-    FILTER(?sp >= 9 && ?ep >= 9)
-    FILTER(?start <= ?siste || (?sp < 11 && YEAR(?start) = YEAR(?siste)))
-    FILTER(?slutt >= ?forste || (?ep < 11 && YEAR(?slutt) = YEAR(?forste)))
     BIND(CONCAT(STRAFTER(STR(?x), "entity/"), "@P54") AS ?par)
   }
 }
-GROUP BY ?item ?gruppe ?type ?egenskap ?tidsregel ?dato
-|columns=?gruppe:gruppe,?type:type,?egenskap:egenskap,?tidsregel:tidsregel,?dato:dato,?antall:antall,?liste:liste
+GROUP BY ?item ?gruppe ?type ?egenskap
+|columns=?gruppe:gruppe,?type:type,?egenskap:egenskap,?antall:antall,?liste:liste
 |row_template=Wikidataindeks/v1
 |skip_table=true
 |freq=7

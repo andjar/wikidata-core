@@ -119,6 +119,10 @@ local function tryggUri(url)
 	return nil
 end
 
+local function erGyldigHttpUrl(url)
+	return type(url) == 'string' and url:match('^https?://%S') ~= nil
+end
+
 local function erWikimediaUrl(url)
 	if not url then return false end
 	local uri = tryggUri(url)
@@ -141,12 +145,12 @@ local function domeneScore(url)
 	local host = uri and uri.host and uri.host:lower() or ''
 	if host == '' then return scoreKonf.standardScore end
 	host = host:gsub('^www%.', '')
-	if scoreKonf.domeneScore[host] then
-		return scoreKonf.domeneScore[host]
-	end
-	local tld = host:match('%.([^%.]+)$')
-	if tld and scoreKonf.domeneScore[tld] then
-		return scoreKonf.domeneScore[tld]
+	local cur = host
+	while cur and cur ~= '' do
+		if scoreKonf.domeneScore[cur] then
+			return scoreKonf.domeneScore[cur]
+		end
+		cur = cur:match('^[^%.]+%.(.+)$')
 	end
 	return scoreKonf.standardScore
 end
@@ -258,7 +262,7 @@ local function hentDirekteUrlMal(pid)
 	for _, s in ipairs(kjerne.hentAlleUtsagn(pid, 'P1630')) do
 		local sv = kjerne.lesSnakVerdi(s.mainsnak)
 		if sv.snaktype == 'value' and type(sv.verdi) == 'string' and sv.verdi:find('%$1') then
-			local erToolforge = sv.verdi:find('toolforge%.org', 1, true) ~= nil
+			local erToolforge = sv.verdi:find('toolforge.org', 1, true) ~= nil
 			if s.rank == 'preferred' then
 				if not erToolforge and not prefDir then prefDir = sv.verdi end
 				if not prefAny then prefAny = sv.verdi end
@@ -402,7 +406,7 @@ local function erEkskludertReferanse(ref)
 
 	-- Sjekk om P248 er en ekskludert meta-aggregator (f.eks. VIAF) uten annen gyldig kilde
 	local verkQid = lesFoersteId(snaks, 'P248')
-	if verkQid and EKSKLUDER_ENHETER[verkQid] and not url then
+	if verkQid and EKSKLUDER_ENHETER[verkQid] and not (url and erGyldigHttpUrl(url)) then
 		local _, aut = finnBesteAutoritet(snaks, ref)
 		if not aut then
 			return true
@@ -420,6 +424,7 @@ function p.beregnScore(ref)
 	end
 	local snaks = ref.snaks
 	local url = lesFoersteStreng(snaks, 'P854')
+	if url and not erGyldigHttpUrl(url) then url = nil end
 	local verkQid = lesFoersteId(snaks, 'P248')
 	local _, aut = finnBesteAutoritet(snaks, ref)
 
@@ -513,6 +518,7 @@ function p.byggSitat(ref, opt)
 	opt = opt or {}
 
 	local url = lesFoersteStreng(snaks, 'P854')
+	if url and not erGyldigHttpUrl(url) then url = nil end
 	local verkQid = lesFoersteId(snaks, 'P248')
 	if verkQid and EKSKLUDER_ENHETER[verkQid] then verkQid = nil end
 
@@ -522,6 +528,9 @@ function p.byggSitat(ref, opt)
 	local datoTid = lesFoersteTid(snaks, 'P577')
 	local besoktTid = lesFoersteTid(snaks, 'P813')
 	local arkivUrl = lesFoersteStreng(snaks, 'P1065')
+	if arkivUrl and (not erGyldigHttpUrl(arkivUrl) or erWikimediaUrl(arkivUrl)) then
+		arkivUrl = nil
+	end
 	local arkivTid = lesFoersteTid(snaks, 'P2960')
 	local spraakQid = lesFoersteId(snaks, 'P407')
 
@@ -589,40 +598,42 @@ function p.byggSitat(ref, opt)
 	-- Lag en lenke fra den eksterne ID-en og lenkemønsteret.
 	local _, aut, autId = finnBesteAutoritet(snaks, ref)
 	if aut and autId then
-		local effVerkMeta = (not verkMeta and aut.verkQid) and hentVerkGrunndata(aut.verkQid) or verkMeta
-		local autVerkNavn = (effVerkMeta and effVerkMeta.tittel) or nil
-		if not autVerkNavn then
-			local lbl = kjerne.hentEtikettRen(aut.pid)
-			if lbl then
-				lbl = lbl:gsub('%s*%-?[Ii][Dd]$', ''):gsub('%s+[Ii][Dd]%-nummer$', '')
-				autVerkNavn = rensWikitext(lbl)
-			end
-			autVerkNavn = autVerkNavn or aut.pid
-		end
 		local syntUrl = kjerne.formaterMal(aut.urlMal, urlEncodeId(autId))
-		local autTittel = tittel or (opt.subjektEtikett and rensWikitext(opt.subjektEtikett)) or autVerkNavn
-		local kanonKey = 'url:' .. normaliserUrl(syntUrl)
-			.. '|s:' .. (side or '') .. '|bd:' .. (bind or '') .. '|av:' .. (avsnitt or '')
-		local sitat = sitatformat.formater({
-			type = 'web',
-			forfattere = forfattere,
-			tittel = autTittel,
-			verk = autVerkNavn,
-			utgiver = utgiver or (effVerkMeta and effVerkMeta.utgiver) or nil,
-			url = syntUrl,
-			datoVis = datoVis,
-			datoIso = datoIso,
-			besoktVis = besoktVis,
-			side = side,
-			bind = bind,
-			avsnitt = avsnitt,
-			spraakKode = spraakKode or (effVerkMeta and effVerkMeta.spraakKode) or nil,
-		}, opt)
-		return {
-			sitat = sitat,
-			kanoniskNoekkel = kanonKey,
-			erNaakenUrl = false,
-		}
+		if erGyldigHttpUrl(syntUrl) then
+			local effVerkMeta = (not verkMeta and aut.verkQid) and hentVerkGrunndata(aut.verkQid) or verkMeta
+			local autVerkNavn = (effVerkMeta and effVerkMeta.tittel) or nil
+			if not autVerkNavn then
+				local lbl = kjerne.hentEtikettRen(aut.pid)
+				if lbl then
+					lbl = lbl:gsub('%s*%-?[Ii][Dd]$', ''):gsub('%s+[Ii][Dd]%-nummer$', '')
+					autVerkNavn = rensWikitext(lbl)
+				end
+				autVerkNavn = autVerkNavn or aut.pid
+			end
+			local autTittel = tittel or (opt.subjektEtikett and rensWikitext(opt.subjektEtikett)) or autVerkNavn
+			local kanonKey = 'url:' .. normaliserUrl(syntUrl)
+				.. '|s:' .. (side or '') .. '|bd:' .. (bind or '') .. '|av:' .. (avsnitt or '')
+			local sitat = sitatformat.formater({
+				type = 'web',
+				forfattere = forfattere,
+				tittel = autTittel,
+				verk = autVerkNavn,
+				utgiver = utgiver or (effVerkMeta and effVerkMeta.utgiver) or nil,
+				url = syntUrl,
+				datoVis = datoVis,
+				datoIso = datoIso,
+				besoktVis = besoktVis,
+				side = side,
+				bind = bind,
+				avsnitt = avsnitt,
+				spraakKode = spraakKode or (effVerkMeta and effVerkMeta.spraakKode) or nil,
+			}, opt)
+			return {
+				sitat = sitat,
+				kanoniskNoekkel = kanonKey,
+				erNaakenUrl = false,
+			}
+		end
 	end
 
 	-- Vis verket (P248) med sidetall og bind hvis de finnes.
@@ -715,5 +726,9 @@ function p.lagRefTagger(frame, utsagn, opt)
 	end
 	return table.concat(tagger), navnListe
 end
+
+p.hentEgenskapMetadata = hentEgenskapMetadata
+p.urlEncodeId = urlEncodeId
+p.erGyldigHttpUrl = erGyldigHttpUrl
 
 return p

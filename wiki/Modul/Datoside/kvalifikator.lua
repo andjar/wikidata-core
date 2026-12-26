@@ -257,14 +257,16 @@ function M.render(entries, ctx, sec)
 		local text = phrase(g.cfg, g.values)
 		if #g.people == 1 then
 			local person = g.people[1]
+			local kalMerke = ctx.kalenderMerke and ctx.kalenderMerke(person.e) or ''
 			lines[#lines + 1] = '* ' .. ctx.name(person.e) .. ' ' .. text
-				.. extras(ctx, person.entries, g.cfg) .. alleKilder(ctx, person.refs) .. ctx.edit(person.e)
+				.. extras(ctx, person.entries, g.cfg) .. kalMerke .. alleKilder(ctx, person.refs) .. ctx.edit(person.e)
 		else
 			local names, onlyPeople = {}, true
 			for _, person in ipairs(g.people) do
 				if person.e.item.type ~= 'person' then onlyPeople = false end
+				local kalMerke = ctx.kalenderMerke and ctx.kalenderMerke(person.e) or ''
 				names[#names + 1] = ctx.name(person.e) .. extras(ctx, person.entries, g.cfg)
-					.. alleKilder(ctx, person.refs) .. ctx.edit(person.e)
+					.. kalMerke .. alleKilder(ctx, person.refs) .. ctx.edit(person.e)
 			end
 			if #names > maxNames then
 				lines[#lines + 1] = '* <div class="mw-collapsible mw-collapsed">' .. #names

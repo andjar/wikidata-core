@@ -24,17 +24,6 @@ local function foersteLokale(args, navneliste)
 	return nil
 end
 
-local function rensFilnavn(s, prefixPattern)
-	if not s or s == '' then return nil end
-	local r = mw.text.trim(tostring(s))
-	if prefixPattern then
-		r = r:gsub(prefixPattern, '')
-	end
-	r = r:gsub('[|%[%]\r\n]', '')
-	r = mw.text.trim(r)
-	return r ~= '' and r or nil
-end
-
 local function hentBesteTidUtsagn(qid, pid, sporing, opt)
 	opt = opt or {}
 	local grupper = utvalg.utvalg(qid, {
@@ -157,7 +146,7 @@ local function byggFodt(rad, ctx)
 	)
 
 	-- Kategorier (kun hovednavnerom, uten overstyrt qid og når aktivert; følger lokal verdi når angitt)
-	local erLevende = (qid and ctx.wikidataAktiv) and kjerne.erLevendePerson(qid, args) or false
+	local erLevende = ctx.erBLP == true
 	local leserKatOk = (ctx.leserKategorierAktiv ~= false) and ctx.erArtikkel and not ctx.harEgendefinertQid
 	if leserKatOk and kategori.erRegelAktiv('foedslerOgDoedsfall', ctx.kategoriPolicy) and not skjulDato then
 		local aar = nil
@@ -676,11 +665,17 @@ local function byggSlutt(rad, ctx)
 
 	local sig = trimVerdi(args.signatur)
 	if sig ~= 'uten' and sig ~= '-' then
-		if not sig and qid and ctx.wikidataAktiv then
+		if sig then
+			if not sig:find('%[%[') then
+				local fil = kjerne.rensFilnavn(sig)
+				sig = fil and ('[[Fil:' .. fil .. '|150px|class=skin-invert-image|alt='
+					.. mw.text.nowiki(signaturAlt(kjerne.hentEtikettRen(qid))) .. ']]') or nil
+			end
+		elseif qid and ctx.wikidataAktiv then
 			local p109 = utvalg.foerste(qid, 'P109', ctx.krevKildeAlle)
 			local sv = p109 and kjerne.lesSnakVerdi(p109.mainsnak)
 			if sv and sv.snaktype == 'value' and type(sv.verdi) == 'string' then
-				local fil = rensFilnavn(sv.verdi, '^[Ff]il%s*:%s*')
+				local fil = kjerne.rensFilnavn(sv.verdi)
 				if fil then
 					sig = '[[Fil:' .. fil .. '|150px|class=skin-invert-image|alt='
 						.. mw.text.nowiki(signaturAlt(kjerne.hentEtikettRen(qid))) .. ']]'
@@ -694,11 +689,16 @@ local function byggSlutt(rad, ctx)
 
 	local vaapen = foersteLokale(args, { 'våpenskjold', 'våpen' })
 	if vaapen ~= 'uten' and vaapen ~= '-' then
-		if not vaapen and qid and ctx.wikidataAktiv then
+		if vaapen then
+			if not vaapen:find('%[%[') then
+				local fil = kjerne.rensFilnavn(vaapen)
+				vaapen = fil and ('[[Fil:' .. fil .. '|100px|alt=Våpenskjold]]') or nil
+			end
+		elseif qid and ctx.wikidataAktiv then
 			local p94 = utvalg.foerste(qid, 'P94', ctx.krevKildeAlle)
 			local sv = p94 and kjerne.lesSnakVerdi(p94.mainsnak)
 			if sv and sv.snaktype == 'value' and type(sv.verdi) == 'string' then
-				local fil = rensFilnavn(sv.verdi, '^[Ff]il%s*:%s*')
+				local fil = kjerne.rensFilnavn(sv.verdi)
 				if fil then
 					vaapen = '[[Fil:' .. fil .. '|100px|alt=Våpenskjold]]'
 				end
@@ -711,11 +711,13 @@ local function byggSlutt(rad, ctx)
 
 	local comcat = foersteLokale(args, { 'commonscat', 'commons' })
 	if comcat ~= 'uten' and comcat ~= '-' then
-		if not comcat and qid and ctx.wikidataAktiv then
+		if comcat then
+			comcat = kjerne.rensFilnavn(comcat, { 'category', 'kategori' })
+		elseif qid and ctx.wikidataAktiv then
 			local p373 = utvalg.foerste(qid, 'P373', ctx.krevKildeAlle)
 			local sv = p373 and kjerne.lesSnakVerdi(p373.mainsnak)
 			if sv and sv.snaktype == 'value' and type(sv.verdi) == 'string' then
-				comcat = rensFilnavn(sv.verdi, '^[Cc]ategory%s*:%s*')
+				comcat = kjerne.rensFilnavn(sv.verdi, { 'category', 'kategori' })
 			end
 		end
 		if comcat then

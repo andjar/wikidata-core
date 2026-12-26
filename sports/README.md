@@ -10,7 +10,8 @@ that `Modul:SportsResults/*` + `Modul:SportsUtilities` make today.
 | Wiki page | File | Replaces |
 |---|---|---|
 | `Modul:Tabell/motor` | `wiki/Modul/Tabell/motor.lua` | generic parts of `SportsUtilities` |
-| `Modul:Tabell/format/sport` | `wiki/Modul/Tabell/format/sport.lua` | formatting parts of `SportsUtilities` (medals, flags, times, lengths, badges) |
+| `Modul:Tabell/styles.css` | `wiki/Modul/Tabell/styles.css` | shared dark-mode-safe CSS for tables, medals, and succession boxes |
+| `Modul:Tabell/format/sport` | `wiki/Modul/Tabell/format/sport.lua` | formatting parts of `SportsUtilities` (medals, flags, times, lengths, badges, `poeng`, `vind`) |
 | `Modul:Tabell/løp` | `wiki/Modul/Tabell/lop.lua` | `SportsResults/IndividueltLøp` |
 | `Modul:Tabell/stafett` | `wiki/Modul/Tabell/stafett.lua` | `SportsResults/Lagstafett` |
 | `Modul:Tabell/teknisk` | `wiki/Modul/Tabell/teknisk.lua` | `SportsResults/Lengde` |
@@ -99,8 +100,8 @@ Kept on purpose for parity: the Netherlands flag comes from Q55's deprecated `P2
 
 ## Medal tables
 
-`Modul:Medaljer` reads an edition’s P527 events. Use `oversikt` for the podium per event,
-`statistikk` for medal counts or `liste` on a delegation with one P1344 edition.
-The `SportsResults/Medalje…` adapters expose `main`. Explicit supported P166 medals are the
-default. Enable `bruk_plassering=ja` only for a verified finals-only dataset.
+`Modul:Medaljer` reads an edition’s P527 events and shares `Modul:Tabell/styles.css` (dark-mode-safe `wd-rad-gull`, `wd-rad-solv`, `wd-rad-bronse` classes). Use `oversikt` for the podium per event,
+`statistikk` for medal counts (with Norwegian label tie-breaking) or `liste` on a delegation with one P1344 edition.
+Explicit supported P166 medals are the default. Enable `bruk_plassering=ja` only for a verified finals-only dataset.
+`Modul:Tabell/format/sport` also exposes `poeng`, `vind`, and `nullstillCache()`.
 The regression sample covers three events, including a mixed relay. See [tests](../tests/test_medals.py).

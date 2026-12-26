@@ -59,7 +59,8 @@ function M.render(entries, ctx, sec)
 			if #group >= GROUP_MIN then
 				local names = {}
 				for _, e in ipairs(group) do
-					names[#names + 1] = ctx.name(e) .. ctx.refs(e)
+					local kalMerke = ctx.kalenderMerke and ctx.kalenderMerke(e) or ''
+					names[#names + 1] = ctx.name(e) .. kalMerke .. ctx.refs(e)
 				end
 				out[#out + 1] = '* ' .. joinList(names) .. " (''" .. (ctx.label(cls) or cls) .. "'')"
 			else
@@ -71,7 +72,8 @@ function M.render(entries, ctx, sec)
 			local line = '* ' .. ctx.name(e)
 			local desc = ctx.description(e.qid)
 			if desc then line = line .. ', ' .. desc end
-			out[#out + 1] = line .. ctx.refs(e) .. ctx.edit(e)
+			local kalMerke = ctx.kalenderMerke and ctx.kalenderMerke(e) or ''
+			out[#out + 1] = line .. kalMerke .. ctx.refs(e) .. ctx.edit(e)
 		end
 	end
 	return table.concat(out, '\n')

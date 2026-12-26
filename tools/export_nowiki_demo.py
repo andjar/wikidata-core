@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
 from pathlib import Path
 
 if __package__:
@@ -42,19 +44,112 @@ DEMO_MODULES = (
     "Infoboks/forfatter.lua",
     "Infoboks/person_med_verv.lua",
     "Infoboks/norsk_kommune.lua",
+    "Wikidatatekst.lua",
     "Befolkning.lua",
     "Rodliste_Wikidata.lua",
 )
 
 
+def _rewrite_for_prefix_map(text: str, prefix_map: dict[str, str]) -> str:
+    """Rewrite module and template references cleanly according to prefix_map.
+
+    Datoside is intentionally never prefixed unless explicitly included in prefix_map.
+    """
+    for old, new in prefix_map.items():
+        if not old or old == new:
+            continue
+        # Modul:<Old>/* references
+        text = text.replace(f"'Modul:{old}/", f"'Modul:{new}/")
+        text = text.replace(f'"Modul:{old}/', f'"Modul:{new}/')
+        text = text.replace(f"-- Modul:{old}/", f"-- Modul:{new}/")
+        text = text.replace(f"/* Modul:{old}/", f"/* Modul:{new}/")
+        text = text.replace(f"Modul:{old}/", f"Modul:{new}/")
+        text = text.replace(f"{{{{#invoke:{old}/", f"{{{{#invoke:{new}/")
+        # Standalone Modul:<Old> references (avoid partial prefix match)
+        for quote in ("'", '"'):
+            text = text.replace(f"{quote}Modul:{old}{quote}", f"{quote}Modul:{new}{quote}")
+        text = text.replace(f"{{{{#invoke:{old}|", f"{{{{#invoke:{new}|")
+        # Template references Mal:<Old> ... (e.g. Mal:Infoboks biografi -> Mal:InfoboksV2 biografi)
+        text = text.replace(f"Mal:{old} ", f"Mal:{new} ")
+        text = text.replace(f"Mal:{old}/", f"Mal:{new}/")
+        text = text.replace(f"malNavn = '{old} ", f"malNavn = '{new} ")
+        text = text.replace(f'malNavn = "{old} ', f'malNavn = "{new} ')
+    return text
+
+
+def _rewrite_title(title: str, prefix_map: dict[str, str]) -> str:
+    for old, new in prefix_map.items():
+        if not old or old == new:
+            continue
+        if title == f"Modul:{old}":
+            return f"Modul:{new}"
+        if title.startswith(f"Modul:{old}/"):
+            return f"Modul:{new}/" + title[len(f"Modul:{old}/"):]
+        if title == f"Mal:{old}":
+            return f"Mal:{new}"
+        if title.startswith(f"Mal:{old} "):
+            return f"Mal:{new} " + title[len(f"Mal:{old} "):]
+        if title.startswith(f"Mal:{old}/"):
+            return f"Mal:{new}/" + title[len(f"Mal:{old}/"):]
+    return title
+
+
 def _rewrite_for_prefix(text: str, prefix: str) -> str:
     """Rewrite internal Modul:Infoboks/* references cleanly to Modul:<prefix>/*."""
-    text = text.replace("'Modul:Infoboks/", f"'Modul:{prefix}/")
-    text = text.replace('"Modul:Infoboks/', f'"Modul:{prefix}/')
-    text = text.replace("-- Modul:Infoboks/", f"-- Modul:{prefix}/")
-    text = text.replace("/* Modul:Infoboks/", f"/* Modul:{prefix}/")
-    text = text.replace("{{#invoke:Infoboks/", f"{{{{#invoke:{prefix}/")
-    return text
+    return _rewrite_for_prefix_map(text, {"Infoboks": prefix})
+
+
+def _sha256(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _safe_filename(index: int, title: str, model: str) -> str:
+    ext_map = {
+        "Scribunto": ".lua",
+        "json": ".json",
+        "sanitized-css": ".css",
+        "wikitext": ".wikitext",
+    }
+    ext = ext_map.get(model, ".txt")
+    slug = title.replace(":", "_").replace("/", "_").replace(" ", "_")
+    slug = slug.replace("<", "").replace(">", "")
+    if slug.endswith(ext):
+        slug = slug[: -len(ext)]
+    return f"{index:03d}_{slug}{ext}"
+
+
+def _dependency_rank(title: str, model: str) -> tuple[int, str]:
+    """Order pages so data/CSS/core dependencies come before consumers and templates."""
+    if title.startswith("Modul:WikidataKjerne/data/") or (title.startswith("Modul:") and model in ("json", "sanitized-css")):
+        if title.startswith("Modul:WikidataKjerne/data/"):
+            return (0, title)
+        return (1, title)
+    if title == "Modul:WikidataKjerne/oppslag":
+        return (2, title)
+    if title.startswith("Modul:WikidataKjerne/"):
+        return (3, title)
+    if title == "Modul:WikidataKjerne":
+        return (4, title)
+    if title.startswith("Modul:Infoboks/") or "/felles/" in title:
+        return (5, title)
+    if title.startswith("Modul:Tabell/format/"):
+        return (6, title)
+    if title.startswith("Modul:Tabell/"):
+        return (7, title)
+    if title.startswith("Modul:Datoside/"):
+        return (8, title)
+    if title.startswith("Modul:Wikidatalenker/"):
+        return (8, title)
+    if title.startswith("Modul:"):
+        if title == "Modul:Befolkning":
+            # Depends on Modul:Wikidatatekst
+            return (10, title)
+        return (9, title)
+    if title.startswith("Mal:") and not title.endswith("/dok"):
+        return (20, title)
+    if title.endswith("/dok"):
+        return (21, title)
+    return (30, title)
 
 
 def _build_demo_specs(prefix: str) -> list[dict[str, str]]:
@@ -64,10 +159,31 @@ def _build_demo_specs(prefix: str) -> list[dict[str, str]]:
     for i, src in enumerate(DEMO_MODULES, 1):
         title, model, text = modules[WIKI / "Modul" / src]
         specs.append({
-            "wiki_title": title.replace("Modul:Infoboks/", f"Modul:{prefix}/"),
+            "wiki_title": _rewrite_title(title, {"Infoboks": prefix}),
             "content_model": model,
             "export_rel": f"{i:02d}_" + src.replace("/", "_"),
             "content": _rewrite_for_prefix(text, prefix),
+        })
+    return specs
+
+
+def _build_full_specs(prefix_map: dict[str, str]) -> list[dict[str, str]]:
+    raw = []
+    for title, model, text, _ in source_pages():
+        if not (title.startswith("Modul:") or title.startswith("Mal:")):
+            continue
+        raw.append((title, model, text))
+    # Sort using original titles for predictable dependency ordering
+    raw.sort(key=lambda item: _dependency_rank(item[0], item[1]))
+    specs = []
+    for i, (orig_title, model, text) in enumerate(raw, 1):
+        wiki_title = _rewrite_title(orig_title, prefix_map)
+        content = _rewrite_for_prefix_map(text, prefix_map)
+        specs.append({
+            "wiki_title": wiki_title,
+            "content_model": model,
+            "export_rel": _safe_filename(i, wiki_title, model),
+            "content": content,
         })
     return specs
 
@@ -93,14 +209,14 @@ Her kan du sammenligne fire infobokser som henter opplysninger fra Wikidata. Pr�
 
 == Norsk kommune + brødtekst (Oslo) ==
 {{{{#invoke:{prefix}/motor|vis|norsk_kommune|qid=Q585}}}}
-'''Oslo''' har {{{{#invoke:Befolkning|vis|qid=Q585}}}} innbyggere. Sammenlign med folketallet i infoboksen. Viser begge til samme fotnote?
+'''Oslo''' har {{{{#invoke:Wikidatatekst|befolkning|qid=Q585}}}} innbyggere. Sammenlign med folketallet i infoboksen. Viser begge til samme fotnote?
 <br style="clear:both;" />
 
 == Norsk rødliste (Fjellrev) ==
 {{| class="infobox ib"
 ! class="ib-tittel" | Fjellrev (rødlistetest)
 |-
-| class="ib-rad-full" | {{{{#invoke:Rødliste/Wikidata|norsk|qid=Q82738}}}}
+| class="ib-rad-full-celle" | {{{{#invoke:Rødliste/Wikidata|norsk|qid=Q82738}}}}
 |}}
 <br style="clear:both;" />
 
@@ -109,13 +225,18 @@ Her kan du sammenligne fire infobokser som henter opplysninger fra Wikidata. Pr�
 """
 
 
-def _render_order_doc(prefix: str, specs: list[dict[str, str]]) -> str:
+def _render_order_doc(prefix: str, specs: list[dict[str, str]], mode: str = "demo") -> str:
+    heading = (
+        f"# Slik prøver du `Modul:{prefix}` og `Modul:WikidataKjerne`"
+        if mode == "demo"
+        else f"# Eksport for synkronisering til no.wikipedia.org (`{prefix}`)"
+    )
     lines = [
-        f"# Slik prøver du `Modul:{prefix}` og `Modul:WikidataKjerne`",
+        heading,
         "",
-        f"Bruk en egen testwiki. Sjekk om modulene finnes fra før, slik at du unngår å overskrive noe som er i bruk. Velg innholdsmodellen som står i siste kolonne.",
+        "Bruk en egen testwiki eller `--dry-run` i `tools/sync_nowiki.py` før publisering. Sjekk om modulene finnes fra før, slik at du unngår å overskrive noe som er i bruk. Velg innholdsmodellen som står i siste kolonne.",
         "",
-        "## Prøv biografien om Edvard Munch",
+        "## Opprettingsrekkefølge",
         "Opprett sidene i rekkefølgen nedenfor. Kopier deretter innholdet i `DEMO_SIDE.wikitext` til sandkassen din. Prøv først avsnittet om Edvard Munch.",
         "",
         "| Steg | Lokal fil i denne mappen | Sidenavn på testwikien | Innholdsmodell |",
@@ -128,10 +249,10 @@ def _render_order_doc(prefix: str, specs: list[dict[str, str]]) -> str:
         [
             "",
             "## Prøv med egne maler",
-            f"* `Mal_{prefix}_biografi.wikitext` → `Mal:{prefix} biografi`",
-            f"* `Mal_{prefix}_forfatter.wikitext` → `Mal:{prefix} forfatter`",
-            f"* `Mal_{prefix}_person_med_verv.wikitext` → `Mal:{prefix} person med verv`",
-            f"* `Mal_{prefix}_norsk_kommune.wikitext` → `Mal:{prefix} norsk kommune`",
+            f"* `Mal:{prefix} biografi`",
+            f"* `Mal:{prefix} forfatter`",
+            f"* `Mal:{prefix} person med verv`",
+            f"* `Mal:{prefix} norsk kommune`",
             "* `DEMO_SIDE.wikitext` → `Bruker:<ditt_navn>/infoboks-demo` *(tester alt direkte med `#invoke`)*",
             "",
             "## Før du endrer en mal som er i bruk",
@@ -145,6 +266,21 @@ def _render_order_doc(prefix: str, specs: list[dict[str, str]]) -> str:
     return "\n".join(lines)
 
 
+def _write_manifest(out_dir: Path, specs: list[dict[str, str]]) -> Path:
+    manifest = [
+        {
+            "title": sp["wiki_title"],
+            "model": sp["content_model"],
+            "file": sp["export_rel"],
+            "sha256": _sha256(sp["content"]),
+        }
+        for sp in specs
+    ]
+    manifest_path = out_dir / "manifest.json"
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return manifest_path
+
+
 def export_demo(prefix: str, out_dir: Path) -> list[Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
     specs = _build_demo_specs(prefix)
@@ -153,7 +289,7 @@ def export_demo(prefix: str, out_dir: Path) -> list[Path]:
     for sp in specs:
         content = sp["content"]
         # Verify no accidental un-rewritten Modul:Infoboks/ dependency remains
-        if "Modul:Infoboks/" in content or "Infoboks/" in content and "src = " in content:
+        if "Modul:Infoboks/" in content or ("Infoboks/" in content and "src = " in content):
             raise AssertionError(f"Unrewritten Modul:Infoboks/ reference in {sp['wiki_title']}")
         dest = out_dir / sp["export_rel"]
         dest.write_text(content, encoding="utf-8")
@@ -165,21 +301,28 @@ def export_demo(prefix: str, out_dir: Path) -> list[Path]:
         ("person_med_verv", f"Mal_{prefix}_person_med_verv.wikitext", f"Mal:{prefix} person med verv"),
         ("norsk_kommune", f"Mal_{prefix}_norsk_kommune.wikitext", f"Mal:{prefix} norsk kommune"),
     ]
+    all_manifest_specs = list(specs)
     for schema, fname, title in schemas:
+        tcontent = f"<!-- {title} -->\n{{{{#invoke:{prefix}/motor|vis|{schema}}}}}<noinclude>{{{{Dokumentasjon}}}}</noinclude>\n"
         dest = out_dir / fname
-        dest.write_text(
-            f"<!-- {title} -->\n{{{{#invoke:{prefix}/motor|vis|{schema}}}}}<noinclude>{{{{Dokumentasjon}}}}</noinclude>\n",
-            encoding="utf-8",
-        )
+        dest.write_text(tcontent, encoding="utf-8")
         written.append(dest)
+        all_manifest_specs.append({
+            "wiki_title": title,
+            "content_model": "wikitext",
+            "export_rel": fname,
+            "content": tcontent,
+        })
 
     demo_path = out_dir / "DEMO_SIDE.wikitext"
     demo_path.write_text(_render_demo_page(prefix), encoding="utf-8")
     written.append(demo_path)
 
     order_path = out_dir / "OPPRETTINGSREKKEFOLGE.md"
-    order_path.write_text(_render_order_doc(prefix, specs), encoding="utf-8")
+    order_path.write_text(_render_order_doc(prefix, specs, mode="demo"), encoding="utf-8")
     written.append(order_path)
+
+    written.append(_write_manifest(out_dir, all_manifest_specs))
 
     credit = out_dir / "ATTRIBUTION.md"
     credit.write_bytes((ROOT / "ATTRIBUTION.md").read_bytes())
@@ -187,9 +330,72 @@ def export_demo(prefix: str, out_dir: Path) -> list[Path]:
     return written
 
 
+def export_wiki(
+    out_dir: Path,
+    prefix_map: dict[str, str] | None = None,
+    mode: str = "full",
+    prefix: str = "InfoboksV2",
+) -> list[Path]:
+    """Export either the full wiki module/template set or the infobox demo subset.
+
+    By default only ``Infoboks`` is prefixed to ``InfoboksV2``. ``Datoside``,
+    ``Datoside/*``, and ``Mal:Datoside`` stay unprefixed unless explicitly mapped.
+    """
+    if mode == "demo" and (prefix_map is None or prefix_map == {"Infoboks": prefix}):
+        return export_demo(prefix, out_dir)
+
+    effective_map = dict(prefix_map) if prefix_map is not None else {"Infoboks": prefix}
+    out_dir.mkdir(parents=True, exist_ok=True)
+    specs = _build_full_specs(effective_map) if mode == "full" else _build_demo_specs(prefix)
+    written: list[Path] = []
+
+    infobox_target = effective_map.get("Infoboks")
+    for sp in specs:
+        content = sp["content"]
+        if infobox_target and infobox_target != "Infoboks":
+            if "Modul:Infoboks/" in content:
+                raise AssertionError(f"Unrewritten Modul:Infoboks/ reference in {sp['wiki_title']}")
+        dest = out_dir / sp["export_rel"]
+        dest.write_text(content, encoding="utf-8")
+        written.append(dest)
+
+    demo_path = out_dir / "DEMO_SIDE.wikitext"
+    demo_path.write_text(_render_demo_page(infobox_target or prefix), encoding="utf-8")
+    written.append(demo_path)
+
+    order_path = out_dir / "OPPRETTINGSREKKEFOLGE.md"
+    order_path.write_text(_render_order_doc(infobox_target or prefix, specs, mode=mode), encoding="utf-8")
+    written.append(order_path)
+
+    written.append(_write_manifest(out_dir, specs))
+
+    credit = out_dir / "ATTRIBUTION.md"
+    credit.write_bytes((ROOT / "ATTRIBUTION.md").read_bytes())
+    written.append(credit)
+    return written
+
+
+def _parse_prefix_map(items: list[str], prefix: str, prefix_all: bool) -> dict[str, str]:
+    mapping: dict[str, str] = {"Infoboks": prefix}
+    if prefix_all:
+        # Leave Datoside unprefixed (already migrated to V2 on no.wikipedia.org)
+        suffix = prefix.removeprefix("Infoboks") or "V2"
+        for mod in ("WikidataKjerne", "Tabell", "Wikidatatekst", "Befolkning", "Etterfølgerboks", "Wikidatalenker", "Medaljer"):
+            mapping[mod] = f"{mod}{suffix}"
+    for item in items:
+        if "=" not in item:
+            raise ValueError(f"Invalid --prefix-map entry (expected Old=New): {item!r}")
+        old, new = item.split("=", 1)
+        mapping[old.strip()] = new.strip()
+    return mapping
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Generate rewritten demo bundle for no.wikipedia.org.")
-    parser.add_argument("--prefix", default="InfoboksV2", help="Namespace prefix under Modul: (default: InfoboksV2)")
+    parser = argparse.ArgumentParser(description="Generate rewritten MediaWiki export bundle for no.wikipedia.org.")
+    parser.add_argument("--mode", choices=("full", "demo"), default="full", help="Export full wiki set or demo subset (default: full)")
+    parser.add_argument("--prefix", default="InfoboksV2", help="Namespace prefix for Infoboks (default: InfoboksV2)")
+    parser.add_argument("--prefix-map", action="append", default=[], help="Additional Old=New prefix rewrite (repeatable)")
+    parser.add_argument("--prefix-all", action="store_true", help="Also suffix non-Infoboks modules (keeps Datoside unprefixed)")
     parser.add_argument("--out", default=None, help="Output directory (default: export/<prefix>)")
     args = parser.parse_args()
 
@@ -197,8 +403,9 @@ def main() -> int:
     if not out_dir.is_absolute():
         out_dir = ROOT / out_dir
 
-    written = export_demo(args.prefix, out_dir)
-    print(f"Exported {len(written)} files for Modul:{args.prefix}/* to {out_dir}")
+    prefix_map = _parse_prefix_map(args.prefix_map, args.prefix, args.prefix_all)
+    written = export_wiki(out_dir, prefix_map=prefix_map, mode=args.mode, prefix=args.prefix)
+    print(f"Exported {len(written)} files (mode={args.mode}, prefix={args.prefix}) to {out_dir}")
     return 0
 
 

@@ -1,0 +1,88 @@
+{
+	"grupper": [
+		{
+			"id": "oppslagsverk",
+			"tittel": "Oppslagsverk",
+			"poster": [
+				{
+					"pid": "P4342",
+					"navn": "Store norske leksikon",
+					"urlMal": "https://snl.no/$1"
+				},
+				{
+					"pid": "P5080",
+					"navn": "Norsk biografisk leksikon",
+					"urlMal": "https://nbl.snl.no/$1"
+				},
+				{
+					"pid": "P5081",
+					"navn": "Norsk kunstnerleksikon",
+					"urlMal": "https://nkl.snl.no/$1"
+				}
+			]
+		},
+		{
+			"id": "registre",
+			"tittel": "Offentlige registre og arkiver",
+			"poster": [
+				{
+					"pid": "P3072",
+					"navn": "Stortinget",
+					"urlMal": "https://www.stortinget.no/no/Representanter-og-komiteer/Representantene/Representantfordeling/Representant/?perid=$1"
+				},
+				{
+					"pid": "P4574",
+					"navn": "Historisk befolkningsregister",
+					"urlMal": "https://histreg.no/index.php/person/$1"
+				},
+				{
+					"pid": "P758",
+					"navn": "Kulturminnesøk",
+					"urlMal": "https://www.kulturminnesok.no/kart/?q=&am-lok=&lokakt=&lok=$1"
+				},
+				{
+					"pid": "P8707",
+					"navn": "Norsk krigsseilerregister",
+					"urlMal": "https://www.krigsseilerregisteret.no/no/sjofolk/$1"
+				}
+			]
+		},
+		{
+			"id": "kultur",
+			"tittel": "Film, musikk og kultur",
+			"poster": [
+				{
+					"pid": "P345",
+					"navn": "IMDb",
+					"urlMal": "https://www.imdb.com/name/$1/"
+				},
+				{
+					"pid": "P1953",
+					"navn": "Discogs",
+					"urlMal": "https://www.discogs.com/artist/$1"
+				}
+			]
+		},
+		{
+			"id": "idrett",
+			"tittel": "Idrett",
+			"poster": [
+				{
+					"pid": "P1146",
+					"navn": "World Athletics",
+					"urlMal": "https://worldathletics.org/athletes/_/$1"
+				},
+				{
+					"pid": "P2772",
+					"navn": "FIS",
+					"urlMal": "https://www.fis-ski.com/DB/general/athlete-biography.html?competitorid=$1"
+				},
+				{
+					"pid": "P8286",
+					"navn": "Olympedia",
+					"urlMal": "https://www.olympedia.org/athletes/$1"
+				}
+			]
+		}
+	]
+}

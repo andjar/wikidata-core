@@ -78,11 +78,18 @@ En datoside handler om én dag. Listen over mulige hendelser ligger på en egen 
 
 <pre>{{Datoside
 |dato=1940-04-08
+|uke=ja
+|merkedager=ja
 |utelat_hendelse=Q475557@P730
 |hendelser=
 * Skriv din egen omtale av forliset her og legg ved en kilde.
 }}</pre>
-Her skjuler vi treffene på P730 for skipet med nummer Q475557. Du kan fortsatt lenke til artikkelen om skipet uten å skjule andre hendelser. Bruk ID-en til et enkelt utsagn hvis du bare vil skjule ett av flere treff.
+Her skjuler vi treffene på P730 for skipet med nummer Q475557. Du kan fortsatt lenke til artikkelen om skipet uten å skjule andre hendelser. Bruk ID-en til et enkelt utsagn hvis du bare vil skjule ett av flere treff. For gregorianske datoer fra og med 1973 vises ISO-ukenummer automatisk (skriv <code>uke=nei</code> for å skjule). Norske helligdager og primstav-merkedager kan skjules med <code>merkedager=nei</code>. Datoer før 1. mars 1700 vises etter den julianske kalenderen.
+
+== Merknader, etterfølgerboks og eksterne lenker ==
+* I tabeller (for eksempel <code>ordførere</code> og <code>embete</code>) kan du legge inn redaksjonelle kommentarer med <code>|merknader=</code> (én per linje: <code>utsagn-ID: tekst</code>, <code>QID (ÅÅÅÅ): tekst</code>, <code>QID: tekst</code> eller <code>1941–1945: tekst</code>). Kolonnen «Merknad» vises bare når det finnes merknader.
+* <code><nowiki>{{Etterfølgerboks}}</nowiki></code> viser etterfølgerboks for verv (P39) med forgjenger (P1365) og etterfølger (P1366), og slår sammen sammenhengende perioder.
+* <code><nowiki>{{Wikidatalenker}}</nowiki></code> viser grupperte eksterne lenker til blant annet Store norske leksikon, Norsk biografisk leksikon, Stortinget, IMDb og Olympedia.
 
 == Skriv hjelpetekst til malen ==
 # Kopier oppskriften til dokumentasjonssiden og legg til <code>|visning=dok</code> i kopien. Da får du en oversikt over feltene.

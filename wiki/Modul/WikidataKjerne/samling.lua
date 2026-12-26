@@ -6,11 +6,11 @@ local p = {}
 local function ider(tekst)
 	local liste = {}
 	if not tekst then return liste end
-	for id in tekst:gmatch('[^,%s]+') do
+	for id in tostring(tekst):gmatch('[^,%s]+') do
 		if not id:match('^Q[1-9]%d*$') then return nil end
 		table.insert(liste, id)
 	end
-	if #liste > 0 then return liste end
+	return liste
 end
 
 local MAKS_KLASSER = 3

@@ -8,30 +8,26 @@ local egenskaper = require('Modul:WikidataKjerne/egenskaper')
 local M = { radkilder = {}, behandlere = {} }
 
 --- Velg dataside når artikkelen ikke oppgir data=. Prøv i denne rekkefølgen:
---   1. siden for en innebygd oppskrift, eller for nøyaktig samme dato eller tidsrom
---      (P54 på dato, P39 i et tidsrom)
---   2. en felles side for klassen til gruppen (P31): Mal:Wikidataindeks/v1/<pid>/klasse/<klasse>,
---      for eksempel én side med alle ordførerverv. Slike sider har ingen datoer og ingen
---      ekstra avgrensning, så de passer for alle tidsrom; Lua filtrerer på datoene.
+--   1. en felles side for klassen til gruppen (P31): Mal:Wikidataindeks/v1/<pid>/klasse/<klasse>
+--      (høyst tre klasser). Slike sider er udaterte, så Lua filtrerer selv på datoer.
+--   2. den udaterte enkeltsiden Mal:Wikidataindeks/v1/<pid>/<gruppe> (for P50, P629, P131, P54, P39 m.fl.).
 -- Sider som Mal:Wikidataindeks/v1/P50/<gruppe> kan være avgrenset for én oppskrift, og brukes
--- derfor ikke av andre. Finnes ingen av sidene, velges side 1, så feilmeldingen peker på den.
+-- derfor ikke av generiske samlinger uten oppskrift. Finnes ingen av sidene, returneres
+-- enkeltsiden (eller første klasseside) slik at feilmeldingen viser hva som mangler.
 local function standardside(gruppe, pid, opt)
 	local rot = 'Mal:Wikidataindeks/v1/' .. pid
-	local side = rot .. '/' .. gruppe
-	local kandidater, gammel = {}, nil
-	if opt.oppskrift then
-		gammel = side
-	elseif pid == 'P54' and opt.tidsregel == 'på_dato' and opt.dato then
-		gammel = side .. '/' .. opt.dato
-	elseif pid == 'P39' and opt.tidsregel == 'overlapper' and opt.fra and opt.til then
-		gammel = side .. '/' .. opt.fra .. '/' .. opt.til
+	local enkel = rot .. '/' .. gruppe
+	local kandidater = {}
+	local klassesider = samling.klassesider(gruppe, pid)
+	for _, k in ipairs(klassesider) do table.insert(kandidater, k) end
+	if opt.oppskrift or pid == 'P54' or pid == 'P39' then
+		table.insert(kandidater, enkel)
 	end
-	if gammel then table.insert(kandidater, gammel) end
-	for _, k in ipairs(samling.klassesider(gruppe, pid)) do table.insert(kandidater, k) end
 	for _, kandidat in ipairs(kandidater) do
 		if samling.finnes(kandidat) then return kandidat end
 	end
-	return gammel
+	if opt.oppskrift then return enkel end
+	return klassesider[1] or (pid == 'P54' or pid == 'P39') and enkel or nil
 end
 
 function M.radkilder.indeks(ctx)

@@ -420,12 +420,15 @@ function p.treff(kandidat, spec, opt)
 	local ut = {}
 	local filter = { usikre = 0, tid = opt and opt.tid, dag = opt and opt.dag, utelat = opt and opt.utelat }
 	if filter.utelat and filter.utelat[id .. '@' .. sti] then return ut, 0 end
-	local datoer = {}
+	local datoer, julianske = {}, {}
 	if filter.dag then
 		function filter.sjekkDag(st)
-			local passer, verdi = tidsutvalg.hendelse(st, kval, filter.dag)
+			local passer, verdi, erJul = tidsutvalg.hendelse(st, kval, filter.dag, opt and opt.kalenderOpt)
 			if passer == nil then filter.usikre = filter.usikre + 1 end
-			if passer then datoer[st] = verdi end
+			if passer then
+				datoer[st] = verdi
+				julianske[st] = erJul or false
+			end
 			return passer
 		end
 	end
@@ -434,6 +437,7 @@ function p.treff(kandidat, spec, opt)
 			local fakta = {
 				element = id, egenskap = pid, utsagn = st, verdi = snak.verdi(st.mainsnak),
 				feltgruppe = gruppe.gruppe, konflikt = gruppe.konflikt, tidspunkt = datoer[st],
+				erJuliansk = julianske[st],
 			}
 			table.insert(ut, fakta)
 		end

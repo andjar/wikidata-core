@@ -387,19 +387,6 @@ local function sammenlignMedWikidata(lokal, wdTekster, sporing)
 end
 
 local STANDARD_BILDEBREDDE = '220px'
-local FIL_PREFIKSER = { 'fil', 'file', 'image', 'bilde' }
-
---- Fjerner «Fil:», «File:», «Image:» og «Bilde:» (uansett store/små bokstaver) foran et lokalt filnavn.
-local function utenFilPrefiks(s)
-	local lav = s:lower()
-	for _, pre in ipairs(FIL_PREFIKSER) do
-		local m = lav:match('^' .. pre .. '%s*:%s*')
-		if m then
-			return mw.text.trim(s:sub(#m + 1))
-		end
-	end
-	return s
-end
 
 --- Gjør «250» om til «250px» (uten px tolker MediaWiki tallet som bildetekst, ikke størrelse).
 -- Returnerer nil for verdier MediaWiki ikke forstår som størrelse.
@@ -429,8 +416,7 @@ local function renderBilde(tbl, skjema, ctx)
 
 	local filnavn = lokalBilde
 	if filnavn and not filnavn:find('%[%[') then
-		filnavn = utenFilPrefiks(filnavn)
-		if filnavn == '' then filnavn = nil end
+		filnavn = kjerne.rensFilnavn(filnavn)
 	end
 	local tekst = foersteLokale(ctx.args, bKonf.tekst)
 	local raaBredde = foersteLokale(ctx.args, bKonf.bredde)
@@ -450,9 +436,9 @@ local function renderBilde(tbl, skjema, ctx)
 		local p18 = utvalg.foerste(ctx.qid, bKonf.property, ctx.krevKildeAlle)
 		local sv = p18 and kjerne.lesSnakVerdi(p18.mainsnak)
 		if sv and sv.snaktype == 'value' and type(sv.verdi) == 'string' then
-			local renFil = mw.text.trim(sv.verdi):gsub('^[Ff]il%s*:%s*', ''):gsub('^[Ff]ile%s*:%s*', ''):gsub('^[Ii]mage%s*:%s*', ''):gsub('[|%[%]\r\n]', '')
-			if renFil ~= '' then
-				filnavn = mw.text.trim(renFil)
+			local renFil = kjerne.rensFilnavn(sv.verdi)
+			if renFil then
+				filnavn = renFil
 			end
 			local prio = require('Modul:WikidataKjerne/sprak').prioritet
 			local bestePrio, wdTekst = 99, nil
@@ -468,7 +454,7 @@ local function renderBilde(tbl, skjema, ctx)
 			if not tekst and wdTekst then tekst = mw.text.nowiki(wdTekst) end
 			-- Wikidata har ingen egen alt-tekst. Bildeteksten vises allerede under bildet, og en
 			-- skjermleser ville lest den to ganger. Navnet på elementet sier i stedet hva bildet viser.
-			if renFil ~= '' then
+			if renFil then
 				wdAlt = kjerne.hentEtikettRen(ctx.qid) or (not tekst and wdTekst) or nil
 			end
 		end
@@ -790,6 +776,7 @@ function p.tegn(frame, skjemaNavn, testOpt, oppskrift)
 		end
 	end
 
+	ventendeOverskrift = nil
 	if skjema.kart then
 		for _, r in ipairs(kart.rader(skjema.kart, ctx)) do visRadMedOverskrift(r) end
 	end

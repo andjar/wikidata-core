@@ -25,6 +25,12 @@ local katalog = {
 	plassering = { 'Plassering', 'P1352', 'tall' },
 	tid = { 'Tid', 'P2781', 'varighet' },
 	resultat = { 'Resultat', 'P2043', 'mengde' },
+	['ordfører'] = { 'Ordfører', 'P6', 'lenke', 'beste', 'krev', { P582 = false } },
+	fylke = { 'Fylke', 'P131', 'lenke', 'beste', 'vis', { P582 = false } },
+	adm_senter = { 'Administrasjonssenter', 'P36', 'lenke', 'beste', 'vis' },
+	['høyeste_punkt'] = { 'Høyeste punkt', 'P610', 'lenke', 'beste', 'vis' },
+	leder = { 'Leder', 'P488', 'lenke', 'beste', 'vis', { P582 = false } },
+	['rødliste'] = { 'Rødlistestatus', 'P14254', 'rødliste', { nyeste = 'P585' }, 'krev' },
 }
 
 local p = {}
@@ -38,6 +44,11 @@ function p.felt(navn)
 	local spec = {
 		property = f[2], format = f[3], velg = velg, kilde = f[5] or 'vis',
 	}
+	if type(f[6]) == 'table' then
+		local hvor = {}
+		for k, v in pairs(f[6]) do hvor[k] = v end
+		spec.hvor = hvor
+	end
 	if navn == 'befolkning' then spec.utenKvalifikator = 'P518' end
 	return { id = navn, label = f[1], param = { navn }, wikidata = spec }
 end

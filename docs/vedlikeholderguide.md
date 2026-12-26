@@ -16,18 +16,22 @@ Skal du lage en mal med felt som allerede finnes? Begynn med [oppskriftene](opps
 | endre hvordan en fotnote ser ut | [sitat.lua](../wiki/Modul/WikidataKjerne/sitat.lua) |
 | endre hvordan datoer i en liste sammenlignes med en dato eller et tidsrom | [tidsutvalg.lua](../wiki/Modul/WikidataKjerne/tidsutvalg.lua) |
 | endre seksjoner, ordlyd eller klasser på datosidene | [Datoside/typer.lua](../wiki/Modul/Datoside/typer.lua) |
-| prøve en ny versjon av en mal eller gå tilbake til den gamle | [Prøvedrift og tilbakeføring](pilot.md) |
+| endre kalenderskille, helligdager eller primstav på datosidene | [sprak.json](../wiki/Modul/WikidataKjerne/data/sprak.json), [Datoside/kalender.lua](../wiki/Modul/Datoside/kalender.lua) og [kalender.json](../wiki/Modul/Datoside/kalender.json) |
+| endre utseende og mørk modus for tabeller, medaljer og etterfølgerbokser | [Tabell/styles.css](../wiki/Modul/Tabell/styles.css) |
+| lage eller tilpasse en generell embetsliste | [Tabell/embete.lua](../wiki/Modul/Tabell/embete.lua) og [Tabell/format/embete.lua](../wiki/Modul/Tabell/format/embete.lua) |
+| endre etterfølgerboks eller grupperte eksterne lenker | [Etterfolgerboks.lua](../wiki/Modul/Etterfolgerboks.lua) og [Wikidatalenker/data.json](../wiki/Modul/Wikidatalenker/data.json) |
+| prøve en ny versjon av en mal eller gå tilbake til den gamle | [Prøvedrift og tilbakeføring](pilot.md) og [sync_nowiki.py](../tools/sync_nowiki.py) |
 | tilpasse modulene til en annen språkutgave | [Den engelske veiledningen](architecture.md) og [sprak.json](../wiki/Modul/WikidataKjerne/data/sprak.json) |
 
 ## Slik henger delene sammen
 
-Alle visningene – infobokser, tekstmaler, tabeller, punktlister og datosider – går gjennom de samme tre trinnene. Det er derfor samme utsagn og samme kilde som havner i artikkelen, uansett hvilken mal som viser opplysningen.
+Alle visningene – infobokser, tekstmaler, tabeller, punktlister, etterfølgerbokser, eksterne lenker og datosider – går gjennom de samme tre trinnene. Det er derfor samme utsagn og samme kilde som havner i artikkelen, uansett hvilken mal som viser opplysningen.
 
 | Trinn | Spørsmål | Moduler |
 | --- | --- | --- |
 | A · Finn kandidater | Hvilke elementer skal vi undersøke? | [definisjon.lua](../wiki/Modul/WikidataKjerne/definisjon.lua) (sidens element eller `qid`), [samling.lua](../wiki/Modul/WikidataKjerne/samling.lua) (`elementer` og datasider), [dataside.lua](../wiki/Modul/WikidataKjerne/dataside.lua) og [indeks.lua](../wiki/Modul/WikidataKjerne/indeks.lua) (lesing og kontroll av Wikidataindeks v1) |
 | B · Velg utsagn | Hvilke utsagn på hver kandidat passer? | [utvalg.lua](../wiki/Modul/WikidataKjerne/utvalg.lua) (rang, vilkår, kilder, konflikter), [tidsutvalg.lua](../wiki/Modul/WikidataKjerne/tidsutvalg.lua) (dato og tidsrom), [kilde.lua](../wiki/Modul/WikidataKjerne/kilde.lua) (brukbare kilder) |
-| C · Vis | Hvordan skal treffene se ut? | [Infoboks/motor.lua](../wiki/Modul/Infoboks/motor.lua), [Wikidatatekst.lua](../wiki/Modul/Wikidatatekst.lua), [Tabell/motor.lua](../wiki/Modul/Tabell/motor.lua), [radliste.lua](../wiki/Modul/WikidataKjerne/radliste.lua) og [Datoside.lua](../wiki/Modul/Datoside.lua), med [formater.lua](../wiki/Modul/WikidataKjerne/formater.lua) og [sitat.lua](../wiki/Modul/WikidataKjerne/sitat.lua) |
+| C · Vis | Hvordan skal treffene se ut? | [Infoboks/motor.lua](../wiki/Modul/Infoboks/motor.lua), [Wikidatatekst.lua](../wiki/Modul/Wikidatatekst.lua), [Tabell/motor.lua](../wiki/Modul/Tabell/motor.lua), [Etterfolgerboks.lua](../wiki/Modul/Etterfolgerboks.lua), [Wikidatalenker.lua](../wiki/Modul/Wikidatalenker.lua), [radliste.lua](../wiki/Modul/WikidataKjerne/radliste.lua) og [Datoside.lua](../wiki/Modul/Datoside.lua), med [formater.lua](../wiki/Modul/WikidataKjerne/formater.lua) og [sitat.lua](../wiki/Modul/WikidataKjerne/sitat.lua) |
 
 Hvert treff fra trinn B tar med seg det opprinnelige utsagnet, elementet og egenskapen. Fotnoten lages først i trinn C, når visningen vet hvilke treff som faktisk kommer med. Et utsagn som faller bort, gir derfor aldri en fotnote. Under alt ligger [oppslag.lua](../wiki/Modul/WikidataKjerne/oppslag.lua), som henter bare de delene av et element vi trenger, og husker svaret resten av siden.
 
@@ -44,7 +48,7 @@ Hvorfor viser infoboksen bare ett folketall når Wikidata har mange? Prøv dette
 Q585 er Oslo. Hvert *utsagn* om folketall (P1082) kan ha et tidspunkt (P585) og opplysninger om hvilken del av kommunen tallet gjelder (P518). Slike tilleggsopplysninger kalles *kvalifikatorer*. Kildene hører til det enkelte utsagnet.
 
 1. Feltet `befolkning` i [feltlisten](../wiki/Modul/WikidataKjerne/egenskaper.lua) utelater tall som gjelder en del av området. Mangler det et tall for hele kommunen, blir feltet tomt.
-2. [Kommuneinfoboksen](../wiki/Modul/Infoboks/felles/sted.lua) og [Befolkning](../wiki/Modul/Befolkning.lua) bruker `hentBefolkning` for å velge ett tall med kilde. Funksjonen tar hensyn til både rang og tidspunkt.
+2. [Kommuneinfoboksen](../wiki/Modul/Infoboks/felles/sted.lua) og [Wikidatatekst](../wiki/Modul/Wikidatatekst.lua) (`befolkning` / `kilde`, som `{{Befolkning}}` og `{{Wikidata-kilde}}` kaller; [Befolkning.lua](../wiki/Modul/Befolkning.lua) videresender hit) bruker `hentBefolkning` for å velge ett tall med kilde. Funksjonen tar hensyn til både rang og tidspunkt.
 3. [Befolkningstabellen](../wiki/Modul/Tabell/befolkning.lua) bruker den samme regelen om delområder. Den viser utviklingen over tid og kan derfor ha mange rader.
 
 `forklar` viser utvalget fra Wikidata. Hvis artikkelen viser noe annet, se også etter en verdi i selve malkallet. Prøv å bytte ut `felt=befolkning` med `egenskap=P1082`. Da ser du hva som skjer uten særreglene for folketall.
@@ -210,18 +214,18 @@ Prøv kategoriene i artikkelnavnerommet med sidens eget element. En annen Q-ID e
 
 ### Kontroller utseendet
 
-Bruk klassene som begynner med `.ib-` i [styles.css](../wiki/Modul/Infoboks/styles.css). La overskrifter og celler arve tekstfargen fra `.ib`. Bruk fargene fra Codex og angi en reservefarge. Unngå `<small>` i cellene. Prøv en skjermbredde under 640 piksler og mørk modus med `?vectornightmode=1` og `?minervanightmode=1`.
+Bruk klassene som begynner med `.ib-` i [styles.css](../wiki/Modul/Infoboks/styles.css) for infobokser, og `.wd-` i [Tabell/styles.css](../wiki/Modul/Tabell/styles.css) for tabeller, medaljer og etterfølgerbokser. La overskrifter og celler arve tekstfargen fra Codex-variablene og angi en reservefarge. Unngå `var()` i `border-color`/`margin`/`padding` (avvises av TemplateStyles). Prøv en skjermbredde under 640 piksler og mørk modus med `?vectornightmode=1` og `?minervanightmode=1`.
 
 ## Endre datosidene
 
-[Datoside/typer.lua](../wiki/Modul/Datoside/typer.lua) styrer alt som har med innhold og ordlyd å gjøre. Endringer der slår gjennom på alle datosider uten at datasidene må lages på nytt.
+[Datoside/typer.lua](../wiki/Modul/Datoside/typer.lua) styrer seksjoner, klasser og ordlyd. Endringer der slår gjennom på alle datosider uten at datasidene må lages på nytt.
 
-* **Klasser og typer.** `klasser` knytter en Wikidata-klasse til en type, for eksempel `Q5 = 'person'`. En klasse som ikke står i listen, slås opp oppover i P279 til modulen treffer en kjent klasse. `maksKlasseoppslag` og `maksDybde` begrenser oppslagene per side. Bruk `feilsøk=ja` på en datoside for å se hvilken type hver klasse fikk.
+* **Klasser og typer.** `klasser` knytter en Wikidata-klasse til en type, for eksempel `Q5 = 'person'`, samt katastrofer, ulykker, traktater, lover, folkeavstemninger, videospill og musikalske komposisjoner. En klasse som ikke står i listen, slås opp oppover i P279 til modulen treffer en kjent klasse. `maksKlasseoppslag` og `maksDybde` begrenser oppslagene per side. Bruk `feilsøk=ja` på en datoside for å se hvilken type hver klasse fikk.
 * **Seksjoner.** Et treff havner i den første seksjonen i `seksjoner` der både typen og egenskapen passer. `nøkkel` er også navnet på parameteren for manuelt innhold, for eksempel `{{Datoside|priser=…}}`.
 * **Kvalifikatordatoer.** En dato som er kvalifikator, for eksempel tiltredelsen `P39:P580`, vises bare når den står både i `kvalifikatorer` og i en seksjon. Spørringen på datasiden må også returnere nøkkelen. Ellers kommer den aldri med i listen.
-* **Ordlyd.** `egenskaper` gir verbet for en hovedverdi («ble født»), og `tekst` under `kvalifikatorer` gir setningen for en kvalifikatordato. `$verdi` er verdien på utsagnet.
+* **Ordlyd.** `egenskaper` gir verbet for en hovedverdi («ble født», «ble oppdaget» for `P575`), og `tekst` under `kvalifikatorer` gir setningen for en kvalifikatordato. `$verdi` er verdien på utsagnet. For `verk` legger [Datoside/annet.lua](../wiki/Modul/Datoside/annet.lua) til opphavsperson fra `P50`/`P57`/`P175`.
 
-Datosidene viser bare gregorianske datoer med dagspresisjon fra år 1 til 9999. Det betyr at mange hendelser før 1700-tallet, som på Wikidata ofte er oppgitt etter den julianske kalenderen, ikke kommer med.
+**Kalender, ukenummer og merkedager.** [Datoside/kalender.lua](../wiki/Modul/Datoside/kalender.lua) og [kalender.json](../wiki/Modul/Datoside/kalender.json) håndterer skille mellom juliansk og gregoriansk kalender ut fra `julianskSkille` i [sprak.json](../wiki/Modul/WikidataKjerne/data/sprak.json) (`1700-03-01` for `nb`/`nn`, `1582-10-15` for `en`). År 1700 hadde 355 dager i Danmark-Norge (18. februar etterfølges direkte av 1. mars som dag 50; 19.–28. februar avvises). Påskedag og bevegelige helligdager regnes ut i Lua (inkludert historiske dager som 3. påskedag før 1770), mens faste helligdager (f.eks. 17. mai fra 1814, 1. mai fra 1947) og primstavens merkedager ligger i `kalender.json` og kan skjules med `merkedager=nei`. ISO-ukenummer vises automatisk for gregorianske datoer fra og med 1973 (`uke=nei` skjuler; `uke=ja` viser på tidligere gregorianske datoer). Spørringen henter både gregorianske (`Q1985727`) og julianske (`Q1985786`) datoer; i overgangsperioden (1582–1918) merkes utsagn i motsatt kalender med `(jul.)` eller `(greg.)`.
 
 ## Lag eller endre en tabell
 
@@ -232,7 +236,14 @@ Se på [verv.lua](../wiki/Modul/Tabell/verv.lua). Hvert utsagn om et verv (P39) 
 {{#invoke:Tabell/motor|dok|verv}}
 ```
 
-Det første kallet viser tabellen. Det andre forklarer hvor opplysningene kommer fra, og viser eventuelle feil i definisjonen. Se [Tabell/motor.lua](../wiki/Modul/Tabell/motor.lua) for alle innstillingene.
+Det første kallet viser tabellen. Det andre forklarer hvor opplysningene kommer fra, og viser eventuelle feil i definisjonen. Se [Tabell/motor.lua](../wiki/Modul/Tabell/motor.lua) for alle innstillingene. Alle tabeller støtter `|merknader=` med én kommentar per linje:
+
+* `utsagn-ID: tekst` – festes til et bestemt utsagn (f.eks. `Q1$abc: Fungerende`)
+* `QID (ÅÅÅÅ): tekst` – festes til elementets rad som starter i oppgitt år
+* `QID: tekst` – festes til elementets rad(er)
+* `1941–1945: tekst` eller `1941: tekst` – egen merknadsrad i tidslinjen
+
+Kolonnen «Merknad» vises bare når det finnes merknader som brukes, og ubrukte merknader gir et varsel i forhåndsvisningen.
 
 | Hva vil du hente? | Innstilling i kolonnen |
 | --- | --- |
@@ -247,19 +258,27 @@ Tabeller kan arve fra andre definisjoner med `arver`. Med `deltabeller` kan du l
 
 En ordførerliste står gjerne i artikkelen om kommunen, mens opplysningene om vervene ligger på personene. I [ordførertabellen](../wiki/Modul/Tabell/ordforere.lua) finner `rader.kilde` personene og vervene. Deretter kan `rader.behandle` slå sammen perioder og legge til merknader. Begge funksjonene ligger i [embete.lua](../wiki/Modul/Tabell/format/embete.lua).
 
+For andre embeter enn ordførere kan du bruke den generelle [Tabell/embete.lua](../wiki/Modul/Tabell/embete.lua) (`{{#invoke:Tabell/motor|vis|embete|qid=Q…}}`), som godtar både direkte embete-Q-ID og `vervEgenskap` (f.eks. `P1313` eller `P2388`), samt eksplisitte `elementer=Q1,Q2,…` (komma- eller mellomromseparert).
+
 Personene kan komme fra to slags datasider. Den anbefalte er én felles [Wikidataindeks v1-side](indeksformat.md#én-side-for-mange-verv) for alle ordførerverv, `Mal:Wikidataindeks/v1/P39/klasse/Q87008012`. Tabellen finner vervet til kommunen via P1313 (tittel for politisk øverste leder) og leser bare den gruppen. Den andre er den gamle `Mal:Ordførerliste/data`. Uten `data=` brukes den felles siden så snart den finnes. Ellers brukes den gamle. Tabellen blir lik med begge, så du kan bytte uten å endre artiklene. Mangler kommunen P1313, får du en feilmelding og vedlikeholdskategorien for ordførerlister.
 
-Prøv `{{#invoke:Tabell/motor|vis|ordførere}}` i en kopi av «Mal:Ordførerliste». Sjekk parametrene `kommune`, `data`, `rediger` og `tittel`. For bibliografier, utgaver og bygninger brukes [samling.lua](../wiki/Modul/Tabell/format/samling.lua) og [datasidene](pilot.md) i stedet.
+Prøv `{{#invoke:Tabell/motor|vis|ordførere}}` i en kopi av «Mal:Ordførerliste». Sjekk parametrene `kommune`, `data`, `merknader`, `rediger` og `tittel`. For bibliografier, utgaver og bygninger brukes [samling.lua](../wiki/Modul/Tabell/format/samling.lua) og [datasidene](pilot.md) i stedet.
+
+## Etterfølgerboks og eksterne lenker
+
+* **[Etterfølgerboks](../wiki/Modul/Etterfolgerboks.lua)** (`{{Etterfølgerboks}}`): Leser personens `P39`-utsagn med `P1365` (forgjenger) og `P1366` (etterfølger), slår sammen sammenhengende perioder i samme embete, støtter `embete=`, `klasse=`, `alle=ja`, `kun_kildebelagt=ja`, `referanser=nei`, `utelat=`, `utelat_hendelse=` og `merknader=`, og merker åpne verv for levende personer som *Sittende*. Bruker `Modul:Tabell/styles.css`.
+* **[Wikidatalenker](../wiki/Modul/Wikidatalenker.lua)** (`{{Wikidatalenker}}`): Leser grupperte autoritative identifikatorer fra [Wikidatalenker/data.json](../wiki/Modul/Wikidatalenker/data.json) (`oppslagsverk`, `registre`, `kultur`, `idrett`) pluss offisielt nettsted (`P856`), og gjenbruker `kilde.hentEgenskapMetadata` for `P1630`-lenkemaler og URL-sikkerhet.
+* **BLP-kildekrav:** `blpKrevKilde` i [Infoboks/biografi.lua](../wiki/Modul/Infoboks/biografi.lua) er bevisst slått av som standard inntil det er konsensus på `no.wikipedia.org`.
 
 ## Når du endrer Lua-koden
 
 * **Hent bare det du trenger.** Bruk [WikidataKjerne](../wiki/Modul/WikidataKjerne.lua) og [oppslag](../wiki/Modul/WikidataKjerne/oppslag.lua). Velg `hentBesteUtsagn` for beste rang, `hentAlleUtsagn` for historikk og `hentEtikettMedSpraak` for tekst og språk. Med `mw.wikibase.getEntity()` eller `getEntityObject()` registrerer Wikibase bruk av hele elementet. Da kan selv en uvedkommende endring føre til at siden bygges på nytt.
 * **Behold utsagnet til fotnoten er laget.** [snak.lua](../wiki/Modul/WikidataKjerne/snak.lua) leser verdier som allerede er hentet. Bruk `kjerne.snakBelop` for å bevare desimalene i en mengde og `kjerne.snakTall` for å regne med tallet. `kjerne.kvalifikatorVerdi(utsagn, 'P585')` leser første tidspunkt. Bruk `kjerne.kvalifikatorer` hvis flere kan være aktuelle.
-* **Skill tekst fra wikikode.** Bruk `rensTekst` for tekst i wikitekst, `rensAttributt` for HTML-attributter og `tryggUrl` for adressen i en ekstern lenke. Dette gjelder også i fotnoter. `tryggUrl` koder tegn som ellers kan bryte lenken. Du må selv vurdere adressen.
+* **Skill tekst fra wikikode.** Bruk `rensTekst` for tekst i wikitekst, `rensAttributt` for HTML-attributter, `rensFilnavn` for fil-/kategorinavn og `tryggUrl` for adressen i en ekstern lenke. Dette gjelder også i fotnoter. `kilde.erGyldigHttpUrl` avviser alt annet enn `http://` og `https://`.
 * **Bruk felles datoregler.** [dato.lua](../wiki/Modul/WikidataKjerne/dato.lua) henter dagens dato i UTC og tar hensyn til kalender og presisjon. `beregnAlder` trenger full dato. I biografier regnes alder ved død ut fra en lokal dødsdato bare når den er en ren dato som «23. januar 1944». Tekst fra maler som allerede viser alder, eller tekst med parentes, får ingen ekstra alder. `erLevendePerson` bruker blant annet en grense på 115 år. Se [navn.lua](../wiki/Modul/WikidataKjerne/navn.lua) for stedsnavn som har endret seg over tid.
-* **Bruk språkprofilen for tekst som varierer med språk.** Månedsnavn, tiår, århundrer og årtusener kommer fra [sprak.json](../wiki/Modul/WikidataKjerne/data/sprak.json) og innholdsspråket. Flere verdier i løpende tekst slås sammen med `mw.text.listToText`, som gir «A, B og C» på bokmål.
+* **Bruk språkprofilen for tekst som varierer med språk.** Månedsnavn, tiår, århundrer, årtusener og `julianskSkille` kommer fra [sprak.json](../wiki/Modul/WikidataKjerne/data/sprak.json) og innholdsspråket. Flere verdier i løpende tekst slås sammen med `mw.text.listToText`, som gir «A, B og C» på bokmål.
 * **Legg nye formater i modulen for fagområdet.** En funksjon med argumentene `(snak, opt)` kan brukes både på hovedverdien og på en kvalifikator. Hele utsagnet ligger i `opt.utsagn`. Send funksjonene med i `opt.formatere`.
-* **Sjekk at koden virker i Lua 5.1.** Bruk lokale variabler, skriv `\127` i stedet for `\x7f`, og bruk parenteser rundt `s:gsub(...)` når bare første returverdi skal sendes videre. Bygg tabellen med `mw.html`. Hold TemplateStyles og kategorilenker utenfor tabellen.
+* **Sjekk at koden virker i Lua 5.1.** Bruk lokale variabler, skriv `\127` i stedet for `\x7f`, unngå UTF-8-tegn i tegnklasser (`[...]`), og bruk parenteser rundt `s:gsub(...)` når bare første returverdi skal sendes videre. Bygg tabellen med `mw.html`. Hold TemplateStyles og kategorilenker utenfor tabellen.
 
 ## Vanlige varsler i forhåndsvisningen
 
@@ -276,12 +295,13 @@ Varslene vises bare for den som forhåndsviser. De fleste peker på data som ikk
 
 ## Sjekk endringene lokalt
 
-Følg [oppsettet i README](../README.md#quickstart) først. Kjør kommandoene fra prosjektmappen. De tre første oppdaterer henholdsvis malene med oppskrifter, dokumentasjonen for de øvrige malene og demopakken. Se gjennom endringene med `git diff`.
+Følg [oppsettet i README](../README.md#quickstart) først. Kjør kommandoene fra prosjektmappen. De tre første oppdaterer henholdsvis malene med oppskrifter, dokumentasjonen for de øvrige malene og eksportmappen (`export/InfoboksV2`, med `Datoside` uten prefiks og `Infoboks` → `InfoboksV2`). Se gjennom endringene med `git diff`.
 
 ```sh
 python tools/recipes.py
 python tools/generate_templatedata.py
 python tools/export_nowiki_demo.py
+python tools/sync_nowiki.py --dry-run
 python tools/generate_templatedata.py --check
 python -m pytest -v
 python tools/compare_nowiki.py --offline-demo --out reports/offline.html

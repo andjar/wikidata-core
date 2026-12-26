@@ -80,11 +80,19 @@ function p.parsTid(tidVerdi)
 	}
 end
 
---- Gjør om en dato i den julianske kalenderen til gregoriansk (via juliansk dagnummer).
-local function julianskTilGregoriansk(y, m, d)
+local function julianskDagnummer(y, m, d, juliansk)
 	local a = math.floor((14 - m) / 12)
 	local y2, m2 = y + 4800 - a, m + 12 * a - 3
-	local jdn = d + math.floor((153 * m2 + 2) / 5) + 365 * y2 + math.floor(y2 / 4) - 32083
+	if juliansk then
+		return d + math.floor((153 * m2 + 2) / 5) + 365 * y2 + math.floor(y2 / 4) - 32083
+	end
+	return d + math.floor((153 * m2 + 2) / 5) + 365 * y2 + math.floor(y2 / 4) - math.floor(y2 / 100) + math.floor(y2 / 400) - 32045
+end
+p.julianskDagnummer = julianskDagnummer
+
+--- Gjør om en dato i den julianske kalenderen til gregoriansk (via juliansk dagnummer).
+local function julianskTilGregoriansk(y, m, d)
+	local jdn = julianskDagnummer(y, m, d, true)
 	local b = jdn + 32044
 	local c = math.floor((4 * b + 3) / 146097)
 	b = b - math.floor(146097 * c / 4)
@@ -98,6 +106,21 @@ local function julianskTilGregoriansk(y, m, d)
 	}
 end
 p.julianskTilGregoriansk = julianskTilGregoriansk
+
+--- Gjør om en dato i den gregorianske kalenderen til juliansk (via juliansk dagnummer).
+local function gregorianskTilJuliansk(y, m, d)
+	local jdn = julianskDagnummer(y, m, d, false)
+	local c = jdn + 32082
+	local e = math.floor((4 * c + 3) / 1461)
+	local f = c - math.floor(1461 * e / 4)
+	local mm = math.floor((5 * f + 2) / 153)
+	return {
+		year = e - 4800 + math.floor(mm / 10),
+		month = mm + 3 - 12 * math.floor(mm / 10),
+		day = f - math.floor((153 * mm + 2) / 5) + 1,
+	}
+end
+p.gregorianskTilJuliansk = gregorianskTilJuliansk
 
 --- Gjør sorteringstallet fra parsTid om til en tekst med fast lengde. Da kommer
 -- også datoer før vår tidsregning i riktig rekkefølge ved tekstsortering.
@@ -194,6 +217,14 @@ function p.hentAar(tidVerdi)
 	return tostring(d.aar) .. (d.fKr and (' ' .. sprak.profil.fKr) or '')
 end
 
+local function heleAarMellom(start, slutt)
+	local aar = slutt.year - start.year
+	if slutt.month < start.month or (slutt.month == start.month and slutt.day < start.day) then
+		aar = aar - 1
+	end
+	return aar
+end
+
 --- Beregner alderen i hele år på dødsdagen eller, hvis dødsdatoen mangler, i dag.
 -- Begge datoene må være kjent på dagen. Et årstall alene er ikke nok.
 function p.beregnAlder(foedtVerdi, doedVerdi)
@@ -220,10 +251,7 @@ function p.beregnAlder(foedtVerdi, doedVerdi)
 		if f.juliansk then start = julianskTilGregoriansk(start.year, start.month, start.day) end
 	end
 
-	local aar = slutt.year - start.year
-	if slutt.month < start.month or (slutt.month == start.month and slutt.day < start.day) then
-		aar = aar - 1
-	end
+	local aar = heleAarMellom(start, slutt)
 	return aar >= 0 and aar or nil
 end
 
@@ -234,10 +262,7 @@ function p.erFoedtInnenfor(foedtVerdi, maksAar)
 	if not f or f.fKr then return false end
 	local slutt = dagensDato()
 	if f.presisjon >= 11 and f.maaned and f.dag then
-		local alder = slutt.year - f.aar
-		if slutt.month < f.maaned or (slutt.month == f.maaned and slutt.day < f.dag) then
-			alder = alder - 1
-		end
+		local alder = heleAarMellom({ year = f.aar, month = f.maaned, day = f.dag }, slutt)
 		return alder >= 0 and alder < maksAar
 	end
 	local diffAar = slutt.year - f.aar
@@ -250,11 +275,7 @@ function p.erEldreEnn(tidVerdi, maksAar)
 	if not d or d.fKr then return false end
 	local iDag = dagensDato()
 	if d.presisjon >= 11 and d.maaned and d.dag then
-		local alder = iDag.year - d.aar
-		if iDag.month < d.maaned or (iDag.month == d.maaned and iDag.day < d.dag) then
-			alder = alder - 1
-		end
-		return alder >= maksAar
+		return heleAarMellom({ year = d.aar, month = d.maaned, day = d.dag }, iDag) >= maksAar
 	end
 	return (iDag.year - d.aar) >= maksAar
 end
@@ -286,7 +307,8 @@ function p.parsLokalDato(tekst)
 	local erFKr = s:find('f%.%s*Kr%.?') ~= nil
 	-- «1800-tallet», «1850-årene», «18. århundre» er ikke et årstall
 	local sl0 = mw.ustring.lower(s)
-	local upresis = (sl0:find('%d%s*%-%s*tallet') or sl0:find('%d%s*%-%s*årene') or sl0:find('århundre')) ~= nil
+	local tiaar = sl0:find('%d%s*%-%s*årene') ~= nil
+	local upresis = (sl0:find('%d%s*%-%s*tallet') or tiaar or sl0:find('århundre')) ~= nil
 
 	local dagMnd, dagNum, mndNum = nil, nil, nil
 	local dStr, mRaw = s:match('(%d%d?)%.%s*(%a+)')
@@ -335,6 +357,7 @@ function p.parsLokalDato(tekst)
 		maaned = mndNum,
 		fKr = erFKr,
 		upresis = upresis,
+		tiaar = tiaar,
 	}
 end
 
@@ -348,8 +371,7 @@ function p.lokalTilTidVerdi(tekst)
 	local m = lp.maaned or 0
 	local d = (lp.maaned and lp.dag) or 0
 	-- «1850-årene» er et tiår (presisjon 8), «1800-tallet» et århundre (7).
-	local tiaar = lp.upresis and tostring(tekst):lower():find('%d%s*%-%s*årene') ~= nil
-	local pres = (lp.maaned and lp.dag and 11) or (lp.maaned and 10) or (tiaar and 8) or (lp.upresis and 7) or 9
+	local pres = (lp.maaned and lp.dag and 11) or (lp.maaned and 10) or (lp.tiaar and 8) or (lp.upresis and 7) or 9
 	return {
 		time = string.format('%s%04d-%02d-%02dT00:00:00Z', fortegn, lp.aarNum, m, d),
 		precision = pres,

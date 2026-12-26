@@ -11,9 +11,9 @@ local formater = require('Modul:WikidataKjerne/formater')
 -- Plassering og medaljer ------------------------------------------------------------------------
 
 local MEDALJE = {
-	[1] = { mal = 'gold01', farge = '#ffffcc' },
-	[2] = { mal = 'silver02', farge = '#e6e6e6' },
-	[3] = { mal = 'bronze03', farge = '#eec591' },
+	[1] = { mal = 'gold01', klasse = 'wd-rad-gull' },
+	[2] = { mal = 'silver02', klasse = 'wd-rad-solv' },
+	[3] = { mal = 'bronze03', klasse = 'wd-rad-bronse' },
 }
 
 local function plass(sn)
@@ -36,10 +36,10 @@ function M.plassering(sn, opt)
 	return { tekst = tostring(n), noekkel = tostring(n) }
 end
 
---- Radstil: bakgrunnsfarge for medaljeplasser.
+--- Radstil: CSS-klasse for medaljeplasser (fungerer i både lys og mørk modus).
 function M.medaljefarge(sn)
 	local n = plass(sn)
-	return n and MEDALJE[n] and MEDALJE[n].farge or nil
+	return n and MEDALJE[n] and MEDALJE[n].klasse or nil
 end
 
 -- Nasjon -----------------------------------------------------------------------------------------
@@ -62,23 +62,32 @@ end
 local nasjonCache = {}
 local utvalg = require('Modul:WikidataKjerne/utvalg')
 
+function M.nullstillCache()
+	nasjonCache = {}
+end
+
 --- Delegasjon («Norge under EM i friidrett 2026») -> {{flagg|NO|lenke=…|lenketekst=Norge}}.
 -- Uten land (P17) blir det en vanlig lenke til delegasjonen.
+-- Unngår røde lenker til rå Q-ID-er når verken delegasjon eller land har artikkel.
 function M.nasjon(sn, opt)
 	local deleg = kjerne.snakId(sn)
 	if not deleg then return nil end
-	local key = deleg .. (opt.krevKilde and ':krev' or '')
+	local key = deleg .. (opt.krevKilde and ':krev' or '') .. (opt.frame and ':f' or '')
 	if nasjonCache[key] == nil then
 		local ut
 		local land = kjerne.snakId((utvalg.foerste(deleg, 'P17', opt.krevKilde) or {}).mainsnak)
 		if land then
 			local navn = kjerne.rensTekst(kjerne.hentEtikettRen(land) or land)
 			local kode = isoKode(land)
-			local maal = kjerne.hentSitelink(deleg) or deleg
+			local maal = kjerne.hentSitelink(deleg) or kjerne.hentSitelink(land)
 			if kode and opt.frame then
-				ut = opt.frame:expandTemplate{ title = 'flagg', args = { kode, lenke = maal, lenketekst = navn } }
-			else
+				local fargs = { kode, lenketekst = navn }
+				if maal then fargs.lenke = maal end
+				ut = opt.frame:expandTemplate{ title = 'flagg', args = fargs }
+			elseif maal then
 				ut = '[[' .. maal .. '|' .. navn .. ']]'
+			else
+				ut = navn
 			end
 		else
 			ut = kjerne.hentLenke(deleg)
@@ -113,6 +122,21 @@ function M.maaling(sn, opt)
 	return M.lengde(sn, opt)
 end
 M['måling'] = M.maaling
+
+--- Poengsum (P1351) formatert som tall.
+function M.poeng(sn, opt)
+	return formater.formaterSnak(sn, 'tall', { desimaler = opt and opt.desimaler })
+end
+
+--- Vindhastighet (P10695) formatert med fortegn («+1,2 m/s» / «−0,4 m/s»).
+function M.vind(sn, opt)
+	local n = kjerne.snakTall(sn)
+	if not n then return nil end
+	local absTxt = kjerne.formaterTall(math.abs(n), { desimaler = (opt and opt.desimaler) or 1 })
+	if not absTxt then return nil end
+	local fortegn = n > 0 and '+' or (n < 0 and '−' or '')
+	return { tekst = fortegn .. absTxt .. ' m/s', noekkel = tostring(n), sortering = tostring(n) }
+end
 
 -- Merker (rekorder, DNF …) -------------------------------------------------------------------------
 -- Kvalifikatorverdi (Q-ID) -> kode og farger. Ukjente verdier gir ikke merke. Verktøytipset er

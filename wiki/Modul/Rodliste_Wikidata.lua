@@ -81,16 +81,20 @@ function p.norsk(frame)
 		return ''
 	end
 
-	local poster = p.hent(qid)
-	local kat = ''
-	local titleObj = mw.title.getCurrentTitle()
-	if titleObj and titleObj.namespace == 0 and lokal ~= '' and #poster > 0
-		and require('Modul:WikidataKjerne/kategori').vedlikeholdAktiv() then
-		kat = '[[Kategori:' .. i18n.kategorier.rodlisteLokaltOgWikidata .. ']]'
-	end
 	if lokal ~= '' then
-		return lokal .. kat
+		local titleObj = mw.title.getCurrentTitle()
+		if not (titleObj and titleObj.namespace == 0
+			and require('Modul:WikidataKjerne/kategori').vedlikeholdAktiv()) then
+			return lokal
+		end
+		local poster = p.hent(qid)
+		if #poster > 0 then
+			return lokal .. '[[Kategori:' .. i18n.kategorier.rodlisteLokaltOgWikidata .. ']]'
+		end
+		return lokal
 	end
+
+	local poster = p.hent(qid)
 
 	local kontekst = kilde.nyKontekst(qid)
 	local linjer = {}

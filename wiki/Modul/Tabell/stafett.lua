@@ -16,8 +16,8 @@ return {
 		{ id = 'nasjon', overskrift = 'Nasjon', verdi = { hoved = true }, format = 'nasjon', justering = 'venstre' },
 		{ id = 'utøvere', overskrift = 'Utøvere', verdi = { kvalifikator = 'P527', velg = 'alle' }, format = 'lenke',
 		  skille = '<br>', justering = 'venstre' },
-		{ id = 'tid', overskrift = 'Tid', verdi = { kvalifikator = 'P2781' }, format = 'tid' },
+		{ id = 'tid', overskrift = 'Tid', verdi = { kvalifikator = 'P2781' }, format = 'tid', klasse = 'wd-tall' },
 		{ id = 'merknad', overskrift = 'Merknad', verdi = { kvalifikator = 'P1552', velg = 'alle' }, format = 'merke',
-		  skille = ' ', kilder = true },
+		  skille = ' ', kilder = true, merknader = true },
 	},
 }

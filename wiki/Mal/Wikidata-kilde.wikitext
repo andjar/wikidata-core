@@ -1,5 +1,5 @@
 <!-- Mal:Wikidata-kilde -->
-{{#invoke:Befolkning|kilde}}<noinclude>{{Dokumentasjon}}</noinclude>
+{{#invoke:Wikidatatekst|kilde}}<noinclude>{{Dokumentasjon}}</noinclude>
 
 <!-- Mal:Wikidata-kilde/dok -->
 <templatedata>

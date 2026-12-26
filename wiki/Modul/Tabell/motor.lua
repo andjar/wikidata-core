@@ -87,9 +87,11 @@ local DELSPEC = {
 local KOLONNE = {
 	felt = {
 		id = 'string', overskrift = 'string', justering = { verdier = { 'venstre', 'midt' } }, css = 'table',
+		klasse = 'string',
 		verdi = VERDI, format = 'string', desimaler = 'number', skille = 'string', storrelse = 'string',
 		reserve = DELSPEC, tillegg = DELSPEC,
 		kilder = { felt = { maks = 'number' }, eller = 'boolean' },
+		merknader = 'boolean',
 		fet = 'boolean', tom = 'string', rediger = 'boolean', skjulTom = 'boolean',
 		dynamisk = {
 			felt = {
@@ -109,6 +111,7 @@ local SKJEMA = {
 				kilde = 'string', behandle = 'string', utenKvalifikator = 'string',
 				tidsregel = 'string', radtype = { verdier = { 'utsagn', 'element' } }, velg = { verdier = { 'alle', 'beste' } },
 				aapenSlutt = 'boolean', tidValgfri = 'boolean',
+				vervEgenskap = 'string', standardDataside = 'string', enhetsformat = 'string', antaSlutt = 'boolean',
 			},
 		},
 		deltabeller = { felt = { egenskap = 'string', klasse = 'string', tittel = 'string' } },
@@ -316,6 +319,12 @@ local function lagCelle(kol, rad, ctx)
 		})
 		if refs ~= '' then tekst = (tekst or '') .. refs end
 	end
+	if kol.merknader and ctx.merknader and rad.utsagn then
+		local m = ctx.merknader.hent(rad)
+		if m and m ~= '' then
+			tekst = (tekst and tekst ~= '') and (tekst .. '<br>' .. m) or m
+		end
+	end
 	return tekst, sortering, css
 end
 
@@ -444,9 +453,109 @@ local function hentRader(def, qid, ctx)
 	return rader
 end
 
--- Én tabell -----------------------------------------------------------------------------------------
+-- Manuelle merknader ---------------------------------------------------------------------------------
 
-local MERKNADSSTIL = { ['text-align'] = 'center', ['font-style'] = 'italic' }
+local function lesMerknader(tekst)
+	local perUtsagn, perAar, perElement, tidslinje = {}, {}, {}, {}
+	local bruktUtsagn, bruktAar, bruktElement = {}, {}, {}
+	local function leggTil(tbl, nokkel, val)
+		tbl[nokkel] = tbl[nokkel] and (tbl[nokkel] .. ' ' .. val) or val
+	end
+	if tekst and tekst ~= '' then
+		for linje in (tostring(tekst) .. '\n'):gmatch('(.-)\r?\n') do
+			local t = mw.text.trim((linje:gsub('^%s*%*%s*', '')))
+			if t ~= '' then
+				local sid, stxt = t:match('^(Q[1-9]%d*%$[^:%s]+)%s*:%s*(.+)$')
+				if sid then
+					leggTil(perUtsagn, sid, mw.text.trim(stxt))
+				else
+					local qid, aar, atxt = t:match('^(Q[1-9]%d*)%s*%((%-?%d+)%)%s*:%s*(.+)$')
+					if qid then
+						leggTil(perAar, qid .. ':' .. aar, mw.text.trim(atxt))
+					else
+						local qid2, qtxt = t:match('^(Q[1-9]%d*)%s*:%s*(.+)$')
+						if qid2 then
+							leggTil(perElement, qid2, mw.text.trim(qtxt))
+						else
+							local fra, til, ptxt = t:match('^(%-?%d+)%s*–%s*(%-?%d+)%s*:%s*(.+)$')
+							if not fra then
+								fra, til, ptxt = t:match('^(%-?%d+)%s*%-%s*(%-?%d+)%s*:%s*(.+)$')
+							end
+							if fra then
+								table.insert(tidslinje, {
+									aar = tonumber(fra),
+									sluttAar = tonumber(til),
+									periode = fra .. '–' .. til,
+									tekst = mw.text.trim(ptxt),
+								})
+							else
+								local enAar, etxt = t:match('^(%-?%d+)%s*:%s*(.+)$')
+								if enAar then
+									table.insert(tidslinje, {
+										aar = tonumber(enAar),
+										periode = enAar,
+										tekst = mw.text.trim(etxt),
+									})
+								elseif mw.addWarning then
+									mw.addWarning('Kunne ikke tolke merknad: «' .. mw.text.nowiki(t) .. '»')
+								end
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+	local dato = require('Modul:WikidataKjerne/dato')
+	local api = {
+		tidslinje = tidslinje,
+		harNoen = next(perUtsagn) ~= nil or next(perAar) ~= nil or next(perElement) ~= nil or #tidslinje > 0,
+	}
+	function api.hent(rad, ekstraAar, ekstraUtsagn)
+		local deler = {}
+		local function samle(tbl, brukt, key)
+			if key and tbl[key] then
+				brukt[key] = true
+				table.insert(deler, tbl[key])
+			end
+		end
+		local utsagnListe = ekstraUtsagn or (rad.utsagn and { rad.utsagn } or {})
+		for _, st in ipairs(utsagnListe) do
+			samle(perUtsagn, bruktUtsagn, st and st.id)
+		end
+		local qider, settQ = {}, {}
+		local function leggQ(q)
+			if q and not settQ[q] then settQ[q] = true; table.insert(qider, q) end
+		end
+		leggQ(rad.element)
+		if rad.utsagn then leggQ(kjerne.snakId(rad.utsagn.mainsnak)) end
+		local aar = ekstraAar
+		if not aar and rad.utsagn then
+			local tv = kjerne.kvalifikatorVerdi(rad.utsagn, { 'P580', 'P585' })
+			local d = tv and dato.parsTid(tv)
+			if d then aar = tostring(d.fKr and -d.aar or d.aar) end
+		end
+		for _, q in ipairs(qider) do
+			if aar then samle(perAar, bruktAar, q .. ':' .. tostring(aar)) end
+			samle(perElement, bruktElement, q)
+		end
+		return #deler > 0 and table.concat(deler, '; ') or nil
+	end
+	function api.advarUbrukte()
+		if not mw.addWarning then return end
+		local ubrukte = {}
+		for k in pairs(perUtsagn) do if not bruktUtsagn[k] then table.insert(ubrukte, k) end end
+		for k in pairs(perAar) do if not bruktAar[k] then table.insert(ubrukte, k) end end
+		for k in pairs(perElement) do if not bruktElement[k] then table.insert(ubrukte, k) end end
+		table.sort(ubrukte)
+		for _, k in ipairs(ubrukte) do
+			mw.addWarning('Merknad fant ingen rad for «' .. mw.text.nowiki(k) .. '».')
+		end
+	end
+	return api
+end
+
+-- Én tabell -----------------------------------------------------------------------------------------
 
 local function byggTabell(def, qid, ctx)
 	local rader, feil = hentRader(def, qid, ctx)
@@ -486,7 +595,7 @@ local function byggTabell(def, qid, ctx)
 	end
 
 	local t = def.tabell or {}
-	local tbl = mw.html.create('table'):addClass(t.klasse or 'wikitable')
+	local tbl = mw.html.create('table'):addClass(t.klasse or 'wikitable'):addClass('wd-tabell')
 	for k, v in pairs(t.css or {}) do tbl:css(k, v) end
 
 	if def.tittel and ctx.visTittel then
@@ -510,19 +619,26 @@ local function byggTabell(def, qid, ctx)
 	for i, rad in ipairs(rader) do
 		local tr = tbl:tag('tr')
 		if rad.merknad then
-			local td = tr:tag('td'):attr('colspan', #synlige)
-			for k, v in pairs(MERKNADSSTIL) do td:css(k, v) end
-			td:wikitext(rad.merknad)
+			tr:addClass('wd-rad-merknad')
+			tr:tag('td'):attr('colspan', #synlige):wikitext(rad.merknad)
 		else
+			if rad.klasse then tr:addClass(rad.klasse) end
 			for k, v in pairs(rad.css or {}) do tr:css(k, v) end
 			if stilKol then
 				local v = verdierFor(stilKol.verdi, rad)[1]
 				local r = v and formater.formaterSnak(v.snak, def.radstil.format, { formatere = ctx.domene, krevKilde = ctx.krevKilde, utsagn = v.utsagn })
-				if r then tr:css('background-color', r.tekst) end
+				if r then
+					if type(r.tekst) == 'string' and r.tekst:match('^wd%-') then
+						tr:addClass(r.tekst)
+					else
+						tr:css('background-color', r.tekst)
+					end
+				end
 			end
 			for _, j in ipairs(synlige) do
 				local kol, celle = kolonner[j], celler[i][j]
 				local td = tr:tag('td')
+				if kol.klasse then td:addClass(kol.klasse) end
 				if kol.justering == 'venstre' then td:attr('align', 'left')
 				elseif kol.justering == 'midt' then td:attr('align', 'center') end
 				for k, v in pairs(kol.css or {}) do td:css(k, v) end
@@ -564,6 +680,7 @@ function p.vis(frame, oppskrift, liste)
 	local tittel = mw.title.getCurrentTitle()
 	local erArtikkel = tittel and tittel.namespace == 0
 	local kategorier, katSett, fotnoter = {}, {}, {}
+	local merknader = lesMerknader(args.merknader)
 	local ctx = {
 		frame = frame,
 		args = args,
@@ -574,6 +691,8 @@ function p.vis(frame, oppskrift, liste)
 		krevKilde = args.kun_kildebelagt == 'ja',
 		visTittel = args.tittel ~= 'nei',
 		rediger = args.rediger ~= 'nei',
+		merknader = merknader,
+		tidsmerknader = merknader.tidslinje,
 	}
 	--- Vedlikeholdskategori (feil på datasider, mangler i Wikidata). Følger bryteren «vedlikehold».
 	-- Feil på en dataside angår artikkelen også når malen har en egen Q-ID.
@@ -589,11 +708,13 @@ function p.vis(frame, oppskrift, liste)
 	end
 
 	local innhold
+	local erTabell = false
 	if def.deltabeller then
 		local ut = {}
 		for _, del in ipairs(delerAv(qid, def.deltabeller)) do
 			local tabell = byggTabell(def, del.qid, ctx)
 			if tabell then
+				erTabell = true
 				local deltittel = kjerne.rensTekst(kjerne.hentEtikettRen(del.qid) or del.qid)
 				table.insert(ut, kjerne.formaterMal(def.deltabeller.tittel or "'''$1'''", deltittel))
 				table.insert(ut, tabell)
@@ -610,16 +731,19 @@ function p.vis(frame, oppskrift, liste)
 			end
 		else
 			tabell, feil = byggTabell(def, qid, ctx)
+			erTabell = tabell ~= nil
 		end
 		innhold = tabell or (feil and feilmelding(feil)) or def.tom or ''
 		if tabell and def.fotnote then
 			table.insert(fotnoter, 1, kjerne.formaterMal(def.fotnote, qid))
 		end
 	end
+	if merknader.harNoen then merknader.advarUbrukte() end
 	if #fotnoter > 0 and innhold ~= '' then
-		innhold = innhold .. '<div style="font-size:85%">' .. table.concat(fotnoter, ' ') .. '</div>'
+		innhold = innhold .. '<div class="wd-tabell-fotnote">' .. table.concat(fotnoter, ' ') .. '</div>'
 	end
-	return innhold .. table.concat(kategorier)
+	local ts = erTabell and frame:extensionTag('templatestyles', '', { src = 'Modul:Tabell/styles.css' }) or ''
+	return ts .. innhold .. table.concat(kategorier)
 end
 
 --- Viser eventuelle feil i definisjonen og forklarer hvor hver kolonne henter opplysningene fra.

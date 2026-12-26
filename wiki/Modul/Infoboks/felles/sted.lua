@@ -119,7 +119,14 @@ local function byggVaapen(rad, ctx)
 		return nil
 	end
 	if lokal then
-		local innhold = lokal:find('%[%[') and lokal or ('[[Fil:' .. lokal .. '|100px|alt=' .. (rad.label or 'Våpen') .. ']]')
+		local innhold
+		if lokal:find('%[%[') then
+			innhold = lokal
+		else
+			local fil = kjerne.rensFilnavn(lokal)
+			if not fil then return nil end
+			innhold = '[[Fil:' .. fil .. '|100px|alt=' .. (rad.label or 'Våpen') .. ']]'
+		end
 		return { { type = 'vaapen', innhold = innhold, id = rad.id } }
 	end
 	if not rad.property or not ctx.wikidataAktiv or not ctx.qid then
@@ -128,9 +135,8 @@ local function byggVaapen(rad, ctx)
 	local p94 = utvalg.foerste(ctx.qid, rad.property, ctx.krevKildeAlle)
 	local sv = p94 and kjerne.lesSnakVerdi(p94.mainsnak)
 	if sv and sv.snaktype == 'value' and type(sv.verdi) == 'string' then
-		local fil = mw.text.trim(sv.verdi):gsub('^[Ff]il%s*:%s*', ''):gsub('[|%[%]\r\n]', '')
-		fil = mw.text.trim(fil)
-		if fil ~= '' then
+		local fil = kjerne.rensFilnavn(sv.verdi)
+		if fil then
 			return { { type = 'vaapen', innhold = '[[Fil:' .. fil .. '|100px|alt=' .. (rad.label or 'Våpen') .. ']]', id = rad.id } }
 		end
 	end

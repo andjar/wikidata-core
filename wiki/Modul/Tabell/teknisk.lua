@@ -22,8 +22,8 @@ return {
 		{ id = 'forsøk', overskrift = '$1', verdi = { kvalifikator = 'P2043' }, format = 'lengde', tom = '–',
 		  dynamisk = { deler = { egenskap = 'P527', etikett = '[Aa]ttempt #(%d+)' }, rader = 'P710' } },
 		{ id = 'resultat', overskrift = 'Resultat', verdi = { kvalifikator = 'P2043' }, format = 'lengde', fet = true,
-		  reserve = HENDELSE },
+		  reserve = HENDELSE, klasse = 'wd-tall' },
 		{ id = 'merknad', overskrift = 'Merknad', verdi = { kvalifikator = 'P1552', velg = 'alle' }, format = 'merke',
-		  skille = ' ', kilder = true },
+		  skille = ' ', kilder = true, merknader = true },
 	},
 }

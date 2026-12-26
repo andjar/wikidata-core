@@ -37,6 +37,8 @@ Arkitekt var {{Wikidatatekst|qid=Q43280|felt=arkitekt|reserve=ukjent}}.
 
 Hvis malen ikke finner noe navn, blir setningen «Arkitekt var ukjent.» Har bygningen flere arkitekter, skriver malen dem som en vanlig norsk oppramsing: «A, B og C». Les alltid gjennom setningen både med én, flere og ingen verdier, slik at verbet og resten av setningen passer. Du kan skrive din egen tekst i `verdi=`.
 
+`{{Wikidatatekst}}` håndterer også `ordfører`, `fylke`, `adm_senter`, `høyeste_punkt`, `leder`, `rødliste` og `befolkning` (samme kjerne brukes av `{{Befolkning}}` og `{{Wikidata-kilde}}`), med valgfrie parametre som `format=` (`tall_og_år`, `tall`, `år`, `dato`, `kilde`), `stor_forbokstav=ja` og `maks_alder=`.
+
 ## Lag en ny infoboks
 
 Tenk deg at du vil lage en mal for operahus. Du vil ha en rad med overskriften «Tegnet av», og du vil selv velge hvilke andre opplysninger som skal være med.
@@ -194,6 +196,8 @@ Tenk deg at du vil skrive din egen omtale av et skipsforlis 8. april 1940. Du vi
 
 Bytt ut eksempelteksten med din egen omtale og kilde. En lenke til skipet skjuler ingen hendelser. Sjekk at omtalen bare står én gang etter at du har lagt inn unntaket.
 
+* `uke=nei` skjuler ISO-ukenummeret (vises automatisk for gregorianske datoer fra og med 1973; bruk `uke=ja` på tidligere gregorianske datoer).
+* `merkedager=nei` skjuler norske helligdager og primstav-merkedager. Datoer før 1. mars 1700 vises etter den julianske kalenderen.
 * `utelat_hendelse=Q475557@P730` skjuler alle treff på P730 for dette skipet. Bruk ID-en til ett bestemt utsagn hvis bare det ene treffet skal bort.
 * `utelat=Q475557` skjuler alle automatiske treff om skipet.
 * `feilsøk=ja` viser hvordan malen har fordelt treffene.
@@ -201,6 +205,12 @@ Bytt ut eksempelteksten med din egen omtale og kilde. En lenke til skipet skjule
 **Når noen overtar et verv.** Malen kan skrive «X tok over for Y som Z» når Wikidata oppgir hvem som var forgjenger eller etterfølger. To personer som tiltrer og fratrer samme dag, kan ha hatt hvert sitt verv med samme tittel. Derfor er dato og tittel alene ikke nok. Sjekk begge kildene når malen slår sammen to hendelser.
 
 Du kan skrive egne punkter i `hendelser`, `fødsler`, `dødsfall`, `tiltredelser`, `priser`, `opprettet`, `verk`, `milepæler` og `annet`.
+
+## Merknader i tabeller, etterfølgerboks og eksterne lenker
+
+* **Merknader i tabeller:** Legg inn redaksjonelle kommentarer med `|merknader=` (én per linje: `utsagn-ID: tekst`, `QID (ÅÅÅÅ): tekst`, `QID: tekst` eller `1941–1945: tekst`). Kolonnen «Merknad» vises automatisk bare når den har innhold.
+* **Etterfølgerboks:** `{{Etterfølgerboks}}` henter `P39`-verv med forgjenger (`P1365`) og etterfølger (`P1366`), slår sammen sammenhengende perioder og støtter `embete=`, `klasse=`, `alle=ja`, `kun_kildebelagt=ja`, `utelat=` og `merknader=`.
+* **Eksterne lenker:** `{{Wikidatalenker}}` viser grupperte lenker til norske oppslagsverk, registre, kultur- og idrettsdatabaser (`grupper=oppslagsverk, registre, kultur, idrett`, `kun=`, `utelat=`, `nettsted=nei`, `overskrift=ja`).
 
 ## Før du deler malen
 

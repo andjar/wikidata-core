@@ -9,3 +9,4 @@ reports/live-parameters.json
 
 /export/
 /reports/demo/
+.sync_state.json

@@ -18,7 +18,12 @@ Se [[Hjelp:Wikidataoppskrift]].
     "uke": {
       "label": "Vis ukenummer",
       "type": "line",
-      "description": "Skriv «ja» for å ta med ukenummeret."
+      "description": "Vises automatisk for gregorianske datoer fra og med 1973. Skriv «nei» for å skjule ukenummeret, eller «ja» for å vise det på tidligere gregorianske datoer."
+    },
+    "merkedager": {
+      "label": "Vis helligdager og merkedager",
+      "type": "line",
+      "description": "Viser norske helligdager (faste og bevegelige) og merkedager på primstaven. Skriv «nei» for å skjule."
     },
     "ramme": {
       "label": "Vis hele siden",

@@ -12,6 +12,7 @@ local bokser = {
 local tabeller = {
 	individuell_tid = 'løp', stafett = 'stafett', heat = 'heat', innledende_heat = 'innledende_heat',
 	semifinaler = 'semifinaler', teknisk = 'teknisk', verv = 'verv', befolkning = 'befolkning',
+	embete = 'embete',
 }
 local samlinger = {
 	bibliografi = { 'P50', 'utgivelsesår tittel sjanger språk kilder' },
@@ -33,6 +34,7 @@ local beskrivelser = {
 	semifinaler = 'Viser resultatene fra semifinalene.',
 	teknisk = 'Viser resultatene i hopp eller kast med én kolonne for hvert forsøk.',
 	verv = 'Viser hvilke verv og stillinger en person har hatt.',
+	embete = 'Viser hvem som har hatt et embete, én rad per periode, med mulighet for manuelle merknader.',
 	befolkning = 'Viser hvordan folketallet har endret seg over tid.',
 	bibliografi = 'Viser verk av en forfatter. Oppgi elementer eller bruk en dataside.',
 	utgivelser = 'Viser utgaver av et verk. Oppgi elementer eller bruk en dataside.',
@@ -150,6 +152,10 @@ local function tabell(a, motor)
 			samlingskolonner(maler)
 		else
 			maler.bane = { id = 'bane', overskrift = 'Bane', verdi = { kvalifikator = 'P1545' }, format = 'tekst' }
+			maler.regjering = { id = 'regjering', overskrift = 'Regjering', verdi = { kvalifikator = 'P5054' }, format = 'lenke', skjulTom = true }
+			maler.valgkrets = { id = 'valgkrets', overskrift = 'Valgkrets', verdi = { kvalifikator = 'P768' }, format = 'lenke', skjulTom = true }
+			maler.utnevnt = { id = 'utnevnt', overskrift = 'Utnevnt av', verdi = { kvalifikator = { 'P748', 'P1027' } }, format = 'lenke', skjulTom = true }
+			maler.organisasjon = { id = 'organisasjon', overskrift = 'Organisasjon', verdi = { kvalifikator = 'P2389' }, format = 'lenke', skjulTom = true }
 		end
 		for _, kol in ipairs(skjema.kolonner) do maler[kol.id] = kol end
 		maler.plassering, maler.rekord = maler.plass, maler.merknad
@@ -259,6 +265,7 @@ local function bygg(frame, erBoks, liste)
 				tittel = { label = 'Vis tittel', description = 'Skriv «nei» for å skjule tittelen.', type = 'line' },
 				rediger = { label = 'Vis redigeringslenker', description = 'Skriv «nei» for å skjule lenkene til redigering på Wikidata.', type = 'line' },
 				kun_kildebelagt = { label = 'Krev kilder', description = 'Skriv «ja» for å kreve kilde til opplysninger fra Wikidata.', type = 'line' },
+				merknader = { label = 'Merknader', description = 'Én merknad per linje, for eksempel «Q12345 (1941): Avsatt», «Q67890: Fungerende» eller «1941–1945: Egen tidslinjepost».', type = 'content' },
 			} }
 			if liste then
 				td.params.tittel, td.params.rediger = nil, nil

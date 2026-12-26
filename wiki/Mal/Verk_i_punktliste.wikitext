@@ -28,6 +28,11 @@
       "label": "Krev kilder",
       "type": "line"
     },
+    "merknader": {
+      "description": "Én merknad per linje, for eksempel «Q12345 (1941): Avsatt», «Q67890: Fungerende» eller «1941–1945: Egen tidslinjepost».",
+      "label": "Merknader",
+      "type": "content"
+    },
     "qid": {
       "description": "Oppgi Q-ID for elementet som opplysningene skal vise til, for eksempel laget eller vervet.",
       "label": "Wikidata-element",

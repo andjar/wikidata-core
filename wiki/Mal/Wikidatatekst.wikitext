@@ -50,6 +50,33 @@ Eksempel med reserveverdi og krav om kilde
         "nei"
       ],
       "description": "Skriv «nei» for å bruke bare egen tekst eller teksten du har valgt i reserve."
+    },
+    "format": {
+      "label": "Format",
+      "type": "line",
+      "suggestedvalues": [
+        "standard",
+        "tall_og_år",
+        "tall",
+        "år",
+        "dato",
+        "kilde"
+      ],
+      "description": "Valgfritt format for visningen, for eksempel «tall», «år», «dato» eller «kilde»."
+    },
+    "stor_forbokstav": {
+      "label": "Stor forbokstav",
+      "type": "line",
+      "suggestedvalues": [
+        "ja",
+        "nei"
+      ],
+      "description": "Skriv «ja» hvis teksten skal begynne med stor bokstav."
+    },
+    "maks_alder": {
+      "label": "Varsel om gamle tall",
+      "type": "number",
+      "description": "For befolkning: antall år før malen varsler om gammelt tall (standard: 10)."
     }
   }
 }

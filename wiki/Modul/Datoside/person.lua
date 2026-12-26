@@ -27,7 +27,8 @@ function M.render(entries, ctx, sec)
 		end
 		local desc = ctx.description(e.qid)
 		if desc then line = line .. ', ' .. desc end
-		line = line .. ctx.refs(e) .. ctx.edit(e)
+		local kalMerke = ctx.kalenderMerke and ctx.kalenderMerke(e) or ''
+		line = line .. kalMerke .. ctx.refs(e) .. ctx.edit(e)
 		lines[#lines + 1] = line
 
 		if ctx.args['fødekart'] == 'ja' then

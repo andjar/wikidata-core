@@ -649,13 +649,6 @@ class ScribuntoEnv:
             txt = "" if s is None else str(s)
             return txt.strip(charset) if charset else txt.strip()
 
-        def text_split(s: str, pattern: str, plain: bool = False) -> Any:
-            txt = str(s)
-            pat = str(pattern)
-            if plain:
-                return to_lua(lua, txt.split(pat))
-            return to_lua(lua, re.split(pat, txt))
-
         def text_nowiki(s: str) -> str:
             # Mirrors Scribunto's mw.text.nowiki (mw.text.lua): character entities for wikitext
             # specials, line-start markup, "----", "__", "://" and ISBN/RFC/PMID magic links.
