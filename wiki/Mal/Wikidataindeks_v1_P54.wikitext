@@ -1,19 +1,5 @@
 {{Wikidata list
-|sparql=SELECT ?item ?gruppe ?type ?egenskap (COUNT(DISTINCT ?par) AS ?antall)
-  (GROUP_CONCAT(DISTINCT COALESCE(?par, ""); separator=" ") AS ?liste)
-WHERE {
-  BIND(wd:{{SUBPAGENAME}} AS ?item)
-  BIND(STRAFTER(STR(?item), "entity/") AS ?gruppe)
-  BIND("relasjon" AS ?type)
-  BIND("P54" AS ?egenskap)
-  OPTIONAL {
-    ?utsagn ps:P54 wd:{{SUBPAGENAME}} .
-    ?x p:P54 ?utsagn .
-    FILTER NOT EXISTS { ?utsagn wikibase:rank wikibase:DeprecatedRank }
-    BIND(CONCAT(STRAFTER(STR(?x), "entity/"), "@P54") AS ?par)
-  }
-}
-GROUP BY ?item ?gruppe ?type ?egenskap
+|sparql={{Wikidataindeks/v1/P54/spørring}}
 |columns=?gruppe:gruppe,?type:type,?egenskap:egenskap,?antall:antall,?liste:liste
 |row_template=Wikidataindeks/v1
 |skip_table=true

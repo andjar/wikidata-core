@@ -83,7 +83,7 @@ Bruk én rad per gruppe på hver side, og samme type, egenskap og tidsavgrensnin
 
 ## Sett opp en side for ListeriaBot
 
-Installer [radmalen](../wiki/Mal/Wikidataindeks_v1.wikitext) som `Mal:Wikidataindeks/v1`. For datosider trenger du også [datospørringen](../wiki/Mal/Wikidataindeks_v1_sporring.wikitext) på `Mal:Wikidataindeks/v1/spørring`. Kopier koden for ønsket søk til en ny side med navnet i tabellen. Malene leser Q-ID og datoer fra sidetittelen.
+Installer [radmalen](../wiki/Mal/Wikidataindeks_v1.wikitext) som `Mal:Wikidataindeks/v1` og ønsket spørringsmal på `Mal:Wikidataindeks/v1/<type>/spørring` (for eksempel [datospørringen](../wiki/Mal/Wikidataindeks_v1_dato_sporring.wikitext) på `Mal:Wikidataindeks/v1/dato/spørring`). Kopier deretter den korte `{{Wikidata list}}`-koden til en ny side med navnet i tabellen. Spørringsmalene leser Q-ID eller dato fra sidetittelen (eller parameter 1).
 
 | Kopier koden for | Eksempel på sidetittel |
 | --- | --- |

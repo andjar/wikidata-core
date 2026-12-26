@@ -1,0 +1,17 @@
+<includeonly>SELECT ?item ?gruppe ?type ?egenskap (COUNT(DISTINCT ?par) AS ?antall)
+  (GROUP_CONCAT(DISTINCT COALESCE(?par, ""); separator=" ") AS ?liste)
+WHERE {
+  BIND(wd:{{{1|{{SUBPAGENAME}}}}} AS ?item)
+  BIND(STRAFTER(STR(?item), "entity/") AS ?gruppe)
+  BIND("relasjon" AS ?type)
+  BIND("P54" AS ?egenskap)
+  OPTIONAL {
+    ?utsagn ps:P54 wd:{{{1|{{SUBPAGENAME}}}}} .
+    ?x p:P54 ?utsagn .
+    FILTER NOT EXISTS { ?utsagn wikibase:rank wikibase:DeprecatedRank }
+    BIND(CONCAT(STRAFTER(STR(?x), "entity/"), "@P54") AS ?par)
+  }
+}
+GROUP BY ?item ?gruppe ?type ?egenskap</includeonly><noinclude>
+Udatert spørring for lagmedlemmer (P54). Bruk malen i feltet <code>sparql</code> på <code>Mal:Wikidataindeks/v1/P54/&lt;QID&gt;</code>. Lagets Q-ID er siste del av sidetittelen (eller oppgis som første parameter).
+</noinclude>

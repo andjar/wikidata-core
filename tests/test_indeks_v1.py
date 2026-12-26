@@ -146,13 +146,22 @@ def test_bibliography_shares_index_between_views():
 def test_bundle_has_all_index_pages():
     files = {title: text for title, _, text in pages()}
     base = "Mal:Wikidataindeks/v1"
-    assert base in files and "VALUES ?cal { wd:Q1985727 wd:Q1985786 }" in files[base + "/spørring"]
-    for path in ["dato/<YYYY-MM-DD>", "P54/<QID>", "<PID>/klasse/<QID>", "P39/klasse/<QID>", "P50/<QID>",
-                 "P131/<QID>", "P629/<QID>"]:
+    assert base in files and "VALUES ?cal { wd:Q1985727 wd:Q1985786 }" in files[base + "/dato/spørring"]
+    pairs = [
+        ("dato/<YYYY-MM-DD>", "dato/spørring"),
+        ("P54/<QID>", "P54/spørring"),
+        ("<PID>/klasse/<QID>", "klasse/spørring"),
+        ("P39/klasse/<QID>", "P39/klasse/spørring"),
+        ("P50/<QID>", "P50/spørring"),
+        ("P131/<QID>", "P131/spørring"),
+        ("P629/<QID>", "P629/spørring"),
+    ]
+    for path, query_path in pairs:
         text = files[base + "/" + path]
+        query = files[base + "/" + query_path]
+        assert f"|sparql={{{{Wikidataindeks/v1/{query_path}" in text
         assert "|row_template=Wikidataindeks/v1" in text
         assert "?antall:antall,?liste:liste" in text
-        query = files[base + "/spørring"] if path.startswith("dato/") else text
         assert query.count("COUNT(") == 1 and "(COUNT(DISTINCT ?par) AS ?antall)" in query
         assert "GROUP_CONCAT(DISTINCT COALESCE(?par," in query
         assert "nokler" not in text + query + files[base]

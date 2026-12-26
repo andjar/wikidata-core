@@ -1,0 +1,15 @@
+<includeonly>SELECT ?item ?gruppe ?type ?egenskap (COUNT(DISTINCT ?par) AS ?antall)
+  (GROUP_CONCAT(DISTINCT COALESCE(?par, ""); separator=" ") AS ?liste)
+WHERE {
+  BIND(wd:{{{1|{{SUBPAGENAME}}}}} AS ?item)
+  BIND(STRAFTER(STR(?item), "entity/") AS ?gruppe)
+  BIND("relasjon" AS ?type)
+  BIND("P629" AS ?egenskap)
+  OPTIONAL {
+    ?x wdt:P629 wd:{{{1|{{SUBPAGENAME}}}}} .
+    BIND(CONCAT(STRAFTER(STR(?x), "entity/"), "@P629") AS ?par)
+  }
+}
+GROUP BY ?item ?gruppe ?type ?egenskap</includeonly><noinclude>
+Spørring for utgaver av et verk (P629). Bruk malen i feltet <code>sparql</code> på <code>Mal:Wikidataindeks/v1/P629/&lt;QID&gt;</code>.
+</noinclude>

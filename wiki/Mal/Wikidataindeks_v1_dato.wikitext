@@ -1,5 +1,5 @@
 {{Wikidata list
-|sparql={{Wikidataindeks/v1/spørring}}
+|sparql={{Wikidataindeks/v1/dato/spørring}}
 |columns=?gruppe:gruppe,?type:type,?dato:dato,?antall:antall,?liste:liste
 |row_template=Wikidataindeks/v1
 |skip_table=true

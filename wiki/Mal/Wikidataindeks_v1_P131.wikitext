@@ -1,19 +1,5 @@
 {{Wikidata list
-|sparql=SELECT ?item ?gruppe ?type ?egenskap (COUNT(DISTINCT ?par) AS ?antall)
-  (GROUP_CONCAT(DISTINCT COALESCE(?par, ""); separator=" ") AS ?liste)
-WHERE {
-  BIND(wd:{{SUBPAGENAME}} AS ?item)
-  BIND(STRAFTER(STR(?item), "entity/") AS ?gruppe)
-  BIND("relasjon" AS ?type)
-  BIND("P131" AS ?egenskap)
-  OPTIONAL {
-    ?x wdt:P131 wd:{{SUBPAGENAME}} .
-    ?x wdt:P31 ?klasse .
-    FILTER EXISTS { ?klasse wdt:P279* wd:Q41176 . }
-    BIND(CONCAT(STRAFTER(STR(?x), "entity/"), "@P131") AS ?par)
-  }
-}
-GROUP BY ?item ?gruppe ?type ?egenskap
+|sparql={{Wikidataindeks/v1/P131/spørring}}
 |columns=?gruppe:gruppe,?type:type,?egenskap:egenskap,?antall:antall,?liste:liste
 |row_template=Wikidataindeks/v1
 |skip_table=true

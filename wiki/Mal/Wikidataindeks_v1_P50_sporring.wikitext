@@ -1,0 +1,16 @@
+<includeonly>SELECT ?item ?gruppe ?type ?egenskap (COUNT(DISTINCT ?par) AS ?antall)
+  (GROUP_CONCAT(DISTINCT COALESCE(?par, ""); separator=" ") AS ?liste)
+WHERE {
+  BIND(wd:{{{1|{{SUBPAGENAME}}}}} AS ?item)
+  BIND(STRAFTER(STR(?item), "entity/") AS ?gruppe)
+  BIND("relasjon" AS ?type)
+  BIND("P50" AS ?egenskap)
+  OPTIONAL {
+    ?x wdt:P50 ?item .
+    FILTER NOT EXISTS { ?x wdt:P629 ?verk }
+    BIND(CONCAT(STRAFTER(STR(?x), "entity/"), "@P50") AS ?par)
+  }
+}
+GROUP BY ?item ?gruppe ?type ?egenskap</includeonly><noinclude>
+Spørring for verk etter forfatter (P50), uten enkeltutgaver (P629). Bruk malen i feltet <code>sparql</code> på <code>Mal:Wikidataindeks/v1/P50/&lt;QID&gt;</code>.
+</noinclude>

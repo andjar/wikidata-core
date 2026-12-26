@@ -33,5 +33,5 @@ WHERE {
   BIND("{{{1|{{SUBPAGENAME}}}}}" AS ?dato)
 }
 GROUP BY ?item ?gruppe ?type ?dato</includeonly><noinclude>
-Søket gjelder en gregoriansk dato. Q35120 samler elementer uten kjent klasse og gir en rad med <code>antall=0</code> når søket ikke finner noe. Bruk malen i feltet <code>sparql</code> på datasiden. Datoen er siste del av sidetittelen.
+Søket gjelder både gregorianske (Q1985727) og julianske (Q1985786) datoer. Q35120 samler elementer uten kjent klasse og gir en rad med <code>antall=0</code> når søket ikke finner noe. Bruk malen i feltet <code>sparql</code> på datasiden. Datoen er siste del av sidetittelen.
 </noinclude>

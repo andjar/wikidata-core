@@ -1,0 +1,17 @@
+<includeonly>SELECT ?item ?gruppe ?type ?egenskap (COUNT(DISTINCT ?par) AS ?antall)
+  (GROUP_CONCAT(DISTINCT COALESCE(?par, ""); separator=" ") AS ?liste)
+WHERE {
+  ?item wdt:P31 wd:{{{1|{{SUBPAGENAME}}}}} .
+  BIND(STRAFTER(STR(?item), "entity/") AS ?gruppe)
+  BIND("relasjon" AS ?type)
+  BIND("{{{egenskap|P39}}}" AS ?egenskap)
+  OPTIONAL {
+    ?utsagn ps:{{{egenskap|P39}}} ?item .
+    ?x p:{{{egenskap|P39}}} ?utsagn .
+    FILTER NOT EXISTS { ?utsagn wikibase:rank wikibase:DeprecatedRank }
+    BIND(CONCAT(STRAFTER(STR(?x), "entity/"), "@{{{egenskap|P39}}}") AS ?par)
+  }
+}
+GROUP BY ?item ?gruppe ?type ?egenskap</includeonly><noinclude>
+Generell udatert klassespørring for en relasjon. Bruk malen i feltet <code>sparql</code> på <code>Mal:Wikidataindeks/v1/&lt;PID&gt;/klasse/&lt;QID&gt;</code>, for eksempel med <code>egenskap=P54</code>.
+</noinclude>

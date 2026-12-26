@@ -100,7 +100,9 @@ def test_template_data_marks_dates_as_optional(recipe):
 
 
 def test_shipped_class_query_writes_undated_rows():
-    text = (ROOT / "wiki" / "Mal" / "Wikidataindeks_v1_P39_klasse.wikitext").read_text(encoding="utf-8")
-    columns = text.split("|columns=")[1].split("\n")[0]
+    wrapper = (ROOT / "wiki" / "Mal" / "Wikidataindeks_v1_P39_klasse.wikitext").read_text(encoding="utf-8")
+    query = (ROOT / "wiki" / "Mal" / "Wikidataindeks_v1_P39_klasse_sporring.wikitext").read_text(encoding="utf-8")
+    columns = wrapper.split("|columns=")[1].split("\n")[0]
     assert columns == "?gruppe:gruppe,?type:type,?egenskap:egenskap,?antall:antall,?liste:liste"
-    assert "wd:{{SUBPAGENAME}}" in text and "P580" not in text and "P582" not in text
+    assert "{{Wikidataindeks/v1/P39/klasse/spørring}}" in wrapper
+    assert "wd:{{{1|{{SUBPAGENAME}}}}}" in query and "P580" not in query and "P582" not in query
