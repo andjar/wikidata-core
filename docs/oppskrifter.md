@@ -148,7 +148,7 @@ Prøv gjerne `{{Svømming stafett|qid=Q117156585}}` for å se en ferdig tabell m
 
 * `{{Medaljeliste|qid=Q140779254}}` viser Italias medaljer. Her bruker du nummeret til delegasjonen.
 * `{{Medaljeoversikt|qid=Q113553536}}` viser hvem som tok medalje i hver øvelse. Her bruker du nummeret til mesterskapet.
-* `{{Medaljestatistikk|qid=Q113553536}}` teller medaljene for hver delegasjon. En stafettseier gir ett gull.
+* `{{Wikidata-medaljestatistikk|qid=Q113553536}}` teller medaljene for hver delegasjon. En stafettseier gir ett gull.
 
 Malene ser etter medaljer i P166. Hvis du har kontrollert at alle resultatene gjelder finaler, kan du også la plasseringene telle med ved å skrive `bruk_plassering=ja`. Bruk `klasse=Q…` for å velge konkurranseklasse (P2094). Medaljer uten kjent delegasjon kan mangle i landets samlede resultat.
 

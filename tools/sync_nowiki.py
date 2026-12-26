@@ -58,6 +58,7 @@ ALLOWED_EXACT_TITLES = frozenset({
     "Mal:Lagspillere",
     "Mal:Medaljeliste",
     "Mal:Medaljeoversikt",
+    "Mal:Wikidata-medaljestatistikk",
     "Mal:Svømming finale",
     "Mal:Svømming heat",
     "Mal:Svømming stafett",

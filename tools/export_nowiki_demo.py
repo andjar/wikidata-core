@@ -362,7 +362,7 @@ Prøv gjerne sidene både i lys og mørk modus (<code>?vectornightmode=1</code>)
 |-
 | '''[[{base}/Etterfølgerboks|Etterfølgerboks]]''' || Verv med forgjenger/etterfølger, sammenslåtte perioder, merknader og ''Sittende'' || [[Mal:Etterfølgerboks]]
 |-
-| '''[[{base}/Tabeller|Tabeller]]''' || Ordførerliste med <code>|merknader=</code>, generell embetsliste, idrettsresultater, medaljer og bibliografi || [[Modul:Tabell/ordførere]], [[Modul:Tabell/embete]], [[Mal:Svømming finale]], [[Modul:Medaljer]], [[Mal:Bibliografi]]
+| '''[[{base}/Tabeller|Tabeller]]''' || Ordførerliste med <code>|merknader=</code>, generell embetsliste, idrettsresultater, medaljer og bibliografi || [[Modul:Tabell/ordførere]], [[Modul:Tabell/embete]], [[Mal:Svømming finale]], [[Mal:Wikidata-medaljestatistikk]], [[Mal:Bibliografi]]
 |-
 | '''[[{base}/Eksterne lenker|Eksterne lenker]]''' || Grupperte lenker til norske oppslagsverk, registre, kultur og idrett via <code>P1630</code> || [[Mal:Wikidatalenker]]
 |-
@@ -514,8 +514,8 @@ Q57665 (2005): Rødgrønn flertallsregjering
 {{{{Svømming finale|qid=Q117156561}}}}
 
 == Medaljestatistikk ==
-<pre>{{{{#invoke:Medaljer|statistikk|qid=Q113553536}}}}</pre>
-{{{{#invoke:Medaljer|statistikk|qid=Q113553536}}}}
+<pre>{{{{Wikidata-medaljestatistikk|qid=Q113553536}}}}</pre>
+{{{{Wikidata-medaljestatistikk|qid=Q113553536}}}}
 
 == Bibliografi fra oppskrift (uten Lua) ==
 <pre>{{{{Bibliografi|qid=Q36661|elementer=Q669694}}}}</pre>
