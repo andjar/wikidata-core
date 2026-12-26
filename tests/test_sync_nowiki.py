@@ -11,7 +11,9 @@ import pytest
 from tools.export_nowiki_demo import export_wiki
 from tools.sync_nowiki import (
     apply_sync,
+    filter_manifest,
     is_allowed_title,
+    is_placeholder_title,
     load_manifest,
     login_bot,
     plan_sync,
@@ -51,6 +53,14 @@ def test_full_export_keeps_datoside_unprefixed_and_prefixes_infobox(tmp_path: Pa
     for entry in manifest:
         content = (tmp_path / entry["file"]).read_text(encoding="utf-8")
         assert "Modul:Infoboks/" not in content, entry["title"]
+
+    # Every non-placeholder entry in full export must pass sync allowlist, and placeholders are filtered out
+    syncable = filter_manifest(manifest, None)
+    assert len(syncable) > 0
+    for entry in syncable:
+        assert not is_placeholder_title(entry["title"])
+        assert is_allowed_title(entry["title"], infobox_prefix="InfoboksV2"), entry["title"]
+    assert not is_allowed_title("Mal:Wikidataindeks/v1/dato/<YYYY-MM-DD>")
 
 
 def test_allowlist_blocks_live_infobox_and_allows_v2_and_datoside():

@@ -51,6 +51,18 @@ ALLOWED_EXACT_TITLES = frozenset({
     "Mal:Wikidatalenker",
     "Mal:Ordførerliste",
     "Mal:Embeteliste",
+    "Mal:Bibliografi",
+    "Mal:Bygninger i kommune",
+    "Mal:Innehavere av verv",
+    "Mal:Lagspillere",
+    "Mal:Medaljeliste",
+    "Mal:Medaljeoversikt",
+    "Mal:Medaljestatistikk",
+    "Mal:Svømming finale",
+    "Mal:Svømming heat",
+    "Mal:Svømming stafett",
+    "Mal:Utgivelser etter år",
+    "Mal:Verk i punktliste",
 })
 
 ALLOWED_PREFIXES = (
@@ -63,14 +75,19 @@ ALLOWED_PREFIXES = (
 )
 
 
+def is_placeholder_title(title: str) -> bool:
+    """Return True for documentation example titles containing <QID>/<YYYY-MM-DD> placeholders."""
+    return "<" in title or ">" in title
+
+
 def is_allowed_title(title: str, infobox_prefix: str = DEFAULT_PREFIX) -> bool:
     """Return True only for titles allowed by the no.wikipedia.org sync policy.
 
     Explicitly blocks live unprefixed ``Modul:Infoboks*`` and ``Mal:Infoboks *``
-    whenever ``infobox_prefix != "Infoboks"``.
+    whenever ``infobox_prefix != "Infoboks"``, as well as placeholder titles.
     """
     norm = title.replace("_", " ").strip()
-    if not norm:
+    if not norm or is_placeholder_title(norm):
         return False
 
     # Never touch live Infoboks pages when targeting a sandbox prefix like InfoboksV2
@@ -145,10 +162,11 @@ def save_state(state_file: Path, state: dict[str, int]) -> None:
 
 
 def filter_manifest(entries: list[dict[str, str]], only: list[str] | None) -> list[dict[str, str]]:
+    real_entries = [e for e in entries if not is_placeholder_title(e["title"])]
     if not only:
-        return list(entries)
+        return real_entries
     out = []
-    for entry in entries:
+    for entry in real_entries:
         title = entry["title"]
         if any(fnmatch.fnmatch(title, pat) or title == pat for pat in only):
             out.append(entry)
