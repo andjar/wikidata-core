@@ -44,7 +44,8 @@ ALLOWED_EXACT_TITLES = frozenset({
     "Modul:WikidataOppskrift",
     "Modul:WikidataMigrering",
     "Mal:Datoside",
-    "Mal:Befolkning",
+    # Mal:Befolkning og Mal:Medaljestatistikk finnes allerede som eksisterende maler på no.wikipedia.org
+    # og holdes derfor utenfor tillatelseslisten (bruk {{Wikidatatekst}} / {{#invoke:Medaljer|...}}).
     "Mal:Wikidata-kilde",
     "Mal:Wikidatatekst",
     "Mal:Etterfølgerboks",
@@ -57,7 +58,6 @@ ALLOWED_EXACT_TITLES = frozenset({
     "Mal:Lagspillere",
     "Mal:Medaljeliste",
     "Mal:Medaljeoversikt",
-    "Mal:Medaljestatistikk",
     "Mal:Svømming finale",
     "Mal:Svømming heat",
     "Mal:Svømming stafett",
@@ -161,10 +161,18 @@ def save_state(state_file: Path, state: dict[str, int]) -> None:
     state_file.write_text(json.dumps(state, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
+LIVE_PROTECTED_TITLES = frozenset({
+    "Mal:Befolkning",
+    "Mal:Befolkning/dok",
+    "Mal:Medaljestatistikk",
+    "Mal:Medaljestatistikk/dok",
+})
+
+
 def filter_manifest(entries: list[dict[str, str]], only: list[str] | None) -> list[dict[str, str]]:
     real_entries = [e for e in entries if not is_placeholder_title(e["title"])]
     if not only:
-        return real_entries
+        return [e for e in real_entries if e["title"] not in LIVE_PROTECTED_TITLES]
     out = []
     for entry in real_entries:
         title = entry["title"]

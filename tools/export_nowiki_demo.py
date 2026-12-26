@@ -358,11 +358,11 @@ Prøv gjerne sidene både i lys og mørk modus (<code>?vectornightmode=1</code>)
 |-
 | '''[[{base}/Infobokser|Infobokser]]''' || Biografi, forfatter, person med verv, norsk kommune, lokal overstyring og norsk rødliste || [[Mal:{prefix} biografi]], [[Mal:{prefix} forfatter]], [[Mal:{prefix} person med verv]], [[Mal:{prefix} norsk kommune]], [[Modul:Rødliste/Wikidata]]
 |-
-| '''[[{base}/Brødtekst|Brødtekst og fotnoter]]''' || Synkronisert folketall og enkeltfelt i løpende tekst med delte fotnoter || [[Mal:Wikidatatekst]], [[Mal:Befolkning]], [[Mal:Wikidata-kilde]]
+| '''[[{base}/Brødtekst|Brødtekst og fotnoter]]''' || Synkronisert folketall og enkeltfelt i løpende tekst med delte fotnoter || [[Mal:Wikidatatekst]], [[Mal:Wikidata-kilde]]
 |-
 | '''[[{base}/Etterfølgerboks|Etterfølgerboks]]''' || Verv med forgjenger/etterfølger, sammenslåtte perioder, merknader og ''Sittende'' || [[Mal:Etterfølgerboks]]
 |-
-| '''[[{base}/Tabeller|Tabeller]]''' || Ordførerliste med <code>|merknader=</code>, generell embetsliste, idrettsresultater, medaljer og bibliografi || [[Modul:Tabell/ordførere]], [[Modul:Tabell/embete]], [[Mal:Svømming finale]], [[Mal:Medaljestatistikk]], [[Mal:Bibliografi]]
+| '''[[{base}/Tabeller|Tabeller]]''' || Ordførerliste med <code>|merknader=</code>, generell embetsliste, idrettsresultater, medaljer og bibliografi || [[Modul:Tabell/ordførere]], [[Modul:Tabell/embete]], [[Mal:Svømming finale]], [[Modul:Medaljer]], [[Mal:Bibliografi]]
 |-
 | '''[[{base}/Eksterne lenker|Eksterne lenker]]''' || Grupperte lenker til norske oppslagsverk, registre, kultur og idrett via <code>P1630</code> || [[Mal:Wikidatalenker]]
 |-
@@ -429,12 +429,12 @@ Her erstatter den lokale teksten fødselsfeltet, og <code>bilde = uten</code> sk
         (
             f"{base}/Brødtekst",
             f"""__NOTOC__
-{nav}[[Mal:Wikidatatekst]], [[Mal:Befolkning]] og [[Mal:Wikidata-kilde]] bruker nøyaktig samme utvalgs- og kilderegler som infoboksene. Når samme opplysning vises både i infoboksen og i brødteksten, gjenbrukes fotnoten automatisk.
+{nav}[[Mal:Wikidatatekst]] og [[Mal:Wikidata-kilde]] bruker nøyaktig samme utvalgs- og kilderegler som infoboksene. Når samme opplysning vises både i infoboksen og i brødteksten, gjenbrukes fotnoten automatisk.
 
 == Synkronisert folketall + kommuneinfoboks (Oslo) ==
 {{{{{prefix} norsk kommune|qid=Q585}}}}
-<pre>'''Oslo''' har {{{{Befolkning|qid=Q585}}}} innbyggere, og administrasjonssenteret er {{{{Wikidatatekst|felt=adm_senter|qid=Q585}}}}.</pre>
-'''Oslo''' har {{{{Befolkning|qid=Q585}}}} innbyggere, og administrasjonssenteret er {{{{Wikidatatekst|felt=adm_senter|qid=Q585}}}}.
+<pre>'''Oslo''' har {{{{Wikidatatekst|felt=befolkning|qid=Q585}}}} innbyggere, og administrasjonssenteret er {{{{Wikidatatekst|felt=adm_senter|qid=Q585}}}}.</pre>
+'''Oslo''' har {{{{Wikidatatekst|felt=befolkning|qid=Q585}}}} innbyggere, og administrasjonssenteret er {{{{Wikidatatekst|felt=adm_senter|qid=Q585}}}}.
 
 Legg merke til at folketallet i infoboksen og i setningen over er identisk og deler samme fotnote i referanselisten.
 <br style="clear:both;" />
@@ -444,8 +444,8 @@ Legg merke til at folketallet i infoboksen og i setningen over er identisk og de
 Operahuset i Oslo ble tegnet av {{{{Wikidatatekst|felt=arkitekt|qid=Q43280|reserve=ukjent}}}}.
 
 == Bare tall og frittstående fotnote etter punktum ==
-<pre>Oslo har {{{{Befolkning|qid=Q585|format=tall|ref=nei}}}} innbyggere.{{{{Wikidata-kilde|P1082|qid=Q585}}}}</pre>
-Oslo har {{{{Befolkning|qid=Q585|format=tall|ref=nei}}}} innbyggere.{{{{Wikidata-kilde|P1082|qid=Q585}}}}
+<pre>Oslo har {{{{Wikidatatekst|felt=befolkning|qid=Q585|format=tall|ref=nei}}}} innbyggere.{{{{Wikidata-kilde|P1082|qid=Q585}}}}</pre>
+Oslo har {{{{Wikidatatekst|felt=befolkning|qid=Q585|format=tall|ref=nei}}}} innbyggere.{{{{Wikidata-kilde|P1082|qid=Q585}}}}
 
 == Referanser ==
 {{{{Referanser}}}}
@@ -514,8 +514,8 @@ Q57665 (2005): Rødgrønn flertallsregjering
 {{{{Svømming finale|qid=Q117156561}}}}
 
 == Medaljestatistikk ==
-<pre>{{{{Medaljestatistikk|qid=Q113553536}}}}</pre>
-{{{{Medaljestatistikk|qid=Q113553536}}}}
+<pre>{{{{#invoke:Medaljer|statistikk|qid=Q113553536}}}}</pre>
+{{{{#invoke:Medaljer|statistikk|qid=Q113553536}}}}
 
 == Bibliografi fra oppskrift (uten Lua) ==
 <pre>{{{{Bibliografi|qid=Q36661|elementer=Q669694}}}}</pre>
