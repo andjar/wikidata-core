@@ -114,3 +114,25 @@ def test_wikidatalenker_grouped_and_filtered():
     assert "Norsk biografisk leksikon" not in filtered
     assert "IMDb" not in filtered
     assert "Offisielt nettsted" not in filtered
+
+
+def test_norsk_kommune_p37_og_p1549():
+    store = WikibaseStore()
+    store.add_entity("Q25167", labels={"nb": "bokmål"}, sitelinks={"nowiki": "Bokmål"})
+    store.add_entity("Q25164", labels={"nb": "nynorsk"}, sitelinks={"nowiki": "Nynorsk"})
+    store.add_entity("Q585", labels={"nb": "Oslo"}, sitelinks={"nowiki": "Oslo"}, claims={
+        "P37": [
+            make_statement("P37", "wikibase-item", "Q25167"),
+            make_statement("P37", "wikibase-item", "Q25164", qualifiers={
+                "P582": make_snak("P582", "time", "+1990-01-01"),
+            }),
+        ],
+        "P1549": [
+            make_statement("P1549", "monolingualtext", "osloborger", language="nb"),
+            make_statement("P1549", "monolingualtext", "Oslovian", language="en"),
+        ],
+    })
+    env = ScribuntoEnv(store=store)
+    out = env.invoke("Modul:Infoboks/motor", "vis", args={"1": "norsk_kommune"}, parent_args={"qid": "Q585"})
+    assert "osloborger" in out and "Oslovian" not in out
+    assert "bokmål" in out and "nynorsk" not in out

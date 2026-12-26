@@ -58,6 +58,7 @@
 			"P6": "ordfører",
 			"P18": "bilde",
 			"P36": "adm. senter",
+			"P37": "målform",
 			"P94": "våpen",
 			"P131": "fylke",
 			"P571": "opprettet",
@@ -66,6 +67,7 @@
 			"P856": "nettsted",
 			"P1082": "innbyggere",
 			"P1448": "offisielt navn",
+			"P1549": "innbyggernavn",
 			"P2046": "areal",
 			"P2504": "nummer"
 		}
@@ -270,8 +272,11 @@
 			]
 		},
 		"innbyggernavn": {
+			"suggestedvalues": [
+				"uten"
+			],
 			"type": "line",
-			"description": "Fyll ut feltet i artikkelen. Malen henter ikke denne opplysningen fra Wikidata.",
+			"description": "La feltet stå tomt for å hente opplysningen fra Wikidata (P1549). Skriv «uten» for å skjule feltet.",
 			"label": "Innbyggernavn"
 		},
 		"areal": {
@@ -294,8 +299,11 @@
 			]
 		},
 		"målform": {
+			"suggestedvalues": [
+				"uten"
+			],
 			"type": "line",
-			"description": "Fyll ut feltet i artikkelen. Malen henter ikke denne opplysningen fra Wikidata.",
+			"description": "La feltet stå tomt for å hente opplysningen fra Wikidata (P37). Skriv «uten» for å skjule feltet.",
 			"label": "Målform"
 		},
 		"kommuneblomst": {
