@@ -141,3 +141,34 @@ def test_registered_column_never_presents_a_partial_population_as_total():
     env = ScribuntoEnv(store=store, pages={"A": relation("Q1", "P131", "Q2")})
     out = run(env, "bygninger", parent={"data": "A"}, kolonne1="tittel", kolonne2="befolkning")
     assert "Bygget" in out and "321" not in out
+
+
+def test_primstavdag_infobox_recipe():
+    store = WikibaseStore(current_qid="Q12713700")
+    store.add_entity("Q12713700", labels={"nb": "Bendiksmesse"}, sitelinks={"nowiki": "Bendiksmesse"}, claims={
+        "P18": [st("P18", "commonsMedia", "Primstav-Wille-1786-28-03-21-aat-tid.svg")],
+        "P837": [st("P837", "wikibase-item", "Q2433")],
+        "P547": [st("P547", "wikibase-item", "Q44265")],
+        "P361": [st("P361", "wikibase-item", "Q5001")],
+        "P155": [st("P155", "wikibase-item", "Q1368767")],
+        "P156": [st("P156", "wikibase-item", "Q4087807")],
+    })
+    store.add_entity("Q2433", labels={"nb": "21. mars"}, sitelinks={"nowiki": "21. mars"})
+    store.add_entity("Q44265", labels={"nb": "Benedikt av Nursia"}, sitelinks={"nowiki": "Benedikt av Nursia"})
+    store.add_entity("Q5001", labels={"nb": "vintersiden"})
+    store.add_entity("Q1368767", labels={"nb": "Gregorsmesse"}, sitelinks={"nowiki": "Gregorsmesse"})
+    store.add_entity("Q4087807", labels={"nb": "Maria budskapsdag"}, sitelinks={"nowiki": "Maria budskapsdag"})
+
+    env = ScribuntoEnv(store=store, page_title="Bendiksmesse")
+    out = run(env, "primstavdag", "infoboks")
+    assert "Primstav-Wille-1786-28-03-21-aat-tid.svg" in out
+    assert "[[21. mars]]" in out
+    assert "[[Benedikt av Nursia]]" in out
+    assert "vintersiden" in out
+    assert "[[Gregorsmesse]]" in out and "[[Maria budskapsdag]]" in out
+    assert not env.warnings
+
+    # Local override and suppression with =uten
+    out_local = run(env, "primstavdag", "infoboks", {"dato": "21. mars (lokalt)", "neste": "uten"})
+    assert "21. mars (lokalt)" in out_local
+    assert "Maria budskapsdag" not in out_local

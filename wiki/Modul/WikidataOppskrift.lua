@@ -8,6 +8,7 @@ local bokser = {
 	bygning = 'bilde land kommune arkitekt byggeår høyde nettsted',
 	historisk_bygning = 'bilde land kommune arkitekt byggeår vern nettsted',
 	bok = 'bilde forfatter utgitt språk sjanger oversetter verk',
+	primstavdag = 'bilde dato til_minne_om del_av forrige neste',
 }
 local tabeller = {
 	individuell_tid = 'løp', stafett = 'stafett', heat = 'heat', innledende_heat = 'innledende_heat',
@@ -26,6 +27,7 @@ local beskrivelser = {
 	bygning = 'Viser opplysninger om en bygning.',
 	historisk_bygning = 'Viser opplysninger om en historisk bygning, blant annet vernestatus.',
 	bok = 'Viser opplysninger om en bok. Sjekk om elementet gjelder verket eller en bestemt utgave.',
+	primstavdag = 'Viser opplysninger om en merkedag på primstaven.',
 	tom = 'Viser feltene du har valgt i oppskriften.',
 	individuell_tid = 'Viser resultatene i en individuell konkurranse på tid.',
 	stafett = 'Viser stafettresultatene med én rad for hvert lag.',
@@ -80,7 +82,7 @@ end
 
 local function boks(a)
 	local standard = bokser[a.grunnlag]
-	sjekk(standard or a.grunnlag == 'tom', 'Ukjent grunnlag. Velg bygning, historisk_bygning, bok eller tom.')
+	sjekk(standard or a.grunnlag == 'tom', 'Ukjent grunnlag. Velg bygning, historisk_bygning, bok, primstavdag eller tom.')
 	local skjema = { klasse = 'oppskrift', malNavn = a.tittel or a.grunnlag, rader = {} }
 	for _, felt in ipairs(numre(a, 'felt', standard)) do
 		if felt.id == 'bilde' then

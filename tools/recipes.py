@@ -12,6 +12,7 @@ PRESETS = {
     "Infoboks_bygning": ("bygning", ""),
     "Infoboks_historisk_bygning": ("historisk_bygning", ""),
     "Infoboks_bok": ("bok", ""),
+    "Infoboks_primstavdag": ("primstavdag", ""),
     "Bygninger_i_kommune": ("bygninger", ""),
     "Bibliografi": ("bibliografi", ""),
     "Utgivelser_etter_aar": ("utgivelser", ""),

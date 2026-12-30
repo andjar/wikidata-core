@@ -31,6 +31,12 @@ local katalog = {
 	['høyeste_punkt'] = { 'Høyeste punkt', 'P610', 'lenke', 'beste', 'vis' },
 	leder = { 'Leder', 'P488', 'lenke', 'beste', 'vis', { P582 = false } },
 	['rødliste'] = { 'Rødlistestatus', 'P14254', 'rødliste', { nyeste = 'P585' }, 'krev' },
+	dato = { 'Dato', 'P837', 'lenke', 'alle' },
+	til_minne_om = { 'Til minne om', 'P547', 'lenke', 'alle' },
+	oppkalt_etter = { 'Oppkalt etter', 'P138', 'lenke', 'alle' },
+	del_av = { 'Del av', 'P361', 'lenke', 'alle' },
+	forrige = { 'Forrige', 'P155', 'lenke', 'alle' },
+	neste = { 'Neste', 'P156', 'lenke', 'alle' },
 }
 
 local p = {}
