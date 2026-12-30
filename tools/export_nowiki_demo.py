@@ -149,6 +149,8 @@ def _dependency_rank(title: str, model: str) -> tuple[int, str]:
         return (20, title)
     if title.endswith("/dok"):
         return (21, title)
+    if title.startswith("Kategori:"):
+        return (25, title)
     return (30, title)
 
 
@@ -170,7 +172,7 @@ def _build_demo_specs(prefix: str) -> list[dict[str, str]]:
 def _build_full_specs(prefix_map: dict[str, str]) -> list[dict[str, str]]:
     raw = []
     for title, model, text, _ in source_pages():
-        if not (title.startswith("Modul:") or title.startswith("Mal:")):
+        if not (title.startswith("Modul:") or title.startswith("Mal:") or title.startswith("Kategori:")):
             continue
         raw.append((title, model, text))
     # Sort using original titles for predictable dependency ordering

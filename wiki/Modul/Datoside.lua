@@ -544,11 +544,15 @@ function p.side(frame)
 				.. kjerne.formaterMal(aviser.tekst, dateText) .. ']'
 		end
 		if title.namespace == 0 then
-			out[#out + 1] = '[[Kategori:' .. y .. ']]'
+			local mmdd = string.format('%02d-%02d', m, d)
+			out[#out + 1] = '[[Kategori:' .. y .. '|' .. mmdd .. ']]'
+			if config.hovedkategori and config.hovedkategori ~= '' then
+				out[#out + 1] = '[[Kategori:' .. config.hovedkategori .. '|' .. iso .. ']]'
+			end
 		end
 	end
-	-- Alle kategoriene i cats er vedlikeholdskategorier. Årskategorien over gjelder selve datoen
-	-- og står utenfor bryteren.
+	-- Alle kategoriene i cats er vedlikeholdskategorier. Årskategorien og hovedkategorien over gjelder
+	-- selve datoen og står utenfor bryteren.
 	if title.namespace == 0 and kategori.vedlikeholdAktiv() then
 		-- Fast rekkefølge, så samme data alltid gir samme wikitekst (pairs har ingen bestemt rekkefølge)
 		local sortert = {}

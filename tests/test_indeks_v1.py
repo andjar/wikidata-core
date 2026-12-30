@@ -166,7 +166,7 @@ def test_bundle_has_all_index_pages():
         assert "GROUP_CONCAT(DISTINCT COALESCE(?par," in query
         assert "nokler" not in text + query + files[base]
         assert "|skip_table=true" in text
-    for category in ["Wikidataindekser med feil", "Utdaterte Wikidataindekser"]:
+    for category in ["Datosider", "Wikidataindekser med feil", "Utdaterte Wikidataindekser"]:
         assert "__HIDDENCAT__" in files["Kategori:" + category]
 
 

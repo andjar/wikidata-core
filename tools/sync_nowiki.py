@@ -64,6 +64,9 @@ ALLOWED_EXACT_TITLES = frozenset({
     "Mal:Svømming stafett",
     "Mal:Utgivelser etter år",
     "Mal:Verk i punktliste",
+    "Kategori:Datosider",
+    "Kategori:Utdaterte Wikidataindekser",
+    "Kategori:Wikidataindekser med feil",
 })
 
 ALLOWED_PREFIXES = (

@@ -78,7 +78,7 @@ Under `automatiskeKategorier` velger du hvilke regler som skal gjelde. I prøvev
 * datosider med uklassifiserte elementer eller elementer uten beskrivelse
 * ordførerlister med mangler, gamle folketall og rødlistestatus som står både lokalt og på Wikidata
 
-Bryteren er slått på. Varslene i forhåndsvisningen vises uansett. Innholdskategorier som «Fødsler i 1959», «Levende personer» og årskategorien på datosider styres av sine egne regler og påvirkes ikke. Navnene på vedlikeholdskategoriene står under `kategorier`, også de som deles av flere moduler. Navnene på de to kategoriene som bare gjelder datosider, står i `kategorier` i [Datoside/typer.lua](../wiki/Modul/Datoside/typer.lua).
+Bryteren er slått på. Varslene i forhåndsvisningen vises uansett. Innholdskategorier som «Fødsler i 1959», «Levende personer» samt årskategorien (`[[Kategori:1940|04-10]]`) og den skjulte samlekategorien `Kategori:Datosider` (`hovedkategori` i [Datoside/typer.lua](../wiki/Modul/Datoside/typer.lua)) styres av sine egne regler og påvirkes ikke. Navnene på vedlikeholdskategoriene står under `kategorier`, også de som deles av flere moduler. Navnene på de to vedlikeholdskategoriene som bare gjelder datosider, står i `kategorier` i [Datoside/typer.lua](../wiki/Modul/Datoside/typer.lua).
 
 ### Hvilken kilde får fotnoten?
 

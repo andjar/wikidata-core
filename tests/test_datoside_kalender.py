@@ -103,6 +103,8 @@ def test_iso_week_default_from_1973_and_recurring_date_link():
     out_1973, _ = _render_day("1973-01-01")
     assert "i uke 1" in out_1973
     assert "[[1. januar]]" in out_1973
+    assert "[[Kategori:1973|01-01]]" in out_1973
+    assert "[[Kategori:Datosider|1973-01-01]]" in out_1973
 
     out_hide, _ = _render_day("1973-01-01", uke="nei")
     assert "i uke " not in out_hide

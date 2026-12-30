@@ -60,7 +60,7 @@ def test_date_page_index_error_category_follows_the_switch_but_the_year_does_not
     out = env.invoke("Modul:Datoside", "side", parent_args=dict(dato=DAY, data="A"))
     assert 'class="error"' in out
     cats = categories(out)
-    assert "2021" in cats
+    assert "2021|12-01" in cats and "Datosider|2021-12-01" in cats
     assert (I18N["kategorier"]["indeksFeil"] in cats) is on
 
 

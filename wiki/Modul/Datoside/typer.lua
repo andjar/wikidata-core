@@ -165,6 +165,9 @@ return {
 		{ ['nøkkel'] = 'annet', overskrift = 'Annet', modul = 'annet' },
 	},
 
+	-- Skjult samlekategori for alle datosider i artikkelnavnerommet (sett til nil for å utelate).
+	hovedkategori = 'Datosider',
+
 	-- Vedlikeholdskategorier (brukes bare i artikkelnavnerommet).
 	kategorier = {
 		utenBeskrivelse = 'Datosider med elementer uten beskrivelse',
