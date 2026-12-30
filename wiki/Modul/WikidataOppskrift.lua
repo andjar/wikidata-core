@@ -8,7 +8,7 @@ local bokser = {
 	bygning = 'bilde land kommune arkitekt byggeår høyde nettsted',
 	historisk_bygning = 'bilde land kommune arkitekt byggeår vern nettsted',
 	bok = 'bilde forfatter utgitt språk sjanger oversetter verk',
-	primstavdag = 'bilde dato til_minne_om del_av forrige neste',
+	primstavdag = 'bilde dato til_minne_om del_av',
 }
 local boksKategorier = {
 	primstavdag = { { fast = 'Primstavdager' } },

@@ -9,8 +9,6 @@
   "format": "block",
   "maps": {
     "wikidata": {
-      "P155": "forrige",
-      "P156": "neste",
       "P18": "bilde",
       "P361": "del_av",
       "P547": "til_minne_om",
@@ -26,8 +24,6 @@
     "dato",
     "til_minne_om",
     "del_av",
-    "forrige",
-    "neste",
     "bredde",
     "wikidata",
     "kun_kildebelagt",
@@ -85,14 +81,6 @@
       ],
       "type": "line"
     },
-    "forrige": {
-      "description": "La feltet stå tomt for å hente opplysningen fra Wikidata (P155). Skriv «uten» for å skjule feltet.",
-      "label": "Forrige",
-      "suggestedvalues": [
-        "uten"
-      ],
-      "type": "line"
-    },
     "kategorier": {
       "description": "Skriv «nei» hvis infoboksen ikke skal legge artikkelen i kategorier automatisk.",
       "label": "Legg til kategorier",
@@ -112,14 +100,6 @@
     "navn": {
       "description": "Skriv en overskrift hvis du vil bruke et annet navn enn det malen foreslår.",
       "label": "Navn",
-      "type": "line"
-    },
-    "neste": {
-      "description": "La feltet stå tomt for å hente opplysningen fra Wikidata (P156). Skriv «uten» for å skjule feltet.",
-      "label": "Neste",
-      "suggestedvalues": [
-        "uten"
-      ],
       "type": "line"
     },
     "qid": {

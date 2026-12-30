@@ -150,14 +150,12 @@ def test_primstavdag_infobox_recipe():
         "P837": [st("P837", "wikibase-item", "Q2433")],
         "P547": [st("P547", "wikibase-item", "Q44265")],
         "P361": [st("P361", "wikibase-item", "Q5001")],
-        "P155": [st("P155", "wikibase-item", "Q1368767")],
-        "P156": [st("P156", "wikibase-item", "Q4087807")],
+        "P156": [st("P156", "wikibase-item", "Q134087636")],
     })
     store.add_entity("Q2433", labels={"nb": "21. mars"}, sitelinks={"nowiki": "21. mars"})
     store.add_entity("Q44265", labels={"nb": "Benedikt av Nursia"}, sitelinks={"nowiki": "Benedikt av Nursia"})
     store.add_entity("Q5001", labels={"nb": "vintersiden"})
-    store.add_entity("Q1368767", labels={"nb": "Gregorsmesse"}, sitelinks={"nowiki": "Gregorsmesse"})
-    store.add_entity("Q4087807", labels={"nb": "Maria budskapsdag"}, sitelinks={"nowiki": "Maria budskapsdag"})
+    store.add_entity("Q134087636", labels={"en": "Octave of Saint Benedict"})
 
     env = ScribuntoEnv(store=store, page_title="Bendiksmesse")
     out = run(env, "primstavdag", "infoboks")
@@ -165,14 +163,14 @@ def test_primstavdag_infobox_recipe():
     assert "[[21. mars]]" in out
     assert "[[Benedikt av Nursia]]" in out
     assert "vintersiden" in out
-    assert "[[Gregorsmesse]]" in out and "[[Maria budskapsdag]]" in out
+    assert "Octave of Saint Benedict" not in out
     assert "[[Kategori:Primstavdager]]" in out
     assert not env.warnings
 
     # Local override, suppression with =uten, and kategorier=nei
-    out_local = run(env, "primstavdag", "infoboks", {"dato": "21. mars (lokalt)", "neste": "uten", "kategorier": "nei"})
+    out_local = run(env, "primstavdag", "infoboks", {"dato": "21. mars (lokalt)", "del_av": "uten", "kategorier": "nei"})
     assert "21. mars (lokalt)" in out_local
-    assert "Maria budskapsdag" not in out_local
+    assert "vintersiden" not in out_local
     assert "[[Kategori:Primstavdager]]" not in out_local
 
     # Non-main namespace (e.g. user sandbox) does not emit content category
