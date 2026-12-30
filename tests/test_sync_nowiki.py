@@ -186,3 +186,9 @@ def test_create_only_listeria_page_not_overwritten(tmp_path):
     # Explicit force -> updated
     plan_force = plan_sync(entries, tmp_path, remote_pages=remote, state={}, force=True)
     assert [p["action"] for p in plan_force] == ["update"]
+
+    # MediaWiki strips trailing newlines -> treated as unchanged, not conflict/update
+    (tmp_path / "mod.lua").write_text("return p\n", encoding="utf-8")
+    mod_entries = [{"title": "Modul:Datoside/annet", "file": "mod.lua", "model": "Scribunto"}]
+    mod_remote = {"Modul:Datoside/annet": {"revid": 99, "content": "return p", "model": "Scribunto"}}
+    assert [p["action"] for p in plan_sync(mod_entries, tmp_path, remote_pages=mod_remote, state={"Modul:Datoside/annet": 98})] == ["unchanged"]

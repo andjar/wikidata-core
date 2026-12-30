@@ -11,16 +11,39 @@ WHERE {
   FILTER(REGEX(STR(?d), "^([1-9]|[12][0-9]|3[01])$"))
   FILTER(?item != wd:Q37096)
   OPTIONAL {
-    ?x p:P837 ?utsagn .
-    ?utsagn ps:P837 ?item .
-    FILTER NOT EXISTS { ?utsagn wikibase:rank wikibase:DeprecatedRank }
-    FILTER NOT EXISTS { ?utsagn pq:P17 ?uLand . FILTER(?uLand != wd:Q20) }
-    FILTER NOT EXISTS { ?utsagn pq:P3005 ?uGyldig . FILTER(?uGyldig != wd:Q20) }
-    FILTER NOT EXISTS { ?utsagn pq:P518 ?uDel }
-    VALUES ?rot { wd:Q1445650 wd:Q2558684 wd:Q422695 wd:Q57598 }
-    FILTER EXISTS { ?x wdt:P31/wdt:P279* ?rot }
-    FILTER NOT EXISTS { ?x wdt:P31/wdt:P279* wd:Q1825417 }
-    ?art schema:about ?x ; schema:isPartOf <https://{{SERVERNAME}}/> .
+    {
+      SELECT DISTINCT ?item ?x WHERE {
+        {
+          SELECT ?item ?x ?utsagn WHERE {
+            ?utsagn ps:P837 ?item .
+            ?x p:P837 ?utsagn .
+            ?utsagn wikibase:rank ?rang .
+            FILTER(?rang != wikibase:DeprecatedRank)
+            ?art schema:about ?x ; schema:isPartOf <https://{{SERVERNAME}}/> .
+          }
+        }
+        {
+          SELECT DISTINCT ?x WHERE {
+            ?x p:P837 ?u ; wdt:P31 ?k .
+            {
+              SELECT DISTINCT ?k WHERE {
+                VALUES ?rot { wd:Q1445650 wd:Q2558684 wd:Q422695 wd:Q57598 }
+                ?k wdt:P279* ?rot .
+              }
+            }
+          }
+        }
+        MINUS {
+          ?x wdt:P31 ?bk .
+          {
+            SELECT DISTINCT ?bk WHERE { ?bk wdt:P279* wd:Q1825417 . }
+          }
+        }
+        MINUS { ?utsagn pq:P17 ?uLand . FILTER(?uLand != wd:Q20) }
+        MINUS { ?utsagn pq:P3005 ?uGyldig . FILTER(?uGyldig != wd:Q20) }
+        MINUS { ?utsagn pq:P518 ?uDel . }
+      }
+    }
     BIND(CONCAT(STRAFTER(STR(?x), "entity/"), "@P837") AS ?par)
   }
   BIND(STRAFTER(STR(?item), "entity/") AS ?gruppe)

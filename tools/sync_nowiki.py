@@ -257,7 +257,8 @@ def plan_sync(
         remote_text = remote["content"]
         remote_revid = remote["revid"]
         if (title in CREATE_ONLY_TITLES and not force) or (
-            remote_text == local_text and (not remote.get("model") or remote["model"] == local_model)
+            remote_text.rstrip("\n") == local_text.rstrip("\n")
+            and (not remote.get("model") or remote["model"] == local_model)
         ):
             plan.append({
                 "action": "unchanged",
