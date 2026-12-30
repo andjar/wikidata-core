@@ -8,10 +8,27 @@ local bokser = {
 	bygning = 'bilde land kommune arkitekt byggeår høyde nettsted',
 	historisk_bygning = 'bilde land kommune arkitekt byggeår vern nettsted',
 	bok = 'bilde forfatter utgitt språk sjanger oversetter verk',
-	primstavdag = 'bilde dato til_minne_om del_av',
+	primstavdag = 'bilde dato til_minne_om',
 }
 local boksKategorier = {
 	primstavdag = { { fast = 'Primstavdager' } },
+}
+local boksBildeHvor = {
+	primstavdag = { P3831 = 'Q143386377' },
+}
+local boksFeltOverstyring = {
+	primstavdag = {
+		dato = {
+			property = 'P31',
+			rang = 'alle',
+			hvor = { verdi = 'Q143376818', P837 = true },
+			fraKvalifikator = 'P837',
+			format = 'lenke',
+			velg = 'alle',
+			kilde = 'vis',
+			reserve = { property = 'P837', format = 'lenke', velg = 'alle', kilde = 'vis' },
+		},
+	},
 }
 local tabeller = {
 	individuell_tid = 'løp', stafett = 'stafett', heat = 'heat', innledende_heat = 'innledende_heat',
@@ -88,14 +105,25 @@ local function boks(a)
 	sjekk(standard or a.grunnlag == 'tom', 'Ukjent grunnlag. Velg bygning, historisk_bygning, bok, primstavdag eller tom.')
 	local skjema = { klasse = 'oppskrift', malNavn = a.tittel or a.grunnlag, rader = {} }
 	if boksKategorier[a.grunnlag] then skjema.kategorier = boksKategorier[a.grunnlag] end
+	local bildeHvor = boksBildeHvor[a.grunnlag]
+	local overstyring = boksFeltOverstyring[a.grunnlag]
 	for _, felt in ipairs(numre(a, 'felt', standard)) do
 		if felt.id == 'bilde' then
-			skjema.bilde = { property = 'P18', param = { 'bilde' }, tekst = { 'bildetekst' }, bredde = { 'bildestørrelse' } }
+			skjema.bilde = { property = 'P18', hvor = bildeHvor, param = { 'bilde' }, tekst = { 'bildetekst' }, bredde = { 'bildestørrelse' } }
 		elseif felt.id == 'kart' then
 			-- Koordinater (P625) og kart vises nederst, uansett nummer.
 			skjema.kart = { standardZoom = 15 }
 		else
-			table.insert(skjema.rader, hentFelt(felt.id, a, felt.n))
+			local rad = hentFelt(felt.id, a, felt.n)
+			if overstyring and overstyring[felt.id] then
+				local ov = overstyring[felt.id]
+				local spec = {}
+				for k, v in pairs(ov) do spec[k] = v end
+				spec.format = a['format' .. felt.n] or spec.format
+				spec.kilde = a['kilde' .. felt.n] or spec.kilde
+				rad.wikidata = spec
+			end
+			table.insert(skjema.rader, rad)
 		end
 	end
 	sjekk(#skjema.rader > 0 or skjema.kart, 'Legg til minst ett felt med felt1=…')

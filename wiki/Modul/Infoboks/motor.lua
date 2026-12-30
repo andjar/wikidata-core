@@ -83,6 +83,7 @@ local UTVALG_SKJEMA = {
 		kvalifikatorer = LISTE_AV_TEKST, gruppenavn = 'table', grupper = 'string',
 		gruppeRekkefolge = LISTE_AV_TEKST, maksKilder = 'number', konflikt = 'string',
 		godtaSomevalue = 'boolean', rang = { verdier = { 'beste', 'alle' } }, sorter = 'table',
+		fraKvalifikator = 'string', reserve = 'table',
 		liste = { felt = { unik = 'boolean', vis = 'number', sorter = 'string', foretrukketForst = 'boolean', alltidListe = 'boolean' } },
 	},
 }
@@ -105,7 +106,7 @@ local RAD_SKJEMA = {
 local INFOBOKS_SKJEMA = {
 	felt = {
 		klasse = 'string', malNavn = 'string', arver = 'string', blpKrevKilde = 'boolean',
-		bilde = { felt = { param = LISTE_AV_TEKST, property = 'string', tekst = LISTE_AV_TEKST, bredde = LISTE_AV_TEKST, alt = LISTE_AV_TEKST } },
+		bilde = { felt = { param = LISTE_AV_TEKST, property = 'string', hvor = 'table', tekst = LISTE_AV_TEKST, bredde = LISTE_AV_TEKST, alt = LISTE_AV_TEKST } },
 		kart = { felt = {
 			property = 'string', param = LISTE_AV_TEKST, lat = LISTE_AV_TEKST, lon = LISTE_AV_TEKST,
 			bilde = LISTE_AV_TEKST, tekst = LISTE_AV_TEKST, zoom = LISTE_AV_TEKST, standardZoom = 'number',
@@ -433,7 +434,19 @@ local function renderBilde(tbl, skjema, ctx)
 
 	local wdAlt
 	if not filnavn and bKonf.property and ctx.qid and ctx.wikidataAktiv then
-		local p18 = utvalg.foerste(ctx.qid, bKonf.property, ctx.krevKildeAlle)
+		local p18
+		if bKonf.hvor then
+			local gr = utvalg.utvalg(ctx.qid, {
+				property = bKonf.property,
+				hvor = bKonf.hvor,
+				rang = 'alle',
+				velg = 'beste',
+				kilde = ctx.krevKildeAlle and 'krev' or 'vis',
+			})
+			p18 = gr[1] and gr[1].utsagn and gr[1].utsagn[1]
+		else
+			p18 = utvalg.foerste(ctx.qid, bKonf.property, ctx.krevKildeAlle)
+		end
 		local sv = p18 and kjerne.lesSnakVerdi(p18.mainsnak)
 		if sv and sv.snaktype == 'value' and type(sv.verdi) == 'string' then
 			local renFil = kjerne.rensFilnavn(sv.verdi)
@@ -699,11 +712,23 @@ function p.tegn(frame, skjemaNavn, testOpt, oppskrift)
 						local spec = kopierTabell(rad.wikidata)
 						if krevKildeAlle then spec.kilde = 'krev' end
 						local treff = utvalg.treff(kandidat, spec)
+						if #treff == 0 and spec.reserve then
+							spec = kopierTabell(spec.reserve)
+							if krevKildeAlle then spec.kilde = 'krev' end
+							treff = utvalg.treff(kandidat, spec)
+						end
 						local wdTekster = {}
 						for _, fakta in ipairs(treff) do
 							if #wdTekster >= 5 then break end
-							local fmt = formater.formaterUtsagn(fakta.utsagn, spec.format, { krevKilde = spec.kilde == 'krev' })
-							if fmt and fmt.tekst then table.insert(wdTekster, fmt.tekst) end
+							if spec.fraKvalifikator then
+								for _, sn in ipairs(kjerne.kvalifikatorer(fakta.utsagn, spec.fraKvalifikator)) do
+									local fmt = formater.formaterSnak(sn, spec.format, { krevKilde = spec.kilde == 'krev' })
+									if fmt and fmt.tekst then table.insert(wdTekster, fmt.tekst) end
+								end
+							else
+								local fmt = formater.formaterUtsagn(fakta.utsagn, spec.format, { krevKilde = spec.kilde == 'krev' })
+								if fmt and fmt.tekst then table.insert(wdTekster, fmt.tekst) end
+							end
 						end
 						if #wdTekster > 0 then
 							badge = sammenlignMedWikidata(lokal, wdTekster, sporing)
@@ -718,6 +743,14 @@ function p.tegn(frame, skjemaNavn, testOpt, oppskrift)
 					spec.sporing = sporing
 
 					local treff = utvalg.treff(kandidat, spec)
+					if #treff == 0 and spec.reserve then
+						spec = kopierTabell(spec.reserve)
+						erKrev = (spec.kilde == 'krev') or krevKildeAlle
+						skjulRef = spec.kilde == 'skjul'
+						if erKrev then spec.kilde = 'krev' end
+						spec.sporing = sporing
+						treff = utvalg.treff(kandidat, spec)
+					end
 					local formaterte = {}
 					local brukteUtsagn = {}
 					for _, fakta in ipairs(treff) do
@@ -725,15 +758,25 @@ function p.tegn(frame, skjemaNavn, testOpt, oppskrift)
 						if erBLP and (spec.kilde or 'vis') == 'vis' and not kilde.harGyldigKilde(s) then
 							sporing.blpUtenKilde = true
 						end
-						local item = formater.formaterUtsagn(s, spec.format, {
+						local fmtOpt = {
 							frame = frame,
 							navnPaa = spec.navnPaa, krevKilde = erKrev,
 							artikkelQid = qid,
 							kvalifikatorer = spec.kvalifikatorer,
 							datoLenke = ctx.datoLenke,
 							sporing = sporing,
-						})
-						if item then
+						}
+						local elementer = {}
+						if spec.fraKvalifikator then
+							for _, sn in ipairs(kjerne.kvalifikatorer(s, spec.fraKvalifikator)) do
+								local item = formater.formaterSnak(sn, spec.format, fmtOpt)
+								if item then table.insert(elementer, item) end
+							end
+						else
+							local item = formater.formaterUtsagn(s, spec.format, fmtOpt)
+							if item then table.insert(elementer, item) end
+						end
+						for _, item in ipairs(elementer) do
 							if fakta.feltgruppe and spec.gruppenavn and spec.gruppenavn[fakta.feltgruppe] then
 								item.tekst = "'''" .. spec.gruppenavn[fakta.feltgruppe] .. ":''' " .. item.tekst
 							end
@@ -828,7 +871,7 @@ end
 -- gir et eget felt.
 -- @return { { navn=, alias={}, label=, wikidata=pid|nil }, ... }
 local function feltForRad(rad)
-	local pid = rad.property or (rad.wikidata and rad.wikidata.property)
+	local pid = rad.property or (rad.wikidata and (rad.wikidata.fraKvalifikator or rad.wikidata.property))
 	local ut = {}
 	if type(rad.felt) == 'table' then
 		for _, f in ipairs(rad.felt) do

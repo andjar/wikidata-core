@@ -10,7 +10,6 @@
   "maps": {
     "wikidata": {
       "P18": "bilde",
-      "P361": "del_av",
       "P547": "til_minne_om",
       "P837": "dato"
     }
@@ -23,7 +22,6 @@
     "alt",
     "dato",
     "til_minne_om",
-    "del_av",
     "bredde",
     "wikidata",
     "kun_kildebelagt",
@@ -68,14 +66,6 @@
     "dato": {
       "description": "La feltet stå tomt for å hente opplysningen fra Wikidata (P837). Skriv «uten» for å skjule feltet.",
       "label": "Dato",
-      "suggestedvalues": [
-        "uten"
-      ],
-      "type": "line"
-    },
-    "del_av": {
-      "description": "La feltet stå tomt for å hente opplysningen fra Wikidata (P361). Skriv «uten» for å skjule feltet.",
-      "label": "Del av",
       "suggestedvalues": [
         "uten"
       ],

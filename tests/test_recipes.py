@@ -144,35 +144,76 @@ def test_registered_column_never_presents_a_partial_population_as_total():
 
 
 def test_primstavdag_infobox_recipe():
-    store = WikibaseStore(current_qid="Q12713700")
-    store.add_entity("Q12713700", labels={"nb": "Bendiksmesse"}, sitelinks={"nowiki": "Bendiksmesse"}, claims={
-        "P18": [st("P18", "commonsMedia", "Primstav-Wille-1786-28-03-21-aat-tid.svg")],
-        "P837": [st("P837", "wikibase-item", "Q2433")],
-        "P547": [st("P547", "wikibase-item", "Q44265")],
-        "P361": [st("P361", "wikibase-item", "Q5001")],
-        "P156": [st("P156", "wikibase-item", "Q134087636")],
+    store = WikibaseStore(current_qid="Q2338650")
+    # Markusmesse: preferred cake image (no P3831), normal primstav sign (P3831=Q143386377),
+    # P31=Q143376818 with P837=April 25 qualifier, top-level P837 has both April 25 and May 8,
+    # P361=Slavic folk calendar (should NOT be shown).
+    store.add_entity("Q2338650", labels={"nb": "Markusmesse"}, sitelinks={"nowiki": "Markusmesse"}, claims={
+        "P31": [
+            st("P31", "wikibase-item", "Q1445650"),
+            st("P31", "wikibase-item", "Q143376818",
+               qualifiers={"P837": make_snak("P837", "wikibase-item", "Q2531")}),
+        ],
+        "P18": [
+            st("P18", "commonsMedia", "San Marko opila.jpg", rank="preferred"),
+            st("P18", "commonsMedia", "Primstav-Wille-1786-markusmesse.svg",
+               qualifiers={"P3831": make_snak("P3831", "wikibase-item", "Q143386377")}),
+        ],
+        "P837": [
+            st("P837", "wikibase-item", "Q2531"),
+            st("P837", "wikibase-item", "Q2555"),
+        ],
+        "P547": [st("P547", "wikibase-item", "Q31966")],
+        "P361": [st("P361", "wikibase-item", "Q18342229")],
     })
-    store.add_entity("Q2433", labels={"nb": "21. mars"}, sitelinks={"nowiki": "21. mars"})
-    store.add_entity("Q44265", labels={"nb": "Benedikt av Nursia"}, sitelinks={"nowiki": "Benedikt av Nursia"})
-    store.add_entity("Q5001", labels={"nb": "vintersiden"})
-    store.add_entity("Q134087636", labels={"en": "Octave of Saint Benedict"})
+    store.add_entity("Q2531", labels={"nb": "25. april"}, sitelinks={"nowiki": "25. april"})
+    store.add_entity("Q2555", labels={"nb": "8. mai"}, sitelinks={"nowiki": "8. mai"})
+    store.add_entity("Q31966", labels={"nb": "Evangelisten Markus"}, sitelinks={"nowiki": "Evangelisten Markus"})
+    store.add_entity("Q18342229", labels={"nb": "Slavic folk calendar"})
 
-    env = ScribuntoEnv(store=store, page_title="Bendiksmesse")
+    env = ScribuntoEnv(store=store, page_title="Markusmesse")
     out = run(env, "primstavdag", "infoboks")
-    assert "Primstav-Wille-1786-28-03-21-aat-tid.svg" in out
-    assert "[[21. mars]]" in out
-    assert "[[Benedikt av Nursia]]" in out
-    assert "vintersiden" in out
-    assert "Octave of Saint Benedict" not in out
+    # Picks the normal-rank primstav sign despite preferred cake
+    assert "Primstav-Wille-1786-markusmesse.svg" in out
+    assert "San Marko opila.jpg" not in out
+    # Reads P837 qualifier from P31=Q143376818 first, skipping Orthodox May 8
+    assert "[[25. april]]" in out
+    assert "8. mai" not in out
+    assert "[[Evangelisten Markus]]" in out
+    assert "Slavic folk calendar" not in out
     assert "[[Kategori:Primstavdager]]" in out
     assert not env.warnings
 
+    # If multiple matching signs exist, preferred matching sign wins
+    store.add_entity("Q9001", labels={"nb": "Testdag"}, claims={
+        "P31": [st("P31", "wikibase-item", "Q143376818")],
+        "P18": [
+            st("P18", "commonsMedia", "Sign-normal.svg",
+               qualifiers={"P3831": make_snak("P3831", "wikibase-item", "Q143386377")}),
+            st("P18", "commonsMedia", "Sign-preferred.svg", rank="preferred",
+               qualifiers={"P3831": make_snak("P3831", "wikibase-item", "Q143386377")}),
+        ],
+        "P837": [st("P837", "wikibase-item", "Q2531")],
+    })
+    out_pref = run(ScribuntoEnv(store=store, page_title="Testdag"), "primstavdag", "infoboks", {"qid": "Q9001"})
+    assert "Sign-preferred.svg" in out_pref and "Sign-normal.svg" not in out_pref
+    # Fallback to top-level P837 when P31=Q143376818 has no P837 qualifier
+    assert "[[25. april]]" in out_pref
+
+    # If no image has P3831=Q143386377, show no image
+    store.add_entity("Q9002", labels={"nb": "UtenTegn"}, claims={
+        "P18": [st("P18", "commonsMedia", "Cake-only.jpg", rank="preferred")],
+        "P837": [st("P837", "wikibase-item", "Q2531")],
+    })
+    out_no_img = run(ScribuntoEnv(store=store, page_title="UtenTegn"), "primstavdag", "infoboks", {"qid": "Q9002"})
+    assert "Cake-only.jpg" not in out_no_img
+
     # Local override, suppression with =uten, and kategorier=nei
-    out_local = run(env, "primstavdag", "infoboks", {"dato": "21. mars (lokalt)", "del_av": "uten", "kategorier": "nei"})
-    assert "21. mars (lokalt)" in out_local
-    assert "vintersiden" not in out_local
+    out_local = run(env, "primstavdag", "infoboks", {"dato": "25. april (lokalt)", "til_minne_om": "uten", "kategorier": "nei"})
+    assert "25. april (lokalt)" in out_local
+    assert "Evangelisten Markus" not in out_local
     assert "[[Kategori:Primstavdager]]" not in out_local
 
     # Non-main namespace (e.g. user sandbox) does not emit content category
-    env_user = ScribuntoEnv(store=store, page_title="Bruker:Test/Bendiksmesse", namespace=2)
+    env_user = ScribuntoEnv(store=store, page_title="Bruker:Test/Markusmesse", namespace=2)
     assert "[[Kategori:Primstavdager]]" not in run(env_user, "primstavdag", "infoboks")
