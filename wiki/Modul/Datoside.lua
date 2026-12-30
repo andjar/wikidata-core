@@ -22,7 +22,8 @@
 --   fødekart  = ja for å vise kart over fødesteder og dødssteder
 --   rediger   = ja for å vise redigeringslenkene til Wikidata
 --   feilsøk   = ja for å se hvilken type hendelse modulen valgte for hvert treff
---   uke       = ja for å vise ukenummer
+--   uke       = ja for å vise ukenummer (nei for å skjule fra 1973)
+--   merkedager = nei for å skjule helligdager, primstav og merkedager fra Wikidata
 --   utelat_hendelse = nøkkelen til en hendelse (Q…@P…) eller ID-en til ett bestemt utsagn
 --   kun_kildebelagt = ja for å kreve kilde til hendelser fra Wikidata
 
@@ -205,6 +206,98 @@ local function canShow(it)
 	return false
 end
 
+-- Merkedager fra Wikidata ------------------------------------------------------------
+
+-- Henter årstall (med fortegn) fra første gyldige tidsverdi med minst årspresisjon.
+local function aarFraEgenskaper(qid, props)
+	for _, prop in ipairs(props) do
+		for _, st in ipairs(kjerne.hentBesteUtsagn(qid, prop)) do
+			local tv = valueOf(st.mainsnak)
+			local d = dato.parsTid(tv)
+			if d and d.presisjon >= 9 then
+				return d.fKr and -d.aar or d.aar
+			end
+		end
+	end
+end
+
+-- Utelater utsagn som gjelder et annet land enn Norge (P17/P3005) eller bare en del (P518).
+local function erNorskEllerGenerellP837(st)
+	local q = st.qualifiers
+	if not q then return true end
+	if q.P518 and #q.P518 > 0 then return false end
+	for _, kp in ipairs({ 'P17', 'P3005' }) do
+		if q[kp] then
+			for _, snak in ipairs(q[kp]) do
+				local v = valueOf(snak)
+				if type(v) == 'table' and v.id and v.id ~= 'Q20' then
+					return false
+				end
+			end
+		end
+	end
+	return true
+end
+
+-- Leser ekstra merkedager fra den felles Listeria-siden (P837), uten å gjenta
+-- helligdager eller primstavdager som allerede ligger i kalender.json.
+local function hentWikidataMerkedager(y, m, d, cats)
+	local side = config.merkedagside
+	if not side or side == '' then return {} end
+	local dagTittel = d .. '. ' .. MONTHS[m]
+	local dagQid = kjerne.elementForTittel(dagTittel)
+	if not dagQid then return {} end
+	local res, feil = indeks.hent(side, { type = 'relasjon', egenskap = 'P837' })
+	if not res then
+		if feil and not feil:find('^fant ikke datasiden ') then
+			cats[i18n.kategorier.indeksFeil] = true
+		end
+		return {}
+	end
+	if res.utdatert then cats[i18n.kategorier.indeksUtdatert] = true end
+	local kjente = kalender.kjente(m, d)
+	local funnet, sett = {}, {}
+	for _, qid in ipairs(res.orden) do
+		local it = res.elementer[qid]
+		if it and it.grupper[dagQid] and not kjente.qid[qid] and not sett[qid] then
+			local treff = false
+			for _, st in ipairs(kjerne.hentBesteUtsagn(qid, 'P837')) do
+				local v = valueOf(st.mainsnak)
+				if type(v) == 'table' and v.id == dagQid and erNorskEllerGenerellP837(st) then
+					treff = true
+					break
+				end
+			end
+			if treff then
+				local fra = aarFraEgenskaper(qid, { 'P571', 'P580' })
+				local til = aarFraEgenskaper(qid, { 'P576', 'P582' })
+				if (not fra or y >= fra) and (not til or y <= til) then
+					local sl = kjerne.hentSitelink(qid)
+					if sl and not sl:match('^Wikipedia:') and not sl:match('^Mal:') and not sl:match('^Kategori:') then
+						local t = mw.title.new(sl)
+						if t and t.namespace == 0 and not kjente.titler[kjente.normal(sl)] then
+							local etikett, spraak = kjerne.hentEtikettMedSpraak(qid)
+							local vis = sl
+							if etikett and etikett ~= '' and (spraak == 'nb' or spraak == 'no') then
+								vis = kjerne.rensTekst(etikett)
+							end
+							if not kjente.titler[kjente.normal(vis)] then
+								sett[qid] = true
+								if vis ~= sl then
+									funnet[#funnet + 1] = '[[' .. sl .. '|' .. vis .. ']]'
+								else
+									funnet[#funnet + 1] = '[[' .. sl .. ']]'
+								end
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+	return funnet
+end
+
 -- Hovedfunksjon ----------------------------------------------------------------------
 
 --- Bygger siden for datoen i parameteren dato eller i sidetittelen. Leser listen fra
@@ -220,6 +313,7 @@ function p.side(frame)
 	end
 	local iso = string.format('%04d-%02d-%02d', y, m, d)
 	local dateText = d .. '. ' .. MONTHS[m] .. ' ' .. y
+	local aarsdagTittel = d .. '. ' .. MONTHS[m]
 	local showFrame = args.ramme ~= 'nei'
 	local showEdit = args.rediger == 'ja'
 	local cats = {}
@@ -240,7 +334,8 @@ function p.side(frame)
 	-- Innledning
 	if showNav then
 		out[#out + 1] = '<div class="datoside-navigasjon" style="text-align:center">← '
-			.. prevLink .. " · '''" .. dateText .. "''' · " .. nextLink .. ' →</div>'
+			.. prevLink .. " · '''" .. dateText .. "''' ([[" .. aarsdagTittel .. '|årsdag]]) · '
+			.. nextLink .. ' →</div>'
 	end
 	if showFrame then
 		local today = y < 2000 and '2000-01-01' or os.date('!%Y-%m-%d')
@@ -252,11 +347,16 @@ function p.side(frame)
 		end
 		local dayNo = kalender.dagIAaret(y, m, d, pageErJuliansk)
 		local left = kalender.dagerIAaret(y, pageErJuliansk) - dayNo
-		local kalenderLenke = pageErJuliansk and '[[den julianske kalenderen]]' or '[[den gregorianske kalenderen]]'
+		local kalenderDel = ''
+		if pageErJuliansk then
+			kalenderDel = ' etter [[den julianske kalenderen]]'
+		elseif y <= (config.kalenderLenkeTil or 1799) then
+			kalenderDel = ' etter [[den gregorianske kalenderen]]'
+		end
+		local dagerTekst = (left == 1) and '1 dag' or (left .. ' dager')
 		local intro = string.format(
-			"'''%s''' %s en %s og den %d. dagen i [[%d]] etter %s. "
-			.. 'Det %s %d dager igjen av året. Se også [[%d. %s]].',
-			dateText, verb, weekday, dayNo, y, kalenderLenke, verb, left, d, MONTHS[m])
+			"'''%s''' %s en %s og den %d. dagen i [[%d]]%s, med %s igjen av året.",
+			dateText, verb, weekday, dayNo, y, kalenderDel, dagerTekst)
 		if args.merkedager ~= 'nei' then
 			local md = kalender.merkedager(y, m, d, pageErJuliansk)
 			local function lenkMerkedag(item)
@@ -267,16 +367,32 @@ function p.side(frame)
 				end
 				return item.navn
 			end
+			local harLokal = false
 			if md.helligdager and #md.helligdager > 0 then
+				harLokal = true
 				local h = {}
 				for _, item in ipairs(md.helligdager) do h[#h + 1] = lenkMerkedag(item) end
 				intro = intro .. ' Dagen ' .. verb .. ' ' .. table.concat(h, ', ') .. '.'
 			end
 			if md.primstav and #md.primstav > 0 then
+				harLokal = true
 				local pr = {}
 				for _, item in ipairs(md.primstav) do pr[#pr + 1] = lenkMerkedag(item) end
 				intro = intro .. ' På [[primstaven]] er dagen merket som ' .. table.concat(pr, ', ') .. '.'
 			end
+			local wdMd = hentWikidataMerkedager(y, m, d, cats)
+			if #wdMd > 0 then
+				local ledetekst
+				if harLokal then
+					ledetekst = (#wdMd == 1) and ' Annen merkedag: ' or ' Andre merkedager: '
+				else
+					ledetekst = (#wdMd == 1) and ' Merkedag: ' or ' Merkedager: '
+				end
+				intro = intro .. ledetekst .. mw.text.listToText(wdMd, ', ', ' og ') .. '.'
+			end
+		end
+		if not showNav then
+			intro = intro .. " ''Se også [[" .. aarsdagTittel .. "]].''"
 		end
 		out[#out + 1] = intro
 	end

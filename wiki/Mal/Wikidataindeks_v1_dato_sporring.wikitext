@@ -2,25 +2,37 @@
   (GROUP_CONCAT(DISTINCT COALESCE(?par, ""); separator=" ") AS ?liste)
 WHERE {
   {
-    VALUES ?cal { wd:Q1985727 wd:Q1985786 }
-    ?v wikibase:timeValue "{{{1|{{SUBPAGENAME}}}}}T00:00:00Z"^^xsd:dateTime ;
-       wikibase:timeCalendarModel ?cal ;
-       wikibase:timePrecision ?prec .
-    FILTER(?prec >= 11)
     {
-      ?st ?psv ?v .
-      ?prop wikibase:statementValue ?psv .
+      SELECT ?st ?pv ?x ?p WHERE {
+        {
+          SELECT ?st ?pv WHERE {
+            {
+              SELECT ?v WHERE {
+                VALUES ?cal { wd:Q1985727 wd:Q1985786 }
+                ?v wikibase:timeValue "{{{1|{{SUBPAGENAME}}}}}T00:00:00Z"^^xsd:dateTime ;
+                   wikibase:timeCalendarModel ?cal ;
+                   wikibase:timePrecision ?prec .
+                FILTER(?prec >= 11)
+              }
+            }
+            ?st ?pv ?v .
+          }
+        }
+        ?x ?p ?st .
+        ?st wikibase:rank ?rank .
+        FILTER(?rank != wikibase:DeprecatedRank)
+        ?art schema:about ?x ; schema:isPartOf <https://{{SERVERNAME}}/> .
+      }
+    }
+    {
+      ?prop wikibase:statementValue ?pv .
     } UNION {
-      ?st ?pqv ?v .
-      ?qual wikibase:qualifierValue ?pqv .
+      ?qual wikibase:qualifierValue ?pv .
     }
     ?prop wikibase:claim ?p ;
           wikibase:propertyType ?ptype .
     FILTER(?ptype NOT IN (wikibase:Quantity, wikibase:ExternalId))
     FILTER(?prop NOT IN (wd:P131, wd:P17, wd:P150, wd:P47))
-    ?x ?p ?st .
-    FILTER NOT EXISTS { ?st wikibase:rank wikibase:DeprecatedRank }
-    ?art schema:about ?x ; schema:isPartOf <https://{{SERVERNAME}}/> .
     OPTIONAL { ?x wdt:P31 ?klasse }
     BIND(COALESCE(?klasse, wd:Q35120) AS ?item)
     BIND(CONCAT(STRAFTER(STR(?x), "entity/"), "@", STRAFTER(STR(?prop), "entity/"),
@@ -34,4 +46,6 @@ WHERE {
 }
 GROUP BY ?item ?gruppe ?type ?dato</includeonly><noinclude>
 Søket gjelder både gregorianske (Q1985727) og julianske (Q1985786) datoer. Q35120 samler elementer uten kjent klasse og gir en rad med <code>antall=0</code> når søket ikke finner noe. Bruk malen i feltet <code>sparql</code> på datasiden. Datoen er siste del av sidetittelen.
+
+Delspørringene er nestet for at datoen skal slås opp først. Uten dem får søket tidsavbrudd på den nye spørretjenesten (wdqs-v2).
 </noinclude>

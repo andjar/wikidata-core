@@ -813,6 +813,14 @@ class ScribuntoEnv:
         def wb_get_sitelink(qid: str, site: str | None = None) -> str | None:
             return self.store.get_sitelink(str(qid), str(site or site_id))
 
+        def wb_get_entity_id_for_title(title: str, site: str | None = None) -> str | None:
+            want = str(site or site_id)
+            for qid, ent in self.store.entities.items():
+                sl = (ent.get("sitelinks") or {}).get(want)
+                if sl and sl.get("title") == str(title):
+                    return qid
+            return None
+
         def wb_get_referenced_entity_id(from_id: str, prop_id: str, to_ids_tbl: Any) -> Any:
             to_ids = from_lua(to_ids_tbl)
             if isinstance(to_ids, dict):
@@ -1003,6 +1011,7 @@ class ScribuntoEnv:
             {
                 "isValidEntityId": wb_is_valid_entity_id,
                 "getEntityIdForCurrentPage": wb_get_entity_id,
+                "getEntityIdForTitle": wb_get_entity_id_for_title,
                 "getBestStatements": wb_get_best,
                 "getAllStatements": wb_get_all,
                 "getDescription": lambda qid: (self.store.entities.get(qid, {}).get("descriptions", {}).get(content_language) or {}).get("value"),

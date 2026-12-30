@@ -14,6 +14,7 @@ local lenkeCache = {}
 local instansCache = {}
 local spraakEtikettCache = {}
 local foreldetCache = {}
+local tittelCache = {}
 
 --- Sjekker om ID-en har gyldig form. Det kan likevel hende at elementet mangler.
 function p.erGyldigId(id)
@@ -33,6 +34,17 @@ function p.nullstillCache()
 	instansCache = {}
 	spraakEtikettCache = {}
 	foreldetCache = {}
+	tittelCache = {}
+end
+
+--- Gir ID-en til elementet som er knyttet til en gitt sidetittel på denne wikien, eller nil.
+function p.elementForTittel(tittel)
+	if type(tittel) ~= 'string' or tittel == '' then return nil end
+	if tittelCache[tittel] == nil then
+		local id = mw.wikibase.getEntityIdForTitle and mw.wikibase.getEntityIdForTitle(tittel)
+		tittelCache[tittel] = id or false
+	end
+	return tittelCache[tittel] or nil
 end
 
 --- Henter alle utsagn med foretrukket rang for egenskapen. Hvis ingen har denne

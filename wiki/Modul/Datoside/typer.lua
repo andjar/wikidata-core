@@ -12,6 +12,15 @@ return {
 		tekst = 'Norske aviser fra $1',
 	},
 
+	-- Felles Listeria-side for merkedager fra Wikidata (P837), én rad per kalenderdag.
+	-- Siden kan mangle uten at det gir feil; merkedager som allerede står i kalender.json
+	-- filtreres ut automatisk.
+	merkedagside = 'Mal:Wikidataindeks/v1/merkedager',
+
+	-- Siste år der innledningen lenker til «den gregorianske kalenderen» (julianske
+	-- datoer lenker alltid til «den julianske kalenderen»).
+	kalenderLenkeTil = 1799,
+
 	-- Største antall klasseoppslag (P279) per side, og hvor høyt det klatres.
 	maksKlasseoppslag = 150,
 	maksDybde = 6,

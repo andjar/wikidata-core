@@ -1,0 +1,34 @@
+<includeonly>SELECT ?item ?gruppe ?type ?egenskap (COUNT(DISTINCT ?par) AS ?antall)
+  (GROUP_CONCAT(DISTINCT COALESCE(?par, ""); separator=" ") AS ?liste)
+WHERE {
+  VALUES (?mnd ?mm) {
+    (wd:Q108 "01") (wd:Q109 "02") (wd:Q110 "03") (wd:Q118 "04")
+    (wd:Q119 "05") (wd:Q120 "06") (wd:Q121 "07") (wd:Q122 "08")
+    (wd:Q123 "09") (wd:Q124 "10") (wd:Q125 "11") (wd:Q126 "12")
+  }
+  ?item wdt:P31 wd:Q14795564 ;
+        p:P361 [ ps:P361 ?mnd ; pq:P1545 ?d ] .
+  FILTER(REGEX(STR(?d), "^([1-9]|[12][0-9]|3[01])$"))
+  FILTER(?item != wd:Q37096)
+  OPTIONAL {
+    ?x p:P837 ?utsagn .
+    ?utsagn ps:P837 ?item .
+    FILTER NOT EXISTS { ?utsagn wikibase:rank wikibase:DeprecatedRank }
+    FILTER NOT EXISTS { ?utsagn pq:P17 ?uLand . FILTER(?uLand != wd:Q20) }
+    FILTER NOT EXISTS { ?utsagn pq:P3005 ?uGyldig . FILTER(?uGyldig != wd:Q20) }
+    FILTER NOT EXISTS { ?utsagn pq:P518 ?uDel }
+    VALUES ?rot { wd:Q1445650 wd:Q2558684 wd:Q422695 wd:Q57598 }
+    FILTER EXISTS { ?x wdt:P31/wdt:P279* ?rot }
+    FILTER NOT EXISTS { ?x wdt:P31/wdt:P279* wd:Q1825417 }
+    ?art schema:about ?x ; schema:isPartOf <https://{{SERVERNAME}}/> .
+    BIND(CONCAT(STRAFTER(STR(?x), "entity/"), "@P837") AS ?par)
+  }
+  BIND(STRAFTER(STR(?item), "entity/") AS ?gruppe)
+  BIND("relasjon" AS ?type)
+  BIND("P837" AS ?egenskap)
+}
+GROUP BY ?item ?gruppe ?type ?egenskap</includeonly><noinclude>
+Felles spørring for merkedager som gjentar seg hvert år (P837, «inntreffer på dato»). Søket gir én rad per kalenderdag (Q14795564), med gruppe lik Wikidata-elementet for dagen (for eksempel «10. april»). Bare elementer med artikkel på denne wikien og klasse høytidsdag (Q1445650), verdensdag (Q2558684), merkedag (Q422695) eller nasjonaldag (Q57598) tas med. Utsagn som gjelder andre land (P17/P3005), bare en del av noe (P518), og bevegelige høytider (Q1825417) utelates.
+
+Modul:Datoside fjerner selv merkedager som allerede står i <code>Modul:Datoside/kalender.json</code>, og sjekker start- og sluttår mot året på datosiden. Bruk malen i feltet <code>sparql</code> på <code>Mal:Wikidataindeks/v1/merkedager</code>.
+</noinclude>

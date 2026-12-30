@@ -216,4 +216,31 @@ function p.merkedager(y, m, d, juliansk)
 	return { helligdager = helligdager, primstav = primstav }
 end
 
+--- Gir alt kalender.json allerede kjenner til for kalenderdagen, uavhengig av år:
+-- { qid = { Q1 = true }, titler = { ['olsok'] = true } }. Brukes for å unngå at en
+-- merkedag fra Wikidata gjentar en helligdag eller primstavdag (feltet «qid» kan være
+-- én ID eller en liste). Årsgrensene ignoreres med vilje: tredje juledag skal ikke
+-- dukke opp som «annen merkedag» etter 1770 bare fordi den ikke lenger er helligdag.
+function p.kjente(m, d)
+	local mmdd = string.format('%02d-%02d', m, d)
+	local qid, titler = {}, {}
+	local function normal(t)
+		return mw.ustring.lower(mw.text.trim(((t or ''):gsub('_', ' '))))
+	end
+	for _, liste in ipairs({ kalenderData.helligdager or {}, kalenderData.primstav or {} }) do
+		for _, post in ipairs(liste) do
+			if post.dato == mmdd then
+				if type(post.qid) == 'string' then
+					qid[post.qid] = true
+				elseif type(post.qid) == 'table' then
+					for _, q in ipairs(post.qid) do qid[q] = true end
+				end
+				if post.lenke then titler[normal(post.lenke)] = true end
+				if post.navn then titler[normal(post.navn)] = true end
+			end
+		end
+	end
+	return { qid = qid, titler = titler, normal = normal }
+end
+
 return p

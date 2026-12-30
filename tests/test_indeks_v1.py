@@ -149,6 +149,7 @@ def test_bundle_has_all_index_pages():
     assert base in files and "VALUES ?cal { wd:Q1985727 wd:Q1985786 }" in files[base + "/dato/spørring"]
     pairs = [
         ("dato/<YYYY-MM-DD>", "dato/spørring"),
+        ("merkedager", "merkedager/spørring"),
         ("P54/<QID>", "P54/spørring"),
         ("<PID>/klasse/<QID>", "klasse/spørring"),
         ("P39/klasse/<QID>", "P39/klasse/spørring"),

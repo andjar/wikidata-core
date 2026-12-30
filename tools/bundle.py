@@ -19,6 +19,8 @@ NAMES = {
     "Wikidataindeks_v1": "Wikidataindeks/v1",
     "Wikidataindeks_v1_dato": "Wikidataindeks/v1/dato/<YYYY-MM-DD>",
     "Wikidataindeks_v1_dato_sporring": "Wikidataindeks/v1/dato/spørring",
+    "Wikidataindeks_v1_merkedager": "Wikidataindeks/v1/merkedager",
+    "Wikidataindeks_v1_merkedager_sporring": "Wikidataindeks/v1/merkedager/spørring",
     "Wikidataindeks_v1_P39_klasse": "Wikidataindeks/v1/P39/klasse/<QID>",
     "Wikidataindeks_v1_P39_klasse_sporring": "Wikidataindeks/v1/P39/klasse/spørring",
     "Wikidataindeks_v1_klasse": "Wikidataindeks/v1/<PID>/klasse/<QID>",

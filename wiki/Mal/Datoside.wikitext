@@ -23,7 +23,7 @@ Se [[Hjelp:Wikidataoppskrift]].
     "merkedager": {
       "label": "Vis helligdager og merkedager",
       "type": "line",
-      "description": "Viser norske helligdager (faste og bevegelige) og merkedager på primstaven. Skriv «nei» for å skjule."
+      "description": "Viser norske helligdager (faste og bevegelige), merkedager på primstaven og eventuelle andre merkedager fra Wikidata (Mal:Wikidataindeks/v1/merkedager). Skriv «nei» for å skjule."
     },
     "ramme": {
       "label": "Vis hele siden",

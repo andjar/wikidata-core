@@ -172,6 +172,12 @@ LIVE_PROTECTED_TITLES = frozenset({
     "Mal:Medaljestatistikk/dok",
 })
 
+# Bot-maintained Listeria pages that should be created once if missing, then left
+# alone on subsequent syncs so ListeriaBot's generated rows are not overwritten.
+CREATE_ONLY_TITLES = frozenset({
+    "Mal:Wikidataindeks/v1/merkedager",
+})
+
 
 def filter_manifest(entries: list[dict[str, str]], only: list[str] | None) -> list[dict[str, str]]:
     real_entries = [e for e in entries if not is_placeholder_title(e["title"])]
@@ -250,7 +256,9 @@ def plan_sync(
 
         remote_text = remote["content"]
         remote_revid = remote["revid"]
-        if remote_text == local_text and (not remote.get("model") or remote["model"] == local_model):
+        if (title in CREATE_ONLY_TITLES and not force) or (
+            remote_text == local_text and (not remote.get("model") or remote["model"] == local_model)
+        ):
             plan.append({
                 "action": "unchanged",
                 "title": title,

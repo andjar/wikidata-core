@@ -168,3 +168,21 @@ def test_plan_and_apply_sync_with_mock_transport_and_conflict_detection(tmp_path
     assert "baserevid" not in edits[1]
     assert "CC BY-SA 4.0" in edits[0]["summary"] and "abc1234" in edits[0]["summary"]
     assert "secret" not in json.dumps(new_state)
+
+
+def test_create_only_listeria_page_not_overwritten(tmp_path):
+    (tmp_path / "merkedager.wikitext").write_text("{{Wikidata list}}\n{{Wikidata list end}}\n", encoding="utf-8")
+    entries = [{"title": "Mal:Wikidataindeks/v1/merkedager", "file": "merkedager.wikitext", "model": "wikitext"}]
+
+    # Missing remotely -> created
+    plan_new = plan_sync(entries, tmp_path, remote_pages={}, state={})
+    assert [p["action"] for p in plan_new] == ["create"]
+
+    # Exists remotely with ListeriaBot output -> left alone
+    remote = {"Mal:Wikidataindeks/v1/merkedager": {"revid": 500, "content": "{{Wikidata list}}bot rows{{Wikidata list end}}", "model": "wikitext"}}
+    plan_keep = plan_sync(entries, tmp_path, remote_pages=remote, state={"Mal:Wikidataindeks/v1/merkedager": 499})
+    assert [p["action"] for p in plan_keep] == ["unchanged"]
+
+    # Explicit force -> updated
+    plan_force = plan_sync(entries, tmp_path, remote_pages=remote, state={}, force=True)
+    assert [p["action"] for p in plan_force] == ["update"]

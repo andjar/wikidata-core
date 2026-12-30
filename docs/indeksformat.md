@@ -88,6 +88,7 @@ Installer [radmalen](../wiki/Mal/Wikidataindeks_v1.wikitext) som `Mal:Wikidatain
 | Kopier koden for | Eksempel på sidetittel |
 | --- | --- |
 | [Hendelser](../wiki/Mal/Wikidataindeks_v1_dato.wikitext) | `Mal:Wikidataindeks/v1/dato/1940-04-08` |
+| [Merkedager (felles)](../wiki/Mal/Wikidataindeks_v1_merkedager.wikitext) | `Mal:Wikidataindeks/v1/merkedager` |
 | [Lag](../wiki/Mal/Wikidataindeks_v1_P54.wikitext) | `Mal:Wikidataindeks/v1/P54/Q18656` |
 | [Alle verv i en klasse](../wiki/Mal/Wikidataindeks_v1_P39_klasse.wikitext) | `Mal:Wikidataindeks/v1/P39/klasse/Q87008012` |
 | [Generell klasseindeks](../wiki/Mal/Wikidataindeks_v1_klasse.wikitext) | `Mal:Wikidataindeks/v1/<PID>/klasse/<QID>` |
