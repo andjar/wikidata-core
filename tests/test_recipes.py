@@ -166,9 +166,15 @@ def test_primstavdag_infobox_recipe():
     assert "[[Benedikt av Nursia]]" in out
     assert "vintersiden" in out
     assert "[[Gregorsmesse]]" in out and "[[Maria budskapsdag]]" in out
+    assert "[[Kategori:Primstavdager]]" in out
     assert not env.warnings
 
-    # Local override and suppression with =uten
-    out_local = run(env, "primstavdag", "infoboks", {"dato": "21. mars (lokalt)", "neste": "uten"})
+    # Local override, suppression with =uten, and kategorier=nei
+    out_local = run(env, "primstavdag", "infoboks", {"dato": "21. mars (lokalt)", "neste": "uten", "kategorier": "nei"})
     assert "21. mars (lokalt)" in out_local
     assert "Maria budskapsdag" not in out_local
+    assert "[[Kategori:Primstavdager]]" not in out_local
+
+    # Non-main namespace (e.g. user sandbox) does not emit content category
+    env_user = ScribuntoEnv(store=store, page_title="Bruker:Test/Bendiksmesse", namespace=2)
+    assert "[[Kategori:Primstavdager]]" not in run(env_user, "primstavdag", "infoboks")

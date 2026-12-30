@@ -10,6 +10,9 @@ local bokser = {
 	bok = 'bilde forfatter utgitt språk sjanger oversetter verk',
 	primstavdag = 'bilde dato til_minne_om del_av forrige neste',
 }
+local boksKategorier = {
+	primstavdag = { { fast = 'Primstavdager' } },
+}
 local tabeller = {
 	individuell_tid = 'løp', stafett = 'stafett', heat = 'heat', innledende_heat = 'innledende_heat',
 	semifinaler = 'semifinaler', teknisk = 'teknisk', verv = 'verv', befolkning = 'befolkning',
@@ -84,6 +87,7 @@ local function boks(a)
 	local standard = bokser[a.grunnlag]
 	sjekk(standard or a.grunnlag == 'tom', 'Ukjent grunnlag. Velg bygning, historisk_bygning, bok, primstavdag eller tom.')
 	local skjema = { klasse = 'oppskrift', malNavn = a.tittel or a.grunnlag, rader = {} }
+	if boksKategorier[a.grunnlag] then skjema.kategorier = boksKategorier[a.grunnlag] end
 	for _, felt in ipairs(numre(a, 'felt', standard)) do
 		if felt.id == 'bilde' then
 			skjema.bilde = { property = 'P18', param = { 'bilde' }, tekst = { 'bildetekst' }, bredde = { 'bildestørrelse' } }

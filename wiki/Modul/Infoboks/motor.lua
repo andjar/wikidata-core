@@ -88,7 +88,7 @@ local UTVALG_SKJEMA = {
 }
 local KATEGORI_SKJEMA = {
 	felt = {
-		regel = 'string', property = 'string', kvalifikator = 'string', kategoriEgenskap = LISTE_AV_TEKST,
+		regel = 'string', fast = 'string', property = 'string', kvalifikator = 'string', kategoriEgenskap = LISTE_AV_TEKST,
 		bareFor = LISTE_AV_TEKST, hvor = 'table', kart = 'table', kilde = 'string', maksDybde = 'number',
 		mal = 'string', oppover = 'string|boolean|table', stoppVedForste = 'boolean', velg = 'string|number|table',
 	},
@@ -783,10 +783,16 @@ function p.tegn(frame, skjemaNavn, testOpt, oppskrift)
 
 	renderFrieRader(tbl, args)
 
-	if leserKategorierAktiv and wikidataAktiv and qid and skjema.kategorier then
+	if leserKategorierAktiv and skjema.kategorier then
 		for _, katSpec in ipairs(skjema.kategorier) do
-			for _, katNavn in ipairs(kategori.losRegel(qid, katSpec, ctx.kategoriPolicy)) do
-				table.insert(ctx.kategorier, katNavn)
+			if katSpec.fast and katSpec.fast ~= '' then
+				if kategori.erRegelAktiv(katSpec.regel, ctx.kategoriPolicy) then
+					table.insert(ctx.kategorier, (tostring(katSpec.fast):gsub('^Kategori:', '')))
+				end
+			elseif wikidataAktiv and qid then
+				for _, katNavn in ipairs(kategori.losRegel(qid, katSpec, ctx.kategoriPolicy)) do
+					table.insert(ctx.kategorier, katNavn)
+				end
 			end
 		end
 	end

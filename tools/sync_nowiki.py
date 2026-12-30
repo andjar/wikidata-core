@@ -65,6 +65,7 @@ ALLOWED_EXACT_TITLES = frozenset({
     "Mal:Utgivelser etter år",
     "Mal:Verk i punktliste",
     "Kategori:Datosider",
+    "Kategori:Primstavdager",
     "Kategori:Utdaterte Wikidataindekser",
     "Kategori:Wikidataindekser med feil",
 })
