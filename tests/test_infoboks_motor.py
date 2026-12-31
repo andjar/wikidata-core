@@ -159,7 +159,7 @@ def test_styles_css_dark_mode_inheritance_and_contrast_fallbacks():
         m = re.search(re.escape(selector) + r"\s*\{([^}]*)\}", css)
         assert m is not None
         assert "#202122" not in m.group(1)
-        assert "color:" not in m.group(1)
+        assert not re.search(r"(?<![-\w])color\s*:", m.group(1))
 
     # Both clientpref-night and clientpref-os override subtle/status text and style Red List SVGs
     for theme in ("html.skin-theme-clientpref-night", "html.skin-theme-clientpref-os"):

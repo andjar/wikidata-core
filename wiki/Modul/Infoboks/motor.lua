@@ -674,7 +674,7 @@ function p.tegn(frame, skjemaNavn, testOpt, oppskrift)
 	if not tittelTekst then
 		tittelTekst = kjerne.rensTekst(((titleObj and titleObj.text or ''):gsub('%s%(.*%)$', '')))
 	end
-	tbl:tag('caption'):addClass('ib-tittel'):wikitext(tittelTekst)
+	tbl:tag('tr'):tag('th'):attr('colspan', 2):addClass('ib-tittel'):wikitext(tittelTekst)
 
 	renderBilde(tbl, skjema, ctx)
 

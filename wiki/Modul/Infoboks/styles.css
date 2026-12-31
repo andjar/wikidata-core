@@ -29,7 +29,8 @@
 	font-size: 125%;
 	font-weight: bold;
 	text-align: center;
-	padding: 0.25em 0.4em;
+	padding: 0.3em 0.4em;
+	background-color: var(--background-color-disabled-subtle, #dadde3);
 }
 
 .ib-bilde-celle {
@@ -176,6 +177,7 @@
 	html.skin-theme-clientpref-night .ib-verv-periode-celle {
 		color: var(--color-subtle, #a2a9b1);
 	}
+	html.skin-theme-clientpref-night .ib-tittel,
 	html.skin-theme-clientpref-night .ib-seksjon-celle {
 		background-color: var(--background-color-disabled-subtle, #3c3f44);
 		color: var(--color-base, #eaecf0);
@@ -226,6 +228,7 @@
 	html.skin-theme-clientpref-os .ib-verv-periode-celle {
 		color: var(--color-subtle, #a2a9b1);
 	}
+	html.skin-theme-clientpref-os .ib-tittel,
 	html.skin-theme-clientpref-os .ib-seksjon-celle {
 		background-color: var(--background-color-disabled-subtle, #3c3f44);
 		color: var(--color-base, #eaecf0);
